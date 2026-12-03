@@ -1,5 +1,7 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
+  import { config } from '../../../js/core/config.js';
+  import { isEraUnlocked } from '../../../js/core/data/eras.js';
   import {
     formatNumber,
     formatResourceName,
@@ -10,6 +12,16 @@
   function resourceIn(cost, key) { return Object.hasOwn(cost || {}, key); }
 
   let relevantResources = $derived(getRelevantResources($gameStore.currentEra, $gameStore.completedBranches));
+
+  function balanceView(key, value) {
+    return {
+      key,
+      value: Math.floor(value),
+      icon: getResourceIcon(key, '?'),
+      name: formatResourceName(key),
+      capped: ($gameStore.resourceSoftCapMultipliers[key] ?? 1) < 1,
+    };
+  }
 
   let visibleResources = $derived(
     [...new Set([
@@ -30,17 +42,13 @@
         // only show resources relevant to current or past eras
         return relevantResources.has(key);
       })
-      .map(([key, value]) => {
-        const capMult = $gameStore.resourceSoftCapMultipliers[key] ?? 1;
-        return {
-          key,
-          value: Math.floor(value),
-          icon: getResourceIcon(key, '?'),
-          name: formatResourceName(key),
-          capped: capMult < 1,
-          capPercent: Math.round(capMult * 100),
-        };
-      })
+      .map(([key, value]) => balanceView(key, value))
+  );
+
+  let visibleCurrencies = $derived(
+    Object.entries(config.currenciesByEra)
+      .filter(([era]) => isEraUnlocked($gameStore.currentEra, era, $gameStore.completedBranches))
+      .map(([, { id }]) => balanceView(id, $gameStore.resources[id] ?? 0))
   );
 
   let population = $derived($gameStore.populationView);
@@ -56,22 +64,33 @@
     </span>
   </div>
 
-  {#if visibleResources.length === 0}
-    <p class="text-sm text-ink-muted px-2">Nothing gathered yet.</p>
+  {#if visibleCurrencies.length}
+    <section aria-labelledby="currencies-title" class="mb-2 rounded-lg bg-surface-2">
+      <h3 id="currencies-title" class="section-label px-2 pt-2">Currencies</h3>
+      {@render balances(visibleCurrencies)}
+    </section>
+  {/if}
+
+  {#if visibleResources.length}
+    {@render balances(visibleResources)}
   {:else}
-    <ul class="divide-y divide-ink/5">
-      {#each visibleResources as res (res.key)}
-        <li class="flex items-center justify-between gap-2 px-2 py-1.5">
-          <span class="flex items-center gap-2 min-w-0 text-sm text-ink-soft">
-            <span aria-hidden="true" class="w-5 text-center">{res.icon}</span>
-            <span class="truncate">{res.name}</span>
-            {#if res.capped}
-              <span class="text-[0.65rem] px-1 rounded bg-warning/20 text-warning" title="Above the soft cap, production is reduced">cap</span>
-            {/if}
-          </span>
-          <span class="font-semibold text-paper tabular-nums">{formatNumber(res.value)}</span>
-        </li>
-      {/each}
-    </ul>
+    <p class="text-sm text-ink-muted px-2">Nothing gathered yet.</p>
   {/if}
 </section>
+
+{#snippet balances(entries)}
+  <ul class="divide-y divide-ink/5">
+    {#each entries as res (res.key)}
+      <li class="flex items-center justify-between gap-2 px-2 py-1.5">
+        <span class="flex items-center gap-2 min-w-0 text-sm text-ink-soft">
+          <span aria-hidden="true" class="w-5 text-center">{res.icon}</span>
+          <span class="truncate">{res.name}</span>
+          {#if res.capped}
+            <span class="text-[0.65rem] px-1 rounded bg-warning/20 text-warning" title="Above the soft cap, production is reduced">cap</span>
+          {/if}
+        </span>
+        <span class="font-semibold text-paper tabular-nums">{formatNumber(res.value)}</span>
+      </li>
+    {/each}
+  </ul>
+{/snippet}

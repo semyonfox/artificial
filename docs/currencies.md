@@ -1,6 +1,6 @@
 # Era currencies
 
-In the Neolithic, record 4 grain as 2 clay tokens once Agriculture is unlocked. Tokens pay for Textile Weaving and for leaving the Neolithic, including entry to the Copper Age. Grain spent on tokens comes out of the same stock that feeds workers and pays for settlement growth.
+In the Neolithic, record 4 grain as 2 clay tokens once Agriculture is unlocked. Tokens pay for Textile Weaving and for leaving the Neolithic, including entry to the Copper Age. Grain spent on tokens comes out of the reserves that feed workers and support settlement growth.
 
 In the Iron Age, Coinage lets you mint 2 coins from 4 iron. That iron could also go into steel. Coins help pay for engineers, scholars and the move to the Classical era, where they fund Civil Engineering. Scholars still produce a small amount of coin. Trade and banking keep their existing roles.
 

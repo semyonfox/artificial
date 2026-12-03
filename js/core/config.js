@@ -5,7 +5,8 @@ import {
   gameVariables,
   softCaps,
 } from "./data/balance.js";
-import { eraData, eraOrder } from "./data/eras.js";
+import { currenciesByEra } from "./data/currencies.js";
+import { eraData, eraOrder, getEraIndex } from "./data/eras.js";
 import { events, probabilities } from "./data/events.js";
 import {
   eraMasteryResources,
@@ -23,7 +24,11 @@ import { wonders } from "./data/wonders.js";
 
 export const config = {
   achievements,
-  resourceIcons,
+  currenciesByEra,
+  resourceIcons: {
+    ...resourceIcons,
+    ...Object.fromEntries(Object.values(currenciesByEra).map(({ id, icon }) => [id, icon])),
+  },
   resourcesByEra,
   eraOrder,
   events,
@@ -31,7 +36,10 @@ export const config = {
   gameVariables,
   storage,
   efficiencyMultipliers,
-  resourceEra,
+  resourceEra: {
+    ...resourceEra,
+    ...Object.fromEntries(Object.entries(currenciesByEra).map(([era, { id }]) => [id, getEraIndex(era)])),
+  },
   prestigeScaling,
   softCaps,
   balance,

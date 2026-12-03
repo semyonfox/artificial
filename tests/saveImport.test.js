@@ -147,6 +147,22 @@ test('importSave migrates old save fields before persistence', () => {
   assert.equal(Object.hasOwn(persisted.workers, 'forager'), false);
 });
 
+test('older saves keep coins and default to zero clay tokens', () => {
+  const { manager } = makeImportHarness();
+  assert.equal(manager.importSave(encodeSave({
+    schemaVersion: 2,
+    currentEra: 'iron',
+    resources: { population: 150, coins: 23 },
+  })), true);
+
+  const state = manager.gameState;
+  assert.equal(state.getResource('coins'), 23);
+  assert.equal(state.getResource('clayTokens'), 0);
+  state.addResource('clayTokens', 6);
+  state.loadParsedSave(JSON.parse(JSON.stringify(state.getSaveData())));
+  assert.equal(state.getResource('clayTokens'), 6);
+});
+
 test('Copper Age saves preserve the detour and award mastery only after exit', () => {
   const { manager, storage } = makeImportHarness();
   const branch = config.eraData.chalcolithic;

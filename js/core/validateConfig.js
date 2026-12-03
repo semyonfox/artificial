@@ -1,4 +1,5 @@
 import { achievementCategories } from "./data/achievements.js";
+import { resourceIcons as physicalResourceIcons } from "./data/resources.js";
 
 const RESOURCE_MAP_FIELDS = new Set([
   "cost",
@@ -23,6 +24,7 @@ export function validateConfig(config) {
   const errors = [];
   const mainEras = new Set(config.eraOrder);
   const eras = new Set(Object.keys(config.eraData));
+  const currencies = new Set();
   const workers = new Set();
   const upgrades = new Set();
   const civilizations = new Set();
@@ -92,6 +94,27 @@ export function validateConfig(config) {
     collectIds(data.workers, `eraData.${era}.workers`, workers);
     collectIds(data.upgrades, `eraData.${era}.upgrades`, upgrades);
   }
+  for (const [era, definition] of Object.entries(config.currenciesByEra)) {
+    const path = `currenciesByEra.${era}`;
+    checkEra(era, path);
+    const { id, icon } = definition ?? {};
+    if (typeof id !== "string" || !/^[a-z][a-zA-Z0-9]*$/.test(id) || Object.hasOwn(Object.prototype, id)) {
+      errors.push(`${path} has an invalid currency id`);
+      continue;
+    }
+    if (currencies.has(id) || Object.hasOwn(physicalResourceIcons, id)) {
+      errors.push(`${path} has duplicate resource id "${id}"`);
+    }
+    currencies.add(id);
+    checkResource(id, path);
+    if (typeof icon !== "string" || !icon.trim() || config.resourceIcons[id] !== icon) {
+      errors.push(`${path} must specify the registered currency icon`);
+    }
+    const tier = config.eraOrder.indexOf(config.eraData[era]?.parentEra ?? era);
+    if (config.resourceEra[id] !== tier) {
+      errors.push(`${path} must use its owning era's resource tier`);
+    }
+  }
   for (const [era, choices] of Object.entries(config.eraSpecializations)) {
     collectIds(choices, `eraSpecializations.${era}`);
     for (const choice of choices) specializations.add(choice.id);
@@ -147,6 +170,9 @@ export function validateConfig(config) {
   for (const [era, resources] of Object.entries(config.resourcesByEra)) {
     for (const resource of resources) {
       checkResource(resource, `resourcesByEra.${era}`);
+      if (currencies.has(resource)) {
+        errors.push(`resourcesByEra.${era} lists currency "${resource}" as a physical resource`);
+      }
     }
   }
   for (const [perk, resources] of Object.entries(config.eraMasteryResources)) {
@@ -183,6 +209,7 @@ export function validateConfig(config) {
     requiresUpgrade: ["upgrade", upgrades],
     requiresWorker: ["worker", workers],
     civilization: ["civilization", civilizations],
+    currency: ["currency", currencies],
   };
 
   function visit(value, path, section, key) {
@@ -229,6 +256,7 @@ export function validateConfig(config) {
   }
 
   for (const [section, value] of Object.entries(config)) {
+    if (section === "currenciesByEra") continue;
     visit(value, section, section, section);
   }
   return errors;

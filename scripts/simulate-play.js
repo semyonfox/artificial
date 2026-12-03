@@ -100,6 +100,7 @@ const { GameManager } = await import("../js/GameManager.js");
 const { config } = await import("../js/core/config.js");
 const { getEraAdvancementCost } = await import("../js/core/data/eras.js");
 const { scaleCost } = await import("../js/core/resourceUtils.js");
+const currencyIds = new Set(Object.values(config.currenciesByEra).map(({ id }) => id));
 
 const branch = args.branch && config.eraData[args.branch];
 if (args.branch !== undefined && !branch?.parentEra) {
@@ -151,12 +152,18 @@ function wantedResources(manager) {
 }
 
 function chooseClick(manager, rotation) {
+  const wanted = wantedResources(manager);
   const actions = manager
     .getCurrentActionViews()
-    .filter((action) => action.canAfford && !action.isOnCooldown);
+    .filter((action) => {
+      if (!action.canAfford || action.isOnCooldown) return false;
+      if (!action.consumes) return true;
+      const outputs = Object.keys(action.produces || {});
+      return !outputs.some((resource) => currencyIds.has(resource)) ||
+        outputs.some((resource) => wanted.has(resource));
+    });
   if (actions.length === 0) return null;
 
-  const wanted = wantedResources(manager);
   let best = null;
   let bestScore = 0;
   for (const action of actions) {

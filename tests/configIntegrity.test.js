@@ -13,6 +13,26 @@ test("config passes progression validation", () => {
   assert.deepEqual(new ProgressionValidator().validate(), { ok: true, issues: [] });
 });
 
+test("currencies can belong to a branch and costs must use registered ids", () => {
+  const currency = { id: "copperMarks", icon: "🔸" };
+  const branch = config.eraData.chalcolithic;
+  const candidate = {
+    ...config,
+    currenciesByEra: { ...config.currenciesByEra, [branch.id]: currency },
+    resourceIcons: { ...config.resourceIcons, [currency.id]: currency.icon },
+    resourceEra: { ...config.resourceEra, [currency.id]: config.eraOrder.indexOf(branch.parentEra) },
+    eraData: { ...config.eraData, [branch.id]: { ...branch, advancementCost: { [currency.id]: 1 } } },
+  };
+  assert.deepEqual(validateConfig(candidate), []);
+
+  candidate.currenciesByEra[branch.id] = config.currenciesByEra.neolithic;
+  delete candidate.resourceIcons[currency.id];
+  delete candidate.resourceEra[currency.id];
+  const errors = validateConfig(candidate);
+  assert.ok(errors.some((error) => error.includes('duplicate resource id "clayTokens"')));
+  assert.ok(errors.some((error) => error.includes('.advancementCost references resource "copperMarks"')));
+});
+
 test("achievement validation reports duplicate IDs and invalid content references", () => {
   const achievement = config.achievements[0];
   const invalid = {
