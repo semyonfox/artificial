@@ -415,6 +415,14 @@ export class GameManager {
       this.gameState.validate();
     }
 
+    // a background tab stops animation frames, so one long frame can follow.
+    // production catches up at most five minutes of it, much as browsers keep
+    // timers running for the first few minutes a tab is hidden. longer
+    // absences are the offline manager's job
+    const productionDelta = Math.min(deltaTime, 5 * 60 * 1000);
+    this.systems.workerManager?.update(productionDelta);
+    this.systems.tradeRouteManager?.update(productionDelta);
+
     // Update population growth
     this.updatePopulationGrowth(deltaTime);
   }
