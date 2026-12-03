@@ -134,6 +134,16 @@ export const wonders = {
     bonuses: { art: 2.0, religion: 1.5, engineering: 1.3 },
     historical: "Built 1506-1626 in Vatican City",
   },
+  templeOfHeaven: {
+    id: "templeOfHeaven",
+    name: "Temple of Heaven",
+    era: "renaissance",
+    civilization: "ming",
+    description: "Build an imperial altar to pray for good harvests.",
+    cost: { stones: 6000, printing: 100, religion: 60 },
+    bonuses: { grain: 1.5, religion: 1.5 },
+    historical: "The original altar was completed in 1420 under the Yongle Emperor",
+  },
   // Enlightenment
   versailles: {
     id: "versailles",

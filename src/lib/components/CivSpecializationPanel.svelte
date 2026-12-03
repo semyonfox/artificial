@@ -1,12 +1,18 @@
 <script>
+  import { config } from '../../../js/core/config.js';
   import { gameStore } from '../stores/gameStore.js';
   import {
     formatEraName,
     getChoiceButtonClasses,
-    getResourceIcon,
   } from '../utils/gameFormatting.js';
 
-  let civSpecs = $derived($gameStore.civSpecializationChoices);
+  let civSpecs = $derived($gameStore.civSpecializationChoices.map((civ) => ({
+    ...civ,
+    unlocks: [
+      ...Object.values(config.tradeRoutes).filter((route) => route.unlockCivs?.includes(civ.id)),
+      ...Object.values(config.wonders).filter((wonder) => wonder.civilization === civ.id),
+    ].map(({ name }) => name),
+  })));
   let chosenCiv = $derived($gameStore.currentCivSpecialization);
   let nextCivSpecialization = $derived($gameStore.nextCivSpecialization);
   let hasCivContent = $derived(civSpecs.length > 0 || Boolean(chosenCiv) || $gameStore.hasCivSpecialization);
@@ -44,7 +50,7 @@
 
       {#if civSpecs.length > 0}
         <p class="text-xs text-ink-muted mt-1 mb-3 leading-tight">
-          Choose a civilization to specialize your production bonuses. This choice is permanent for this run.
+          Choose one civilisation for this era. Your choice lasts until prestige.
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {#each civSpecs as civ (civ.id)}
@@ -55,23 +61,15 @@
               class:purchased={isChosen}
               class:locked={isLocked}
             >
-              <div class="flex items-center gap-2 mb-1">
-                <span class="text-lg">{civ.icon || '🏛️'}</span>
-                <h3 class="text-sm font-bold text-paper">{civ.name}</h3>
-              </div>
-              <p class="text-xs text-ink-muted mb-2 leading-tight">{civ.description}</p>
-
-              <div class="text-xs text-ink-muted mb-3 leading-tight">
-                <span class="font-semibold">Bonuses:</span>
-                {#each Object.entries(civ.bonuses || {}) as [resource, mult]}
-                  <span class="inline-block bg-paper/10 rounded px-1 mr-1">
-                    {getResourceIcon(resource)} ×{mult}
-                  </span>
-                {/each}
-              </div>
-
+              <h3 class="text-sm font-bold text-paper mb-1">{civ.name}</h3>
               {#if civ.historical}
-                <p class="text-xs text-ink-muted italic mb-2 leading-relaxed leading-tight">{civ.historical}</p>
+                <p class="text-xs text-ink-muted mb-2 leading-relaxed">{civ.historical}</p>
+              {/if}
+              <p class="text-xs text-ink mb-2 leading-relaxed">{civ.description}</p>
+              {#if civ.unlocks.length > 0}
+                <p class="text-xs text-ink mb-3 leading-relaxed">
+                  <span class="font-semibold">Unlocks</span> {civ.unlocks.join(', ')}
+                </p>
               {/if}
 
               <div class="mt-auto">

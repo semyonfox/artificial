@@ -33,7 +33,7 @@
   {:else}
     <div>
       <h2 class="panel-title">Wonders of the World</h2>
-      <p class="text-xs text-ink-muted mt-1 mb-3 leading-tight">Build monumental wonders for permanent production bonuses. Wonders persist through prestige.</p>
+      <p class="text-xs text-ink-muted mt-1 mb-3 leading-tight">Build one wonder per era for a production bonus that persists through prestige.</p>
     </div>
 
     {#if builtWonders.length > 0}
@@ -62,7 +62,6 @@
               <span class="text-xl">{wonder.icon || '🏛️'}</span>
               <div>
                 <h3 class="text-sm font-bold text-paper">{wonder.name}</h3>
-                <!-- renaissance onwards wonders have no civilization -->
                 <span class="text-xs text-ink-muted">{wonder.civilization ? `${formatCivName(wonder.civilization)} • ` : ''}{formatEraName(wonder.era)}</span>
               </div>
             </div>

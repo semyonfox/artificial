@@ -45,4 +45,15 @@ export const tradeRoutes = {
     produces: { tea: 0.3, coffee: 0.3, colonialGoods: 0.5 },
     historical: "Age of Exploration (1400s-1600s) connected the world",
   },
+  venetianGalleys: {
+    id: "venetianGalleys",
+    name: "Venetian Galley Route",
+    description: "Send convoys to Alexandria for a steady supply of coins and spices.",
+    unlockEra: "renaissance",
+    unlockCivs: ["venetian"],
+    cost: { ships: 6, navigation: 35, trade: 60, coins: 20 },
+    bonuses: { trade: 1.25 },
+    produces: { coins: 1, spices: 0.5 },
+    historical: "Venetian merchants traded in Alexandria in the late Mamluk period",
+  },
 };

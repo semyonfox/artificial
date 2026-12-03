@@ -281,13 +281,13 @@ async function runSeed(seed) {
       manager.performPrestige();
       buyPerks(manager);
     }
-    runs.push(playRun(manager));
+    runs.push(playRun(manager, seed + run - 2));
   }
   manager.destroy();
   return { seed, ...runs[0], runs };
 }
 
-function playRun(manager) {
+function playRun(manager, civChoiceIndex) {
   metAt.clear();
 
   const clickEvery = 1000 / CLICKS_PER_SECOND;
@@ -329,6 +329,13 @@ function playRun(manager) {
         if (manager.advanceEra(target)) {
           eras.push({ era: from, minutes: (now - eraStartedAt) / 60000 });
           eraStartedAt = now;
+          if (target === "renaissance") {
+            const choices = config.civSpecializations[target];
+            const choice = choices[civChoiceIndex % choices.length];
+            if (!manager.chooseCivSpecialization(target, choice.id)) {
+              throw new Error(`Could not choose ${choice.name}`);
+            }
+          }
           if (manager.gameState.data.currentEra === finalEra) break;
         }
       }

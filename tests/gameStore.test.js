@@ -106,6 +106,50 @@ test('the game store refreshes manager-backed feature views from domain events',
   store.dispose(manager);
 });
 
+test('a pre-specialisation Renaissance save can choose either exclusive path', async () => {
+  for (const civ of ['venetian', 'ming']) {
+    await withGameBrowser(async (storage) => {
+      storage.set(config.storage.saveKey, JSON.stringify({
+        schemaVersion: 2,
+        currentEra: 'renaissance',
+        civSpecializations: { medieval: 'mali' },
+        resources: {
+          population: 15_000, coins: 100, ships: 20, navigation: 100,
+          trade: 100, stones: 10_000, printing: 200, religion: 100,
+        },
+        settings: { autoSave: false },
+      }));
+      const manager = new GameManager();
+      const store = createGameStore();
+
+      try {
+        await manager.initPromise;
+        store.initialize(manager);
+        const route = () => get(store).availableRoutes.find(({ id }) => id === 'venetianGalleys');
+        const wonder = () => get(store).availableWonders.find(({ id }) => id === 'templeOfHeaven');
+
+        assert.equal(get(store).currentCivSpecialization, null);
+        assert.deepEqual(get(store).civSpecializationChoices.map(({ id }) => id), ['venetian', 'ming']);
+        assert.equal(route()?.canUnlock, false);
+        assert.equal(wonder(), undefined);
+
+        assert.equal(store.chooseCivSpecialization(civ), true);
+        assert.equal(store.chooseCivSpecialization(civ === 'venetian' ? 'ming' : 'venetian'), false);
+        assert.equal(get(store).currentCivSpecialization, civ);
+        assert.equal(store.establishTradeRoute('venetianGalleys'), civ === 'venetian');
+        assert.equal(store.buildWonder('templeOfHeaven'), civ === 'ming');
+
+        const reloaded = new GameState();
+        reloaded.loadParsedSave(JSON.parse(JSON.stringify(manager.gameState.getSaveData())));
+        assert.deepEqual(reloaded.data.civSpecializations, { medieval: 'mali', renaissance: civ });
+      } finally {
+        store.dispose(manager);
+        manager.destroy();
+      }
+    });
+  }
+});
+
 test('the game store coalesces synchronous passive domain updates', async () => {
   const route = { current: null };
   const manager = createGameManager(route);

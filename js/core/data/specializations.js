@@ -212,4 +212,23 @@ export const civSpecializations = {
       historical: "Calendar, hieroglyphics, city-states",
     },
   ],
+  renaissance: [
+    {
+      id: "venetian",
+      name: "Venetian Republic",
+      description: "Navigation output +25%. Religion output −15%.",
+      bonuses: { navigation: 1.25 },
+      // penalties stay off the renaissance advancement cost so the choice is a trade, not a tax
+      penalties: { religion: 0.85 },
+      historical: "Venice sent state-organised galley convoys across the Mediterranean.",
+    },
+    {
+      id: "ming",
+      name: "Ming Dynasty",
+      description: "Printing output +25%. Ship output −15%.",
+      bonuses: { printing: 1.25 },
+      penalties: { ships: 0.85 },
+      historical: "Ming publishers printed novels, manuals and exam guides from woodblocks.",
+    },
+  ],
 };
