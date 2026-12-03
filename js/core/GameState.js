@@ -215,29 +215,46 @@ export class GameState {
       return false;
     }
 
+    const lifetime = actualAmount > 0
+      ? this.getLifetimeProduced(resourceType) + actualAmount
+      : undefined;
+    return this.#applyResourceChange(resourceType, oldValue, newValue, actualAmount, lifetime);
+  }
+
+  applyOfflineResourceTotal(resourceType, newValue, lifetime) {
+    if (!Number.isFinite(newValue) || !Number.isFinite(lifetime)) {
+      console.warn(`Invalid offline totals for resource ${resourceType}:`, newValue, lifetime);
+      return false;
+    }
+
+    const oldValue = this.getResource(resourceType);
+    const produced = lifetime > this.getLifetimeProduced(resourceType) ? lifetime : undefined;
+    return this.#applyResourceChange(resourceType, oldValue, newValue, newValue - oldValue, produced);
+  }
+
+  #applyResourceChange(resourceType, oldValue, newValue, amount, lifetime) {
+    // production counts even when later cycles spent everything the worker made
+    if (lifetime !== undefined) {
+      if (!this.data.lifetimeProduced) this.data.lifetimeProduced = {};
+      this.data.lifetimeProduced[resourceType] = lifetime;
+    }
+    if (newValue === oldValue) return false;
+
     if (newValue > 0) {
       this.data.resources[resourceType] = newValue;
     } else {
       delete this.data.resources[resourceType];
     }
 
-    // bump lifetime counter on positive grants only
-    if (actualAmount > 0) {
-      if (!this.data.lifetimeProduced) this.data.lifetimeProduced = {};
-      this.data.lifetimeProduced[resourceType] =
-        (this.data.lifetimeProduced[resourceType] || 0) + actualAmount;
-    }
-
-    if (resourceType === "population" && actualAmount < 0) {
+    if (resourceType === "population" && amount < 0) {
       this.clampWorkersToPopulation();
     }
 
-    // Trigger resource change listeners
     this.notifyListeners("resourceChange", {
       resourceType,
       oldValue,
       newValue,
-      amount: actualAmount,
+      amount,
     });
 
     return true;

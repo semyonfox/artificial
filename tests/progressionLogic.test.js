@@ -206,6 +206,7 @@ test('offline production applies a saved choice only after its deadline and awar
     t.mock.method(Math, 'random', () => 0);
     const state = new GameState();
     state.addResource('population', 2);
+    state.addResource('cookedMeat', 200);
     state.data.workers = { hunter: 1 };
     const events = new EventManager(state);
     assert.equal(events.triggerEvent('Ice Age'), true);
@@ -221,14 +222,18 @@ test('offline production applies a saved choice only after its deadline and awar
     assert.equal(loadedEvents.getView().pending.remainingMs, 40_000);
 
     const offline = new OfflineManager(loaded);
-    const result = offline.applyOfflineProduction({
-      systems: { eventManager: loadedEvents },
+    const workerManager = new WorkerManager(loaded);
+    workerManager.getEffectiveSoftCap = () => null;
+    const gameManager = {
+      systems: { eventManager: loadedEvents, workerManager },
       getCurrentEraData: () => ({
         workers: [{ id: 'hunter', interval: 1000, produces: { meat: 20, fur: 20 } }],
       }),
       getSpecializationMultiplier: () => 1,
       getWorkerSpecializationMultiplier: () => 1,
-    });
+    };
+    workerManager.setGameManager(gameManager);
+    const result = offline.applyOfflineProduction(gameManager);
     offline.destroy();
 
     assert.deepEqual(result.produced, { meat: 7820, fur: 8315 });
@@ -349,14 +354,9 @@ test('offline chain workers cannot produce without their required inputs', () =>
       consumes: { iron: 1 },
       produces: { steel: 2 },
     };
+    const workerManager = new WorkerManager(state);
     const gameManager = {
-      systems: {
-        workerManager: {
-          getEffectiveInterval: () => 1000,
-          getDiminishingReturnsFactor: () => 1,
-          getSoftCapMultiplier: () => 1,
-        },
-      },
+      systems: { workerManager },
       getCurrentEraData: () => ({ workers: [workerData] }),
       getPopulationCapacity: () => 50,
       getPopulationFoodFactor: () => 1,
@@ -365,6 +365,7 @@ test('offline chain workers cannot produce without their required inputs', () =>
       getWorkerSpecializationMultiplier: () => 1,
     };
 
+    workerManager.setGameManager(gameManager);
     const result = offline.applyOfflineProduction(gameManager);
     assert.deepEqual(result.produced, {});
     assert.equal(state.getResource('steel'), 0);
@@ -378,7 +379,8 @@ test('offline chain workers cannot produce without their required inputs', () =>
     state.data.resources.iron = 3;
     storage.set('lastActive', String(Date.now() - 10 * 60 * 1000));
     const suppliedResult = offline.applyOfflineProduction(gameManager);
-    assert.equal(suppliedResult.produced.steel, 6);
+    // the earlier offline cycles left the smelter starving, so three cycles yield one steel
+    assert.equal(suppliedResult.produced.steel, 1);
     assert.equal(state.getResource('iron'), 0);
   }));
 
@@ -386,25 +388,23 @@ test('offline rate boosts accelerate both chain output and input use', () =>
   withBrowserEnvironment(({ storage }) => {
     const state = new GameState();
     state.data.workers = { smelter: 1 };
-    state.data.resources = { population: 1, iron: 1_000 };
+    state.data.resources = { population: 1, iron: 1_000, cookedMeat: 400 };
     storage.set('lastActive', String(Date.now() - 10 * 60 * 1000));
 
     const offline = new OfflineManager(state);
+    const workerManager = new WorkerManager(state);
     const gameManager = {
       systems: {
         prestigeManager: {
           getOfflineConfig: () => ({ fullHours: 8, reducedHours: 24, reducedRate: 0.5, rateMult: 2 }),
+          getWorkerIntervalMultiplier: () => 1,
           getMultiplier: () => 1,
           getMasteryMultiplier: () => 1,
           getChainBonusMultiplier: () => 1,
           getGrainMultiplier: () => 1,
           getPopulationGrowthMultiplier: () => 1,
         },
-        workerManager: {
-          getEffectiveInterval: () => 1000,
-          getDiminishingReturnsFactor: () => 1,
-          getSoftCapMultiplier: () => 1,
-        },
+        workerManager,
       },
       getCurrentEraData: () => ({
         workers: [{ id: 'smelter', interval: 1000, consumes: { iron: 1 }, produces: { steel: 1 } }],
@@ -416,6 +416,7 @@ test('offline rate boosts accelerate both chain output and input use', () =>
       getWorkerSpecializationMultiplier: () => 1,
     };
 
+    workerManager.setGameManager(gameManager);
     const result = offline.applyOfflineProduction(gameManager);
     assert.equal(result.produced.steel, 1_000);
     assert.equal(state.getResource('iron'), 0);
@@ -425,20 +426,16 @@ test('offline production applies the reduced rate after crossing a soft cap', ()
   withBrowserEnvironment(({ storage }) => {
     const state = new GameState();
     state.data.workers = { gatherer: 1 };
-    state.data.resources = { population: 1 };
+    state.data.resources = { population: 1, cookedMeat: 100 };
     storage.set('lastActive', String(Date.now() - 60 * 1000));
 
     const offline = new OfflineManager(state);
+    const workerManager = new WorkerManager(state);
+    workerManager.getEffectiveSoftCap = () => 10;
     const gameManager = {
-      systems: {
-        workerManager: {
-          getEffectiveInterval: () => 1000,
-          getDiminishingReturnsFactor: () => 1,
-          getEffectiveSoftCap: () => 10,
-        },
-      },
+      systems: { workerManager },
       getCurrentEraData: () => ({
-        workers: [{ id: 'gatherer', interval: 1000, produces: { sticks: 1 } }],
+        workers: [{ id: 'gatherer', interval: 1000, produces: { sticks: 4 } }],
       }),
       getPopulationCapacity: () => 50,
       getPopulationFoodFactor: () => 1,
@@ -447,9 +444,10 @@ test('offline production applies the reduced rate after crossing a soft cap', ()
       getWorkerSpecializationMultiplier: () => 1,
     };
 
+    workerManager.setGameManager(gameManager);
     const result = offline.applyOfflineProduction(gameManager);
-    // 10 at full rate, then roughly 50 at the configured 25% rate.
-    assert.equal(result.produced.sticks, 22);
+    // three full cycles reach 12, then 57 cycles yield one stick each
+    assert.equal(result.produced.sticks, 69);
   }));
 
 test('offline timestamps are sanitized and unload listeners are cleaned up', () =>
