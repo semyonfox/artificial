@@ -139,11 +139,61 @@ test('importSave migrates old save fields before persistence', () => {
 
   const persisted = JSON.parse(storage.getItem(config.storage.saveKey));
   assert.equal(persisted.currentEra, 'paleolithic');
+  assert.deepEqual(persisted.completedBranches, []);
   assert.equal(persisted.resources.meat, 5);
   assert.equal(persisted.resources.fur, 2);
   assert.equal(persisted.workers.gatherer, 1);
   assert.equal(persisted.upgrades.fireControl, true);
   assert.equal(Object.hasOwn(persisted.workers, 'forager'), false);
+});
+
+test('Copper Age saves preserve the detour and award mastery only after exit', () => {
+  const { manager, storage } = makeImportHarness();
+  const branch = config.eraData.chalcolithic;
+  const state = manager.gameState;
+  assert.equal(manager.importSave(encodeSave({
+    schemaVersion: 2,
+    currentEra: 'neolithic',
+    resources: { ...branch.entryCost, grain: branch.entryCost.grain - 1 },
+  })), true);
+
+  assert.equal(state.canAdvanceEra(), true);
+  assert.equal(state.setEra(branch.id), false);
+  assert.equal(state.setEra('universal'), false);
+  assert.equal(state.getResource('pottery'), branch.entryCost.pottery);
+  state.addResource('grain', 1);
+  assert.equal(state.setEra(branch.id), true);
+  assert.equal(state.getResource('population'), branch.entryCost.population);
+  assert.equal(state.getResource('pottery'), 0);
+
+  state.data.resources = { ...branch.advancementCost };
+  state.data.workers = { kilnKeeper: 1 };
+  state.unlockUpgrade('castCopper');
+  const reloaded = new GameState(manager.persistence);
+  storage.setItem(config.storage.saveKey, JSON.stringify(state.getSaveData()));
+  assert.equal(reloaded.load(), true);
+  assert.equal(reloaded.data.currentEra, branch.id);
+  assert.equal(reloaded.getWorkerCount('kilnKeeper'), 1);
+  assert.deepEqual(reloaded.data.completedBranches, []);
+
+  const unfinished = new PrestigeManager(state);
+  unfinished.prestige();
+  assert.equal(unfinished.getPrestigeData().highestEra, 'neolithic');
+  assert.ok(unfinished.getPrestigeData().completedEras.includes('neolithic'));
+  assert.equal(unfinished.isPerkVisible('copperAgeMastery'), false);
+
+  assert.equal(reloaded.setEra('bronze'), true);
+  assert.equal(reloaded.getWorkerCount('kilnKeeper'), 0);
+  assert.equal(reloaded.getEfficiencyMultiplier('bronze'), 1.25);
+  storage.setItem(config.storage.saveKey, JSON.stringify(reloaded.getSaveData()));
+  assert.equal(reloaded.load(), true);
+  assert.deepEqual(reloaded.data.completedBranches, [branch.id]);
+
+  const completed = new PrestigeManager(reloaded);
+  completed.prestige();
+  assert.equal(completed.getPrestigeData().highestEra, 'bronze');
+  assert.equal(completed.isPerkVisible('copperAgeMastery'), true);
+  assert.deepEqual(reloaded.data.completedBranches, []);
 });
 
 test('importSave rejects oversized, corrupt, non-object, and future-version saves', () =>

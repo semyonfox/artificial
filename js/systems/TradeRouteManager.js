@@ -4,7 +4,7 @@
  */
 
 import { config } from "../core/config.js";
-import { getEraIndex, hasAnyCivSpecialization, isEraUnlocked } from "../core/resourceUtils.js";
+import { hasAnyCivSpecialization, isEraUnlocked } from "../core/resourceUtils.js";
 
 const ROUTE_INTERVAL_MS = 10000;
 
@@ -50,8 +50,8 @@ export class TradeRouteManager {
     }
 
     // check era requirement
-    const currentEra = this.gameState.data.currentEra;
-    if (!isEraUnlocked(currentEra, route.unlockEra)) {
+    const { currentEra, completedBranches } = this.gameState.data;
+    if (!isEraUnlocked(currentEra, route.unlockEra, completedBranches)) {
       return {
         canUnlock: false,
         reason: `Requires ${config.eraData[route.unlockEra]?.name || route.unlockEra}`,
@@ -180,12 +180,10 @@ export class TradeRouteManager {
    */
   getAvailableRoutes() {
     const available = [];
-    const currentEra = this.gameState.data.currentEra;
-    const currentEraIdx = getEraIndex(currentEra);
+    const { currentEra, completedBranches } = this.gameState.data;
 
     Object.entries(config.tradeRoutes).forEach(([routeId, route]) => {
-      const requiredEraIdx = getEraIndex(route.unlockEra);
-      if (currentEraIdx >= requiredEraIdx) {
+      if (isEraUnlocked(currentEra, route.unlockEra, completedBranches)) {
         const { canUnlock, reason } = this.canUnlockRoute(routeId);
         available.push({
           ...route,

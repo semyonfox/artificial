@@ -85,6 +85,10 @@ export const achievements = [
   { category: "eras", id: "eraGalactic", name: "Galactic Civilisation", description: "Reach the Galactic Era", icon: "🌌", era: "galactic", check: reachedEra },
   { category: "eras", id: "eraUniversal", name: "Transcendence", description: "Reach the Universal Era", icon: "🌀", era: "universal", check: reachedEra },
 
+  // optional branch eras
+  { category: "eras", id: "firstCast", name: "First Cast", description: "Cast your first copper ingot in the Copper Age", icon: "🟠", resource: "copperIngots", check: (d, { resource }) => (d.lifetimeProduced[resource] || 0) >= 1 },
+  { category: "eras", id: "intoBronze", name: "Into Bronze", description: "Rejoin the main ladder through the Copper Age", icon: "🏺", era: "chalcolithic", check: (d, { era }) => d.completedBranches.includes(era) || d.prestige?.completedEras.includes(era) },
+
   // cooking and keeping input-consuming workers supplied
   { category: "production", id: "firstCook", name: "Chef", description: "Cook your first meat", icon: "🍳", resource: "cookedMeat", check: (d, { resource }) => (d.resources[resource] || 0) >= 1 },
   {

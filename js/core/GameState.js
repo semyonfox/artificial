@@ -4,6 +4,7 @@
  */
 
 import { config } from "./config.js";
+import { getEraAdvancementCost, getEraIndex, getMainEra } from "./data/eras.js";
 import { BrowserSaveAdapter } from "./BrowserSaveAdapter.js";
 
 const MAX_SAFE_STATE_VALUE = 1_000_000_000_000;
@@ -25,6 +26,7 @@ export class GameState {
       // Core game properties
       schemaVersion: 2,
       currentEra: "paleolithic",
+      completedBranches: [],
       gameStartTime: Date.now(),
       totalPlayTime: 0,
 
@@ -117,99 +119,10 @@ export class GameState {
    * Create initial upgrade state
    */
   createInitialUpgrades() {
+    const upgrades = Object.values(config.eraData).flatMap((era) => era.upgrades);
     return {
-      // Paleolithic upgrades
-      fireControl: false,
-      stoneKnapping: false,
-      clothing: false,
-      boneTools: false,
-      shelterBuilding: false,
-
-      // Neolithic upgrades
-      agriculture: false,
-      pottery: false,
-      animalDomestication: false,
-      weaving: false,
-      settlement: false,
-
-      // Bronze Age upgrades
-      copperMining: false,
-      tinMining: false,
-      alloying: false,
-      theWheel: false,
-      writingSystems: false,
-
-      // Iron Age upgrades
-      ironSmelting: false,
-      bloomery: false,
-      coinage: false,
-      roadBuilding: false,
-
-      // Classical upgrades
-      civilEngineering: false,
-      philosophySchools: false,
-      classicalMedicine: false,
-      classicalMathematics: false,
-
-      // Medieval upgrades
-      heavyPlow: false,
-      watermills: false,
-      guildSystem: false,
-      scriptoria: false,
-
-      // Renaissance upgrades
-      printingPress: false,
-      renaissanceNavigation: false,
-      renaissanceBanking: false,
-      scientificMethod: false,
-
-      // Enlightenment upgrades
-      scientificAcademies: false,
-      precisionEngineering: false,
-      naturalPhilosophy: false,
-      colonialism: false,
-
-      // Industrial Age upgrades
-      steamEngine: false,
-      electrification: false,
-      bessemer: false,
-
-      // Electric Age upgrades
-      electricalGrid: false,
-      telephony: false,
-      organicChemistry: false,
-      internalCombustion: false,
-      assemblyLine: false,
-
-      // Atomic Age upgrades
-      nuclearFission: false,
-      jetPropulsion: false,
-      polymerScience: false,
-      radarTechnology: false,
-      transistor: false,
-
-      // Information Age upgrades
-      siliconProcessing: false,
-      microprocessor: false,
-      networking: false,
-      softwareEngineering: false,
-
-      // Space Age upgrades
-      rocketry: false,
-      orbitalHab: false,
-      fusionResearch: false,
-      spaceRobotics: false,
-
-      // Galactic upgrades
-      dysonSwarm: false,
-      quantumComputing: false,
-      wormholeTheory: false,
-      antimatterContainment: false,
-
-      // Universal upgrades
-      realityEngineering: false,
-      multiversalPhysics: false,
-      consciousnessUpload: false,
+      settlement: false, // retained for older saves
+      ...Object.fromEntries(upgrades.map(({ id }) => [id, false])),
     };
   }
 
@@ -240,7 +153,7 @@ export class GameState {
     };
 
     const mapped = legacyEraMap[normalized] || normalized;
-    return config.eraData[mapped] ? mapped : "paleolithic";
+    return Object.hasOwn(config.eraData, mapped) ? mapped : "paleolithic";
   }
 
   /**
@@ -262,7 +175,8 @@ export class GameState {
    * population grants use this same cap.
    */
   getPopulationCapacity(eraKey = this.data.currentEra) {
-    let maxPop = config.balance?.maxPopulationPerEra?.[eraKey] || 50;
+    const caps = config.balance.maxPopulationPerEra;
+    let maxPop = caps[eraKey] ?? caps[getMainEra(eraKey)] ?? 50;
     if (this.data.eraSpecializations?.industrial === "roboticAge") {
       maxPop = Math.floor(maxPop * 0.7);
     }
@@ -556,26 +470,27 @@ export class GameState {
   }
 
   /**
-   * Check if era advancement is possible using eraData.advancementCost
+   * Check if the requested era is adjacent and affordable.
    */
-  canAdvanceEra() {
-    const currentEra = this.data.currentEra;
-    const eraData = config.eraData[currentEra];
-
-    if (!eraData || !eraData.advancementCost) return false;
-
-    return this.canAfford(eraData.advancementCost);
+  canAdvanceEra(target) {
+    const cost = getEraAdvancementCost(this.data.currentEra, target);
+    return cost !== null && this.canAfford(cost);
   }
 
   /**
-   * Set the current era and notify listeners
+   * Pay for the transition, release old workers and notify listeners.
    */
   setEra(newEra) {
     const oldEra = this.data.currentEra;
+    const cost = getEraAdvancementCost(oldEra, newEra);
+    if (!newEra || !cost || !this.spendResources(cost)) return false;
+
+    if (getMainEra(oldEra) !== oldEra) this.data.completedBranches.push(oldEra);
     this.data.currentEra = newEra;
     this.data.progression.eraProgress = 0;
     const releasedWorkers = this.releaseWorkersOutsideEra(newEra);
     this.notifyListeners("eraAdvancement", { oldEra, newEra, releasedWorkers });
+    return true;
   }
 
   /**
@@ -690,6 +605,15 @@ export class GameState {
       );
       this.data.currentEra = normalizedEra;
     }
+    this.data.completedBranches = [...new Set(
+      (Array.isArray(this.data.completedBranches) ? this.data.completedBranches : [])
+        .filter((era) =>
+          typeof era === "string" &&
+          Object.hasOwn(config.eraData, era) &&
+          config.eraData[era].parentEra &&
+          getEraIndex(era) < getEraIndex(this.data.currentEra),
+        ),
+    )];
 
     // Validate resources
     Object.entries(this.data.resources).forEach(([resource, value]) => {
@@ -758,7 +682,7 @@ export class GameState {
           this.data.prestige[key] = clamped;
         }
       });
-      this.data.prestige.highestEra = this.normalizeEraKey(this.data.prestige.highestEra);
+      this.data.prestige.highestEra = getMainEra(this.normalizeEraKey(this.data.prestige.highestEra));
       if (!Array.isArray(this.data.prestige.purchasedPerks)) {
         this.data.prestige.purchasedPerks = [];
       }
@@ -837,6 +761,7 @@ export class GameState {
       ...initial,
       schemaVersion: parsedData.schemaVersion,
       currentEra: parsedData.currentEra,
+      completedBranches: parsedData.completedBranches,
       gameStartTime: parsedData.gameStartTime,
       totalPlayTime: parsedData.totalPlayTime,
       lastSave: parsedData.lastSave,

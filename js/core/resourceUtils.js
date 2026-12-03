@@ -1,4 +1,6 @@
-import { config } from "./config.js";
+import { getMainEra } from "./data/eras.js";
+
+export { getEraIndex, isEraUnlocked } from "./data/eras.js";
 
 // per-era resources that feed population growth and worker upkeep. every era
 // must keep at least one ongoing producer in its pool or automation starves.
@@ -20,6 +22,12 @@ export const POPULATION_SUPPORT_RESOURCES = {
   universal: ["realityEngines", "existentialEnergy", "universalConstants"],
 };
 
+export function getPopulationSupportResources(era) {
+  return POPULATION_SUPPORT_RESOURCES[era] ||
+    POPULATION_SUPPORT_RESOURCES[getMainEra(era)] ||
+    ["grain", "agriculture", "cities"];
+}
+
 export function scaleCost(baseCost = {}, multiplier = 1) {
   const cost = {};
   for (const [resource, amount] of Object.entries(baseCost)) {
@@ -39,14 +47,6 @@ export function formatResourceList(
         `${amountFormatter(amount)} ${resourceFormatter(resource)}`,
     )
     .join(", ");
-}
-
-export function getEraIndex(eraKey) {
-  return config.eraOrder.indexOf(eraKey);
-}
-
-export function isEraUnlocked(currentEra, requiredEra) {
-  return getEraIndex(currentEra) >= getEraIndex(requiredEra);
 }
 
 export function hasAnyCivSpecialization(

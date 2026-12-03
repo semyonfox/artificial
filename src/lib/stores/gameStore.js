@@ -2,9 +2,17 @@ import { telemetry } from "../utils/telemetry.js";
 import { writable } from "svelte/store";
 
 import { config } from "../../../js/core/config.js";
-import { scaleCost } from "../../../js/core/resourceUtils.js";
+import {
+  getEraAdvancementCost,
+  getEraBranches,
+  getEraIndex,
+  getNextEra,
+} from "../../../js/core/data/eras.js";
+import {
+  getPopulationSupportResources,
+  scaleCost,
+} from "../../../js/core/resourceUtils.js";
 import { formatResourceName } from "../utils/gameFormatting.js";
-import { getPopulationSupportResources } from "../utils/populationSupport.js";
 
 const GAME_STATE_EVENTS = [
   "resourceChange",
@@ -30,6 +38,8 @@ function createInitialState() {
     initialized: false,
     currentEra: "paleolithic",
     currentEraData: null,
+    completedBranches: [],
+    eraBranches: [],
     canAdvance: false,
     eraNumber: 1,
     eraCount: config.eraOrder.length,
@@ -102,8 +112,8 @@ function copyPrestige(prestige) {
 }
 
 function getEraTimeline(currentEra, highestEra) {
-  const currentIndex = config.eraOrder.indexOf(currentEra);
-  const savedHighestIndex = config.eraOrder.indexOf(highestEra);
+  const currentIndex = getEraIndex(currentEra);
+  const savedHighestIndex = getEraIndex(highestEra);
   const highestIndex = Math.max(
     currentIndex,
     savedHighestIndex >= 0 ? savedHighestIndex : 0,
@@ -137,7 +147,7 @@ function getEraTimeline(currentEra, highestEra) {
 }
 
 function getNextCivSpecialization(currentEra) {
-  const currentIndex = config.eraOrder.indexOf(currentEra);
+  const currentIndex = getEraIndex(currentEra);
   const key = config.eraOrder.find((eraKey) => {
     const eraIndex = config.eraOrder.indexOf(eraKey);
     return (
@@ -151,13 +161,12 @@ function getNextCivSpecialization(currentEra) {
 }
 
 function getNextTradeRoute(currentEra) {
-  const currentIndex = config.eraOrder.indexOf(currentEra);
+  const currentIndex = getEraIndex(currentEra);
   const routes = Object.values(config.tradeRoutes || [])
-    .filter((route) => config.eraOrder.indexOf(route.unlockEra) > currentIndex)
+    .filter((route) => config.eraOrder.includes(route.unlockEra) && getEraIndex(route.unlockEra) > currentIndex)
     .sort(
       (left, right) =>
-        config.eraOrder.indexOf(left.unlockEra) -
-        config.eraOrder.indexOf(right.unlockEra),
+        getEraIndex(left.unlockEra) - getEraIndex(right.unlockEra),
     );
   const route = routes[0];
   if (!route) return null;
@@ -259,14 +268,14 @@ function getSnapshot(gameManager) {
     };
   });
 
-  const advancementRequirements = Object.entries(
-    currentEraData?.advancementCost || {},
+  const getRequirements = (target) => Object.entries(
+    getEraAdvancementCost(currentEra, target) || {},
   ).map(([resource, required]) => {
     const current = Math.floor(resources[resource] || 0);
     return { resource, current, required, complete: current >= required };
   });
-  const currentEraIndex = config.eraOrder.indexOf(currentEra);
-  const nextEraKey = config.eraOrder[currentEraIndex + 1];
+  const currentEraIndex = getEraIndex(currentEra);
+  const nextEraKey = getNextEra(currentEra);
   const eraTimeline = getEraTimeline(
     currentEra,
     prestige?.highestEra || currentEra,
@@ -276,6 +285,14 @@ function getSnapshot(gameManager) {
     currentEra,
     importFeedback: gameManager.importFeedback || "",
     currentEraData,
+    completedBranches: [...data.completedBranches],
+    eraBranches: getEraBranches(currentEra).map(({ id, name, description }) => ({
+      id,
+      name,
+      description,
+      requirements: getRequirements(id),
+      canEnter: gameState.canAdvanceEra(id),
+    })),
     canAdvance: gameState.canAdvanceEra(),
     eraNumber: currentEraIndex + 1,
     eraCount: config.eraOrder.length,
@@ -284,7 +301,7 @@ function getSnapshot(gameManager) {
       : null,
     eraTimeline,
     timelineMinWidth: `${Math.max(320, eraTimeline.length * 88)}px`,
-    advancementRequirements,
+    advancementRequirements: getRequirements(nextEraKey),
     resources,
     lifetimeProduced: { ...data.lifetimeProduced },
     resourceSoftCapMultipliers: Object.fromEntries(
@@ -536,8 +553,8 @@ export function createGameStore() {
       }));
     },
 
-    advanceEra() {
-      const result = gameManager?.advanceEra() || false;
+    advanceEra(target) {
+      const result = gameManager?.advanceEra(target) || false;
       synchronize();
       return result;
     },
