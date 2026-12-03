@@ -212,4 +212,22 @@ export const civSpecializations = {
       historical: "Calendar, hieroglyphics, city-states",
     },
   ],
+  renaissance: [
+    {
+      id: "venetian",
+      name: "Venetian Republic",
+      description: "Navigation output +25%. Printing output −15%.",
+      bonuses: { navigation: 1.25 },
+      penalties: { printing: 0.85 },
+      historical: "Venice sent state-organised galley convoys across the Mediterranean.",
+    },
+    {
+      id: "ming",
+      name: "Ming Dynasty",
+      description: "Printing output +25%. Navigation output −15%.",
+      bonuses: { printing: 1.25 },
+      penalties: { navigation: 0.85 },
+      historical: "Ming publishers printed novels, manuals and exam guides from woodblocks.",
+    },
+  ],
 };

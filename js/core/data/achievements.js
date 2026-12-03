@@ -39,7 +39,7 @@ function specializationEndings(stateKey, choicesByEra, field, prefix, icon) {
       id: prefix + choice.id,
       category: "endings",
       name: choice.name,
-      description: `Choose ${choice.name} in ${(eraData[choiceEra]?.name ?? choiceEra)} and produce 1,000 reality engines after reaching Universal in the same run.`,
+      description: `Choose ${choice.name} in the ${eraData[choiceEra].name} and produce 1,000 reality engines after reaching the Universal Era in the same run.`,
       icon,
       era: "universal",
       resource: endingResource,
