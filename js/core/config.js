@@ -698,8 +698,6 @@ export const config = {
     printing: 6,
     exploration: 6,
     banking: 6,
-    gunpowder: 6,
-    optics: 6,
     navigation: 6,
     ships: 6,
     wood: 6,
@@ -1010,7 +1008,7 @@ export const config = {
     {
       id: "renaissanceMastery",
       name: "Renaissance Mastery",
-      description: "+50% printing, banking, navigation, optics",
+      description: "+50% printing, banking, navigation",
       cost: 140,
       tier: 5,
       requiresCompletedEra: "renaissance",
@@ -1147,9 +1145,7 @@ export const config = {
       "printing",
       "banking",
       "navigation",
-      "optics",
       "exploration",
-      "gunpowder",
       "ships",
     ],
     enlightenmentMastery: [

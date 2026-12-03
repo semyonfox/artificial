@@ -57,7 +57,6 @@ export const ERA_STARTER_PACKS = {
     navigation: 12,
     coins: 25,
     trade: 20,
-    optics: 15,
     iron: 25,
     knowledge: 50,
   },
