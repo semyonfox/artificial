@@ -1,0 +1,48 @@
+// Trade routes - unlock based on era and civilization choices
+export const tradeRoutes = {
+  silkRoad: {
+    id: "silkRoad",
+    name: "Silk Road",
+    description: "The great overland route connecting East and West",
+    unlockEra: "classical",
+    unlockCivs: ["han", "persian", "mediterranean"],
+    cost: { trade: 200, roads: 50, knowledge: 30 },
+    bonuses: { trade: 1.5, knowledge: 1.3, silk: 2.0 },
+    produces: { silk: 0.5, spices: 0.3 },
+    historical: "Est. ~130 BCE under Han Dynasty, connected China to Rome",
+  },
+  indianOcean: {
+    id: "indianOcean",
+    name: "Indian Ocean Trade",
+    description:
+      "Maritime route connecting Africa, India, and Southeast Asia",
+    unlockEra: "medieval",
+    unlockCivs: ["islamic", "mali", "maurya"],
+    cost: { trade: 250, navigation: 30 },
+    bonuses: { trade: 1.4, spices: 2.0, medicine: 1.2 },
+    produces: { spices: 0.5, porcelain: 0.3, ivory: 0.2 },
+    historical: "Monsoon winds enabled regular voyages by 1st century CE",
+  },
+  transSaharan: {
+    id: "transSaharan",
+    name: "Trans-Saharan Trade",
+    description: "Camel caravans crossing the desert carrying gold and salt",
+    unlockEra: "medieval",
+    unlockCivs: ["mali", "islamic"],
+    cost: { trade: 100, roads: 30 },
+    bonuses: { gold: 2.0, salt: 2.0, knowledge: 1.3 },
+    produces: { gold: 0.4, salt: 0.4 },
+    historical: "Ghana, Mali, Songhai empires built on gold-salt trade",
+  },
+  maritime: {
+    id: "maritime",
+    name: "Maritime Trade Routes",
+    description: "Global oceanic trade connecting all continents",
+    unlockEra: "renaissance",
+    unlockCivs: null,
+    cost: { trade: 150, navigation: 80, banking: 60 },
+    bonuses: { trade: 2.0, exploration: 1.5, colonialGoods: 2.0 },
+    produces: { tea: 0.3, coffee: 0.3, colonialGoods: 0.5 },
+    historical: "Age of Exploration (1400s-1600s) connected the world",
+  },
+};
