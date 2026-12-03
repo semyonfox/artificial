@@ -9,7 +9,7 @@
 
   function resourceIn(cost, key) { return Object.hasOwn(cost || {}, key); }
 
-  let relevantResources = $derived(getRelevantResources($gameStore.currentEra));
+  let relevantResources = $derived(getRelevantResources($gameStore.currentEra, $gameStore.completedBranches));
 
   let visibleResources = $derived(
     [...new Set([

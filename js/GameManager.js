@@ -15,10 +15,11 @@ import { ProgressionValidator } from "./systems/ProgressionValidator.js";
 import { TradeRouteManager } from "./systems/TradeRouteManager.js";
 import { WonderManager } from "./systems/WonderManager.js";
 import { config } from "./core/config.js";
+import { getNextEra } from "./core/data/eras.js";
 import {
-  POPULATION_SUPPORT_RESOURCES,
   formatResourceList,
   getEraIndex,
+  getPopulationSupportResources,
   scaleCost,
 } from "./core/resourceUtils.js";
 
@@ -799,10 +800,9 @@ export class GameManager {
   }
 
   getPopulationSupportResources(eraIdx) {
-    const eraKey = config.eraOrder[eraIdx] || this.gameState.data.currentEra;
-    return (
-      POPULATION_SUPPORT_RESOURCES[eraKey] || ["grain", "agriculture", "cities"]
-    );
+    const currentEra = this.gameState.data.currentEra;
+    const era = eraIdx === getEraIndex(currentEra) ? currentEra : config.eraOrder[eraIdx];
+    return getPopulationSupportResources(era);
   }
 
   getPopulationFoodFactor(currentPop, eraIdx) {
@@ -1042,11 +1042,11 @@ export class GameManager {
 
     // Cultural Memory: auto-unlock first upgrade of completed eras
     if (pm.hasPerk("culturalMemory")) {
-      const eraOrder = config.eraOrder;
-      const highestIdx = getEraIndex(pm.getPrestigeData().highestEra);
+      const { highestEra, completedEras } = pm.getPrestigeData();
+      const highestIdx = getEraIndex(highestEra);
+      const rememberedEras = new Set([...config.eraOrder.slice(0, highestIdx), ...completedEras]);
       const remembered = [];
-      for (let i = 0; i < highestIdx; i++) {
-        const eraKey = eraOrder[i];
+      for (const eraKey of rememberedEras) {
         const eraConfig = config.eraData[eraKey];
         if (eraConfig?.upgrades?.length > 0) {
           // unlock the first upgrade (lowest priority)
@@ -1307,29 +1307,19 @@ export class GameManager {
    * Get the next era in progression
    */
   getNextEra(currentEra) {
-    const eraOrder = config.eraOrder;
-    const currentIndex = getEraIndex(currentEra);
-
-    if (currentIndex >= 0 && currentIndex < eraOrder.length - 1) {
-      return eraOrder[currentIndex + 1];
-    }
-
-    return null;
+    return getNextEra(currentEra);
   }
 
   /**
    * Advance to the next era
    */
-  advanceEra() {
-    const currentEra = this.gameState.data.currentEra;
-    const nextEra = this.getNextEra(currentEra);
-
+  advanceEra(nextEra = this.getNextEra(this.gameState.data.currentEra)) {
     if (!nextEra) {
       this.showNotification("You are already in the final era!", "warning");
       return false;
     }
 
-    if (!this.gameState.canAdvanceEra()) {
+    if (!this.gameState.setEra(nextEra)) {
       this.showNotification(
         "Requirements not met for era advancement",
         "error",
@@ -1337,15 +1327,6 @@ export class GameManager {
       return false;
     }
 
-    // Spend advancement cost. Population is a threshold for era readiness,
-    // not a consumed resource.
-    const eraData = this.getCurrentEraData();
-    if (eraData.advancementCost) {
-      this.gameState.spendResources(eraData.advancementCost);
-    }
-
-    // Advance the era (sets era, resets progress, notifies listeners)
-    this.gameState.setEra(nextEra);
     this.clearActionCooldowns();
 
     // Reset the advancement notification flag for the new era

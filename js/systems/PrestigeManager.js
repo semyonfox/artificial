@@ -10,6 +10,7 @@
  */
 
 import { config } from '../core/config.js';
+import { getEraIndex, getMainEra, isEraUnlocked } from '../core/data/eras.js';
 
 // use config.eraOrder for era progression
 const ERA_ORDER = config.eraOrder;
@@ -105,7 +106,7 @@ export class PrestigeManager {
 	 * Prestige is allowed once player has reached at least Neolithic.
 	 */
 	canPrestige() {
-		const eraIdx = ERA_ORDER.indexOf(this.gameState.data.currentEra);
+		const eraIdx = getEraIndex(this.gameState.data.currentEra);
 		return eraIdx >= 1;
 	}
 
@@ -134,9 +135,7 @@ export class PrestigeManager {
 		}
 		// era-reached-gated (older perks)
 		if (perk.unlockEra) {
-			const required = ERA_ORDER.indexOf(perk.unlockEra);
-			const highest = ERA_ORDER.indexOf(prestige.highestEra);
-			return highest >= required;
+			return isEraUnlocked(prestige.highestEra, perk.unlockEra, prestige.completedEras);
 		}
 		return true;
 	}
@@ -193,7 +192,7 @@ export class PrestigeManager {
 	}
 
 	getGrainMultiplier() {
-		const eraIdx = ERA_ORDER.indexOf(this.gameState.data.currentEra);
+		const eraIdx = getEraIndex(this.gameState.data.currentEra);
 		return this.hasPerk('fertileLands') && eraIdx >= 1 ? 2.0 : 1.0;
 	}
 
@@ -261,15 +260,18 @@ export class PrestigeManager {
 		// player advanced past the era, so all eras strictly before currentIdx
 		// count. exception: the final era has no successor, so reaching it
 		// counts as completing it (otherwise its mastery perk is unreachable).
-		const currentIdx = ERA_ORDER.indexOf(this.gameState.data.currentEra);
-		const highestIdx = ERA_ORDER.indexOf(prestige.highestEra);
-		if (currentIdx > highestIdx) prestige.highestEra = this.gameState.data.currentEra;
-		const completedUpTo = currentIdx === ERA_ORDER.length - 1 ? currentIdx + 1 : currentIdx;
-		for (let i = 0; i < completedUpTo; i++) {
-			if (!prestige.completedEras.includes(ERA_ORDER[i])) {
-				prestige.completedEras.push(ERA_ORDER[i]);
-			}
-		}
+		const { currentEra, completedBranches } = this.gameState.data;
+		const mainEra = getMainEra(currentEra);
+		const currentIdx = getEraIndex(mainEra);
+		if (currentIdx > getEraIndex(prestige.highestEra)) prestige.highestEra = mainEra;
+		const completedUpTo = currentEra !== mainEra || currentIdx === ERA_ORDER.length - 1
+			? currentIdx + 1
+			: currentIdx;
+		prestige.completedEras = [...new Set([
+			...prestige.completedEras,
+			...ERA_ORDER.slice(0, completedUpTo),
+			...completedBranches,
+		])];
 
 		// preserve carry-over data before reset
 		const achievements = [...this.gameState.data.progression.achievements];

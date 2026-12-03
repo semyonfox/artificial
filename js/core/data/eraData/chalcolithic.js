@@ -1,0 +1,71 @@
+export const chalcolithic = {
+  id: "chalcolithic",
+  parentEra: "neolithic",
+  name: "Copper Age",
+  timespan: "5K - 3.3K BCE",
+  description:
+    "Fire clay crucibles and cast copper. Cast Copper boosts copper and bronze production for the rest of the run.",
+  entryCost: { population: 40, grain: 55, pottery: 20, textiles: 10, tools: 12 },
+  advancementCost: { population: 60, crucibles: 45, copperIngots: 100 },
+  actions: [
+    {
+      id: "gatherKilnClay",
+      name: "Tend the Settlement",
+      icon: "🌾",
+      description: "Harvest grain and gather clay from the riverbank",
+      produces: { grain: 2, clay: 2 },
+      cooldown: 1200,
+    },
+    {
+      id: "fireCrucible",
+      name: "Fire a Crucible",
+      icon: "🏺",
+      description: "Fire a clay vessel that can withstand a smelting furnace",
+      consumes: { clay: 2 },
+      produces: { crucibles: 1 },
+      cooldown: 1100,
+    },
+    {
+      id: "smeltCopper",
+      name: "Smelt Copper",
+      icon: "🔥",
+      description: "Smelt ore in a crucible and cast copper ingots",
+      consumes: { crucibles: 1 },
+      produces: { copperIngots: 2 },
+      requiresUpgrade: "castCopper",
+      cooldown: 1500,
+    },
+  ],
+  workers: [
+    {
+      id: "kilnKeeper",
+      name: "Kiln Keeper",
+      description: "Keeps the settlement supplied with clay and fired crucibles.",
+      cost: { clay: 15, grain: 15 },
+      produces: { clay: 1, crucibles: 2 },
+      interval: 8000,
+    },
+    {
+      id: "copperCaster",
+      name: "Copper Caster",
+      description: "Casts copper ingots in a charcoal-fired furnace.",
+      cost: { crucibles: 6, copperIngots: 6, grain: 15 },
+      consumes: { crucibles: 1 },
+      produces: { copperIngots: 2 },
+      requiresUpgrade: "castCopper",
+      interval: 8000,
+    },
+  ],
+  upgrades: [
+    {
+      id: "castCopper",
+      name: "Cast Copper",
+      description: "Use clay crucibles to turn ore into cast metal.",
+      cost: { crucibles: 8, clay: 12 },
+      effect: "Unlocks copper smelting and casters. Copper and bronze output +25%.",
+      priority: 1,
+      historical:
+        "Clay crucibles let smiths heat copper and pour it into moulds.",
+    },
+  ],
+};

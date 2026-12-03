@@ -10,8 +10,7 @@
  */
 
 import { config } from "../core/config.js";
-
-const ERA_ORDER = config.eraOrder;
+import { getEraIndex } from "../core/data/eras.js";
 
 export class OfflineManager {
   constructor(gameState, persistence = gameState.persistence) {
@@ -208,7 +207,7 @@ export class OfflineManager {
   applyOfflinePopulation(gameManager, seconds) {
     const data = this.gameState.data;
     const currentEra = data.currentEra;
-    const eraIdx = ERA_ORDER.indexOf(currentEra);
+    const eraIdx = getEraIndex(currentEra);
     const maxPop =
       gameManager.getPopulationCapacity?.(currentEra) ||
       config.balance?.maxPopulationPerEra?.[currentEra] ||

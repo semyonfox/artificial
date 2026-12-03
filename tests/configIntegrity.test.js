@@ -37,3 +37,27 @@ test("achievement validation reports duplicate IDs and invalid content reference
     assert.ok(errors.some((error) => error.includes(`.${field} references`)), field);
   }
 });
+
+test("reachability requires production on the path that pays the cost", () => {
+  const validator = new ProgressionValidator();
+  validator.eraData = {
+    ...config.eraData,
+    chalcolithic: {
+      ...config.eraData.chalcolithic,
+      entryCost: { crucibles: 1 },
+      advancementCost: { ...config.eraData.chalcolithic.advancementCost, antimatter: 1 },
+    },
+    bronze: {
+      ...config.eraData.bronze,
+      advancementCost: { ...config.eraData.bronze.advancementCost, crucibles: 1 },
+    },
+  };
+  assert.deepEqual(
+    validator.validate().issues.map(({ era, kind, resources }) => [era, kind, resources]),
+    [
+      ["chalcolithic", "unreachable_branch_entry_resources", ["crucibles"]],
+      ["chalcolithic", "unreachable_advancement_resources", ["antimatter"]],
+      ["bronze", "unreachable_advancement_resources", ["crucibles"]],
+    ],
+  );
+});

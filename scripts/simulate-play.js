@@ -5,7 +5,7 @@
 // rates. a scripted player clicks at a human pace, buys what it can afford and
 // advances as soon as the era allows it.
 //
-//   node scripts/simulate-play.js [--seeds 5] [--cps 2] [--hours 6] [--verbose]
+//   node scripts/simulate-play.js [--seeds 5] [--cps 2] [--hours 6] [--branch chalcolithic] [--verbose]
 
 import { parseArgs } from "node:util";
 
@@ -21,6 +21,7 @@ const { values: args } = parseArgs({
     wipe: { type: "boolean", default: false },
     // prestige after each run, buy affordable perks and play again
     runs: { type: "string", default: "1" },
+    branch: { type: "string" },
   },
 });
 
@@ -97,7 +98,18 @@ function mulberry32(seed) {
 
 const { GameManager } = await import("../js/GameManager.js");
 const { config } = await import("../js/core/config.js");
+const { getEraAdvancementCost } = await import("../js/core/data/eras.js");
 const { scaleCost } = await import("../js/core/resourceUtils.js");
+
+const branch = args.branch && config.eraData[args.branch];
+if (args.branch !== undefined && !branch?.parentEra) {
+  throw new Error(`Unknown branch "${args.branch}"`);
+}
+
+function getTargetEra(manager) {
+  const era = manager.gameState.data.currentEra;
+  return branch?.parentEra === era ? branch.id : manager.getNextEra(era);
+}
 
 // scripted player ----------------------------------------------------------
 
@@ -122,7 +134,7 @@ function wantedResources(manager) {
       }
     }
   };
-  want(era.advancementCost, 3);
+  want(getEraAdvancementCost(era.id, getTargetEra(manager)), 3);
   for (const upgrade of era.upgrades) {
     if (state.hasUpgrade(upgrade.id)) continue;
     if (upgrade.requiresUpgrade && !state.hasUpgrade(upgrade.requiresUpgrade))
@@ -193,7 +205,7 @@ function snapshot(manager) {
   const data = manager.gameState.data;
   const era = manager.getCurrentEraData();
   const needs = Object.fromEntries(
-    Object.entries(era.advancementCost || {}).map(([resource, amount]) => [
+    Object.entries(getEraAdvancementCost(era.id, getTargetEra(manager)) || {}).map(([resource, amount]) => [
       resource,
       `${Math.floor(manager.gameState.getResource(resource))}/${amount}`,
     ]),
@@ -218,7 +230,7 @@ function snapshot(manager) {
 const metAt = new Map();
 function traceRequirements(manager, eraStartedAt) {
   const era = manager.gameState.data.currentEra;
-  const cost = manager.getCurrentEraData().advancementCost || {};
+  const cost = getEraAdvancementCost(era, getTargetEra(manager)) || {};
   for (const [resource, amount] of Object.entries(cost)) {
     const key = `${era}:${resource}`;
     if (metAt.has(key) || manager.gameState.getResource(resource) < amount) continue;
@@ -304,9 +316,10 @@ function playRun(manager) {
         }
       }
 
-      if (manager.gameState.canAdvanceEra()) {
+      const target = getTargetEra(manager);
+      if (manager.gameState.canAdvanceEra(target)) {
         const from = manager.gameState.data.currentEra;
-        if (manager.advanceEra()) {
+        if (manager.advanceEra(target)) {
           eras.push({ era: from, minutes: (now - eraStartedAt) / 60000 });
           eraStartedAt = now;
           if (manager.gameState.data.currentEra === finalEra) break;
@@ -319,15 +332,17 @@ function playRun(manager) {
   }
 
   const pm = manager.systems.prestigeManager;
+  const reachedFinal = manager.gameState.data.currentEra === finalEra;
+  const clearedBranch = !branch || manager.gameState.data.completedBranches.includes(branch.id);
   return {
     eras,
     epGain: pm.calculateEPGain(),
     multiplier: pm.getMultiplier(),
     reached: manager.gameState.data.currentEra,
     totalMinutes: (now - startedAt) / 60000,
-    complete: manager.gameState.data.currentEra === finalEra,
+    complete: reachedFinal && clearedBranch,
     invalidResource: minResourceCheck,
-    stuck: manager.gameState.data.currentEra === finalEra ? null : snapshot(manager),
+    stuck: reachedFinal && clearedBranch ? null : snapshot(manager),
   };
 }
 
@@ -344,15 +359,18 @@ for (const result of results) {
   }
 }
 
-console.log(`${args.wipe ? "wipe " : ""}seeds=${SEEDS} cps=${CLICKS_PER_SECOND} cap=${MAX_HOURS}h stall=${STALL_MINUTES}m`);
+console.log(`${args.wipe ? "wipe " : ""}${branch ? `branch=${branch.id} ` : ""}seeds=${SEEDS} cps=${CLICKS_PER_SECOND} cap=${MAX_HOURS}h stall=${STALL_MINUTES}m`);
 console.log("era            runs  median  min    max   (minutes to clear)");
-for (const era of config.eraOrder) {
+for (const era of config.eraOrder.flatMap((id) => branch?.parentEra === id ? [id, branch.id] : [id])) {
   const times = (perEra.get(era) || []).sort((a, b) => a - b);
   if (times.length === 0) continue;
   const median = times[Math.floor(times.length / 2)];
   console.log(
     `${era.padEnd(14)} ${String(times.length).padStart(4)}  ${median.toFixed(1).padStart(6)} ${times[0].toFixed(1).padStart(6)} ${times[times.length - 1].toFixed(1).padStart(6)}`,
   );
+}
+if (results.some(({ runs }) => runs.some((run) => !run.complete || run.invalidResource))) {
+  process.exitCode = 1;
 }
 for (const result of results) {
   const status = result.complete

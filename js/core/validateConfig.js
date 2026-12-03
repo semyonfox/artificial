@@ -3,6 +3,7 @@ import { achievementCategories } from "./data/achievements.js";
 const RESOURCE_MAP_FIELDS = new Set([
   "cost",
   "advancementCost",
+  "entryCost",
   "produces",
   "consumes",
   "bonus",
@@ -12,7 +13,7 @@ const RESOURCE_MAP_FIELDS = new Set([
   "requirements",
 ]);
 
-const COST_FIELDS = new Set(["cost", "advancementCost", "consumes"]);
+const COST_FIELDS = new Set(["cost", "advancementCost", "entryCost", "consumes"]);
 
 function isPositiveNumber(value) {
   return Number.isFinite(value) && value > 0;
@@ -20,7 +21,8 @@ function isPositiveNumber(value) {
 
 export function validateConfig(config) {
   const errors = [];
-  const eras = new Set(config.eraOrder);
+  const mainEras = new Set(config.eraOrder);
+  const eras = new Set(Object.keys(config.eraData));
   const workers = new Set();
   const upgrades = new Set();
   const civilizations = new Set();
@@ -53,15 +55,38 @@ export function validateConfig(config) {
     }
   }
 
-  if (eras.size !== config.eraOrder.length) {
+  if (mainEras.size !== config.eraOrder.length) {
     errors.push("eraOrder contains duplicate eras");
   }
-  for (const era of eras) {
-    if (!Object.hasOwn(config.eraData, era)) {
+  for (const era of mainEras) {
+    if (!eras.has(era)) {
       errors.push(`eraOrder references era "${era}" missing from eraData`);
     }
   }
   for (const [era, data] of Object.entries(config.eraData)) {
+    if (mainEras.has(era)) {
+      if (Object.hasOwn(data, "parentEra") || Object.hasOwn(data, "entryCost")) {
+        errors.push(`main era "${era}" cannot define a branch parent or entry cost`);
+      }
+    } else {
+      const { parentEra } = data;
+      if (!mainEras.has(parentEra) || parentEra === config.eraOrder.at(-1)) {
+        errors.push(`eraData.${era}.parentEra must be a non-final main era`);
+      }
+      const caps = config.balance.maxPopulationPerEra;
+      for (const [field, cap] of [
+        ["entryCost", caps[parentEra]],
+        ["advancementCost", caps[era] ?? caps[parentEra]],
+      ]) {
+        const cost = data[field];
+        const path = `eraData.${era}.${field}`;
+        if (!cost || typeof cost !== "object" || Array.isArray(cost) || Object.keys(cost).length === 0) {
+          errors.push(`${path} must specify a resource cost`);
+        } else if (cost.population > cap) {
+          errors.push(`${path}.population exceeds the era's population cap`);
+        }
+      }
+    }
     collectIds(data.actions, `eraData.${era}.actions`);
     // workers and upgrades key persistent state across eras
     collectIds(data.workers, `eraData.${era}.workers`, workers);
@@ -99,7 +124,6 @@ export function validateConfig(config) {
   }
 
   for (const [path, record] of [
-    ["eraData", config.eraData],
     ["resourcesByEra", config.resourcesByEra],
     ["events", config.events],
     ["eraSpecializations", config.eraSpecializations],

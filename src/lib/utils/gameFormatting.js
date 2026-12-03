@@ -1,4 +1,5 @@
 import { config } from "../../../js/core/config.js";
+import { getEraIndex } from "../../../js/core/data/eras.js";
 
 export function formatNumber(value = 0) {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
@@ -58,13 +59,13 @@ export function getMissingCost(cost = {}, resources = {}) {
     .map(([resource, amount]) => [resource, Math.ceil(amount - (resources[resource] || 0))])));
 }
 
-export function getRelevantResources(currentEra) {
-  const currentIdx = config.eraOrder.indexOf(currentEra);
+export function getRelevantResources(currentEra, completedBranches = []) {
+  const currentIdx = getEraIndex(currentEra);
   if (currentIdx < 0) return new Set();
 
   const relevant = new Set();
-  for (let i = 0; i <= currentIdx; i++) {
-    for (const resource of config.resourcesByEra[config.eraOrder[i]] || []) {
+  for (const era of [...config.eraOrder.slice(0, currentIdx + 1), ...completedBranches, currentEra]) {
+    for (const resource of config.resourcesByEra[era] || []) {
       relevant.add(resource);
     }
   }

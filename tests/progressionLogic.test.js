@@ -72,17 +72,17 @@ test('late-game goals use era IDs, mastery perks and production across saves and
   });
   const unlocked = (id) => state.data.progression.achievements.includes(id);
 
-  const insertion = config.eraOrder.indexOf('galactic');
-  config.eraOrder.splice(insertion, 0, 'transitional');
-  try {
-    state.setEra('galactic');
-    achievements.checkAchievements();
-    assert.equal(unlocked('eraUniversal'), false);
-  } finally {
-    config.eraOrder.splice(insertion, 1);
-  }
+  // a branch era sits beside its parent, so it must not count as the next main era
+  state.data.currentEra = 'chalcolithic';
+  achievements.checkAchievements();
+  assert.equal(unlocked('eraNeolithic'), true);
+  assert.equal(unlocked('eraBronze'), false);
 
-  state.setEra('universal');
+  state.data.currentEra = 'galactic';
+  achievements.checkAchievements();
+  assert.equal(unlocked('eraUniversal'), false);
+
+  state.data.currentEra = 'universal';
   state.data.civSpecializations.bronze = 'egyptian';
   state.addResource('realityEngines', 4_000);
   achievements.checkAchievements();
@@ -95,13 +95,13 @@ test('late-game goals use era IDs, mastery perks and production across saves and
   assert.equal(state.getLifetimeProduced('realityEngines'), 0);
   assert.equal(unlocked('endingCiv_egyptian'), true);
 
-  const masteryPerks = config.prestigeTalentTree.filter((perk) => perk.requiresCompletedEra);
-  prestige.getPrestigeData().purchasedPerks = masteryPerks.slice(1).map((perk) => perk.id);
+  const mainMasteryPerks = config.prestigeTalentTree.filter((perk) => config.eraOrder.includes(perk.requiresCompletedEra));
+  prestige.getPrestigeData().purchasedPerks = mainMasteryPerks.slice(1).map((perk) => perk.id);
   achievements.checkAchievements();
   assert.equal(unlocked('masterOfEras'), false);
 
-  prestige.getPrestigeData().purchasedPerks.push(masteryPerks[0].id);
-  state.setEra('universal');
+  // the optional copper age branch is never cleared here and still doesn't block it
+  prestige.getPrestigeData().purchasedPerks.push(mainMasteryPerks[0].id);
   state.addResource('realityEngines', 6_000);
   achievements.checkAchievements();
   assert.equal(unlocked('masterOfEras'), true);

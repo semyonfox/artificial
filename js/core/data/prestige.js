@@ -122,6 +122,14 @@ export const prestigeTalentTree = [
     requiresCompletedEra: "neolithic",
   },
   {
+    id: "copperAgeMastery",
+    name: "Copper Age Mastery",
+    description: "+50% crucible and copper ingot production",
+    cost: 25,
+    tier: 5,
+    requiresCompletedEra: "chalcolithic",
+  },
+  {
     id: "bronzeMastery",
     name: "Bronze Mastery",
     description: "+50% bronze, copper, tin, writing",
@@ -255,6 +263,7 @@ export const prestigeTalentTree = [
 
 // resources buffed by each era-mastery perk
 export const eraMasteryResources = {
+  copperAgeMastery: ["crucibles", "copperIngots"],
   paleolithicMastery: [
     "sticks",
     "stones",

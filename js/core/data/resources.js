@@ -1,3 +1,5 @@
+import { getEraIndex } from "./eras.js";
+
 // Resource display icons organized by historical era (fixed invalid/duplicate icons)
 export const resourceIcons = {
   // Paleolithic Era
@@ -14,6 +16,8 @@ export const resourceIcons = {
   livestock: "🐄",
   textiles: "🧶",
   tools: "🧰",
+  crucibles: "🏺",
+  copperIngots: "🟠",
   // Bronze Age
   copper: "🔶",
   tin: "🔹",
@@ -126,6 +130,7 @@ export const resourceIcons = {
 
 // Resources grouped by era (for filtering display)
 export const resourcesByEra = {
+  chalcolithic: ["crucibles", "copperIngots"],
   paleolithic: [
     "sticks",
     "stones",
@@ -250,6 +255,8 @@ export const resourceEra = {
   livestock: 1,
   textiles: 1,
   tools: 1,
+  crucibles: getEraIndex("chalcolithic"),
+  copperIngots: getEraIndex("chalcolithic"),
   // bronze (2)
   copper: 2,
   tin: 2,

@@ -49,8 +49,8 @@ export class WonderManager {
     }
 
     // check era requirement
-    const currentEra = this.gameState.data.currentEra;
-    if (!isEraUnlocked(currentEra, wonder.era)) {
+    const { currentEra, completedBranches } = this.gameState.data;
+    if (!isEraUnlocked(currentEra, wonder.era, completedBranches)) {
       return {
         canBuild: false,
         reason: `Requires ${config.eraData[wonder.era]?.name || wonder.era}`,
@@ -156,16 +156,12 @@ export class WonderManager {
    */
   getAvailableWonders() {
     const available = [];
-    const currentEra = this.gameState.data.currentEra;
-    const eraOrder = config.eraOrder;
-    const currentEraIdx = getEraIndex(currentEra);
+    const { currentEra, completedBranches } = this.gameState.data;
     const civSpecs = this.gameState.data.civSpecializations || {};
 
     Object.entries(config.wonders).forEach(([wonderId, wonder]) => {
-      const requiredEraIdx = getEraIndex(wonder.era);
-
       // show wonders from current and past eras
-      if (currentEraIdx >= requiredEraIdx) {
+      if (isEraUnlocked(currentEra, wonder.era, completedBranches)) {
         const { canBuild, reason } = this.canBuildWonder(wonderId);
 
         // filter by civilization if required

@@ -19,6 +19,8 @@ export const achievementCategories = {
 };
 
 const masteryPerks = prestigeTalentTree.filter((perk) => perk.requiresCompletedEra);
+// optional branch eras stay optional, so their perks don't gate the capstone
+const mainMasteryPerks = masteryPerks.filter((perk) => !eraData[perk.requiresCompletedEra].parentEra);
 const wonderEras = [...new Set(Object.values(wonders).map((wonder) => wonder.era))];
 const routes = Object.values(tradeRoutes);
 const endingResource = "realityEngines";
@@ -84,6 +86,10 @@ export const achievements = [
   { category: "eras", id: "eraSpace", name: "To the Stars", description: "Reach the Space Age", icon: "🚀", era: "space", check: reachedEra },
   { category: "eras", id: "eraGalactic", name: "Galactic Civilisation", description: "Reach the Galactic Era", icon: "🌌", era: "galactic", check: reachedEra },
   { category: "eras", id: "eraUniversal", name: "Transcendence", description: "Reach the Universal Era", icon: "🌀", era: "universal", check: reachedEra },
+
+  // optional branch eras
+  { category: "eras", id: "firstCast", name: "First Cast", description: "Cast your first copper ingot in the Copper Age", icon: "🟠", resource: "copperIngots", check: (d, { resource }) => (d.lifetimeProduced[resource] || 0) >= 1 },
+  { category: "eras", id: "intoBronze", name: "Into Bronze", description: "Rejoin the main ladder through the Copper Age", icon: "🏺", era: "chalcolithic", check: (d, { era }) => d.completedBranches.includes(era) || d.prestige?.completedEras.includes(era) },
 
   // cooking and keeping input-consuming workers supplied
   { category: "production", id: "firstCook", name: "Chef", description: "Cook your first meat", icon: "🍳", resource: "cookedMeat", check: (d, { resource }) => (d.resources[resource] || 0) >= 1 },
@@ -194,12 +200,12 @@ export const achievements = [
     id: "masterOfEras",
     category: "lateGame",
     name: "Master of Eras",
-    description: "Complete Universal by prestiging and purchase every era mastery perk.",
+    description: "Complete Universal by prestiging and purchase the mastery perk for every main era.",
     icon: "🏅",
     era: "universal",
     check: (data, { era }, systems) =>
       data.prestige?.completedEras.includes(era) &&
-      masteryPerks.every((perk) =>
+      mainMasteryPerks.every((perk) =>
         data.prestige.completedEras.includes(perk.requiresCompletedEra) &&
         systems?.prestigeManager?.hasPerk(perk.id),
       ),
