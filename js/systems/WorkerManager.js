@@ -14,6 +14,8 @@ import { config } from "../core/config.js";
 import { getEraIndex, scaleCost } from "../core/resourceUtils.js";
 
 export class WorkerManager {
+  #diminishingReturns = new Map();
+
   constructor(gameState) {
     this.gameState = gameState;
     this.gameManager = null;
@@ -133,13 +135,20 @@ export class WorkerManager {
     if (count <= 1) return 1.0;
 
     const diminish = config.balance?.workerDiminishingReturns || 0.05;
+    const cached = this.#diminishingReturns.get(workerType);
+    if (cached?.count === count && cached.diminish === diminish) {
+      return cached.factor;
+    }
+
     // average efficiency across all workers of this type
     // sum of (1 - i*diminish) for i=0..count-1, divided by count
     let totalEfficiency = 0;
     for (let i = 0; i < count; i++) {
       totalEfficiency += Math.max(0.2, 1 - i * diminish); // floor at 20%
     }
-    return totalEfficiency / count;
+    const factor = totalEfficiency / count;
+    this.#diminishingReturns.set(workerType, { count, diminish, factor });
+    return factor;
   }
 
   /**
@@ -418,7 +427,6 @@ export class WorkerManager {
 
   /**
    * Current soft-cap threshold for a resource, or null when uncapped.
-   * Exposed so bulk/offline production can split yield at the boundary.
    */
   getEffectiveSoftCap(resource, population = this.gameState.getResource("population")) {
     const cfg = config.softCaps;

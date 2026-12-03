@@ -260,6 +260,41 @@ test("the production planner predicts a live feeding cycle and uses the direct e
   });
 });
 
+test("offline workers keep producing at the planner's starving rate after using spare food", async (t) => {
+  await withGameBrowser(async () => {
+    let now = 1_700_000_000_000;
+    t.mock.method(Date, "now", () => now);
+    const manager = await createManager();
+    let restored;
+    try {
+      const { gameState: state } = manager;
+      const { workerManager: workers } = manager.systems;
+      const gatherer = manager.getCurrentEraData().workers.find(({ id }) => id === "gatherer");
+      const reserve = manager.getCurrentEraData().advancementCost.cookedMeat;
+      state.data.resources = { population: state.getPopulationCapacity(), cookedMeat: reserve + 1 };
+      state.data.workers = { [gatherer.id]: 1 };
+      assert.equal(state.save(), true);
+      manager.persistence.writeLastActive(now);
+
+      state.data.resources.cookedMeat = reserve;
+      const feedingInterval = workers.getFoodCycleInterval();
+      workers.workCycleCounts[gatherer.id] = feedingInterval - 1;
+      const { rate } = getProductionPlan(manager).resources.find(({ resource }) => resource === "sticks");
+      const interval = workers.getEffectiveInterval(gatherer);
+      const fedCycles = feedingInterval * 2 - 1;
+      const starvingCycles = 13;
+      now += (fedCycles + starvingCycles) * interval;
+
+      restored = await createManager();
+      assert.equal(restored.gameState.getResource("cookedMeat"), reserve);
+      assert.equal(restored.gameState.getResource("sticks"), Math.floor(fedCycles + rate * starvingCycles * interval / 1000));
+    } finally {
+      restored?.destroy();
+      manager.destroy();
+    }
+  });
+});
+
 test(
   "a fresh save can reach every era by playing greedily",
   {

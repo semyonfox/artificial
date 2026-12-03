@@ -29,21 +29,16 @@ export class OfflineManager {
   }
 
   /**
-   * Compute effective offline seconds based on tier configuration.
-   * Returns { fullSec, reducedSec } — the duration in each tier (so we can
-   * apply different production rates).
+   * Split offline time in milliseconds into the full and reduced tiers.
    */
   splitOfflineDuration(offlineMs, offlineCfg) {
-    const fullSec = Math.min(offlineMs, offlineCfg.fullHours * 3600 * 1000);
-    const remainder = Math.max(0, offlineMs - fullSec);
-    const reducedSec = Math.min(
+    const fullMs = Math.min(offlineMs, offlineCfg.fullHours * 3600 * 1000);
+    const remainder = Math.max(0, offlineMs - fullMs);
+    const reducedMs = Math.min(
       remainder,
       (offlineCfg.reducedHours - offlineCfg.fullHours) * 3600 * 1000,
     );
-    return {
-      fullSec: fullSec / 1000,
-      reducedSec: reducedSec / 1000,
-    };
+    return { fullMs, reducedMs };
   }
 
   /**
@@ -83,134 +78,81 @@ export class OfflineManager {
       rateMult: 1.0,
     };
 
-    const { fullSec, reducedSec } = this.splitOfflineDuration(
+    const { fullMs, reducedMs } = this.splitOfflineDuration(
       offlineMs,
       offlineCfg,
     );
     const produced = {};
+    const workerManager = gameManager.systems.workerManager;
+    const timers = (gameManager.getCurrentEraData()?.workers || [])
+      .filter(({ id }) => this.gameState.getWorkerCount(id) > 0)
+      .map((worker) => {
+        const interval = workerManager.getEffectiveInterval(worker);
+        return { worker, interval, nextCycleAt: interval };
+      });
+    const rateMult = offlineCfg.rateMult || 1;
+    let workerElapsedMs = 0;
+    const produce = (effectiveMs) => {
+      if (effectiveMs <= 0) return;
+      workerElapsedMs += effectiveMs * rateMult;
+      this.produce(workerManager, timers, workerElapsedMs, produced);
+      this.applyOfflinePopulation(gameManager, effectiveMs / 1000);
+    };
     if (eventManager && (this.gameState.data.events.pending || this.gameState.data.events.active)) {
-      eventManager.advanceTime(fullSec * 1000, (elapsed) => {
-        this.produce(gameManager, elapsed / 1000, offlineCfg, produced);
+      eventManager.advanceTime(fullMs, produce);
+      eventManager.advanceTime(reducedMs, (elapsed) => {
+        produce(elapsed * offlineCfg.reducedRate);
       });
-      eventManager.advanceTime(reducedSec * 1000, (elapsed) => {
-        this.produce(gameManager, elapsed / 1000 * offlineCfg.reducedRate, offlineCfg, produced);
-      });
-      eventManager.advanceTime(Math.max(0, offlineMs - (fullSec + reducedSec) * 1000));
+      eventManager.advanceTime(Math.max(0, offlineMs - fullMs - reducedMs));
     } else {
       eventManager?.advanceTime(offlineMs);
-      this.produce(gameManager, fullSec + reducedSec * offlineCfg.reducedRate, offlineCfg, produced);
+      produce(fullMs + reducedMs * offlineCfg.reducedRate);
     }
 
     return { offlineMinutes: Math.floor(offlineMs / 60000), produced };
   }
 
-  produce(gameManager, totalEffectiveSec, offlineCfg, produced) {
-    const eraData = gameManager.getCurrentEraData();
-    if (!eraData?.workers || totalEffectiveSec <= 0) return;
-
-    const gameData = this.gameState.getState();
-    const pm = gameManager.systems?.prestigeManager;
-    const prestigeMult = pm?.getMultiplier() || 1;
-    const rateMult = offlineCfg.rateMult || 1.0;
-
-    eraData.workers.forEach((workerData) => {
-      const count = gameData.workers[workerData.id] || 0;
-      if (count <= 0 || !workerData.produces) return;
-
-      const wm = gameManager.systems?.workerManager;
-      const interval =
-        wm?.getEffectiveInterval(workerData) || workerData.interval || 10000;
-      const cyclesPerSec = 1000 / interval;
-      // Offline rate perks speed up complete work cycles, including their
-      // input use; treating the boost as output-only would create free yield.
-      let totalCycles = totalEffectiveSec * cyclesPerSec * rateMult;
-
-      // Chain workers must have their inputs just as they do while online.
-      // Cap the simulated cycles before producing anything; the old flow
-      // produced a full offline haul first and only then consumed whatever
-      // inputs happened to be available, allowing output from nothing.
-      if (workerData.consumes) {
-        for (const [resource, perWorkerCycle] of Object.entries(
-          workerData.consumes,
-        )) {
-          const available = this.gameState.getResource(resource);
-          const requiredPerCycle = perWorkerCycle * count;
-          if (requiredPerCycle > 0) {
-            totalCycles = Math.min(totalCycles, available / requiredPerCycle);
-          }
+  produce(workerManager, timers, workerElapsedMs, produced) {
+    // jump between due cycles within the capped offline time and keep their
+    // order so workers can use food and inputs produced by other workers
+    while (true) {
+      let due = null;
+      for (const timer of timers) {
+        if (
+          timer.nextCycleAt <= workerElapsedMs &&
+          (!due || timer.nextCycleAt < due.nextCycleAt)
+        ) {
+          due = timer;
         }
       }
-      // A fleet may run a partial interval when only some workers have inputs,
-      // but an individual worker cannot perform a fractional work cycle.
-      const workerCycles = Math.floor(totalCycles * count);
-      totalCycles = workerCycles / count;
-      if (totalCycles <= 0) return;
+      if (!due) return;
 
-      const workerSpecMult =
-        gameManager?.getWorkerSpecializationMultiplier(workerData.id) || 1;
-      const diminishMult = wm?.getDiminishingReturnsFactor(workerData.id) || 1;
-      const chainMult = pm?.getChainBonusMultiplier(workerData) || 1;
-      Object.entries(workerData.produces).forEach(
-        ([resource, basePerWorker]) => {
-          const masteryMult = pm?.getMasteryMultiplier(resource) || 1;
-          const specializationMult =
-            gameManager?.getSpecializationMultiplier(resource) || 1;
-          // same upgrade efficiency stack live workers get (WorkerManager parity)
-          const efficiencyMult =
-            this.gameState.getEfficiencyMultiplier(resource);
-          const grainMult =
-            resource === "grain" ? pm?.getGrainMultiplier() || 1 : 1;
-          const nominalAmount =
-            basePerWorker *
-            count *
-            totalCycles *
-            prestigeMult *
-            workerSpecMult *
-            diminishMult *
-            specializationMult *
-            masteryMult *
-            efficiencyMult *
-            grainMult *
-            chainMult;
-          const effectiveCap = wm?.getEffectiveSoftCap?.(resource);
-          let cappedAmount = nominalAmount;
-          if (Number.isFinite(effectiveCap)) {
-            const current = this.gameState.getResource(resource);
-            const penalty = config.softCaps?.capPenalty || 0.25;
-            const fullRateRoom = Math.max(0, effectiveCap - current);
-            const fullRateAmount = Math.min(nominalAmount, fullRateRoom);
-            cappedAmount =
-              fullRateAmount + (nominalAmount - fullRateAmount) * penalty;
-          } else {
-            cappedAmount *= wm?.getSoftCapMultiplier(resource) ?? 1;
-          }
-          const amount = Math.floor(cappedAmount);
-          if (amount > 0) {
-            const before = this.gameState.getResource(resource);
-            this.gameState.addResource(resource, amount);
-            const actual = this.gameState.getResource(resource) - before;
-            if (actual > 0) {
-              produced[resource] = (produced[resource] || 0) + actual;
-            }
-          }
-        },
-      );
+      const { worker } = due;
+      const { id } = worker;
+      if (this.gameState.getWorkerCount(id) === 0) {
+        due.nextCycleAt = Infinity;
+        continue;
+      }
+      due.nextCycleAt += due.interval;
+      const cycle = workerManager.calculateWorkerCycle(id, worker);
+      workerManager.workCycleCounts[id] = (workerManager.workCycleCounts[id] || 0) + 1;
+      workerManager.lastFoodStatusByWorker[id] = cycle.foodStatus;
+      workerManager.inputStatusByWorker[id] = cycle.inputStatus;
 
-      // Consume exactly the inputs for the cycles that were actually possible.
-      if (workerData.consumes) {
-        for (const [resource, perCycle] of Object.entries(
-          workerData.consumes,
-        )) {
-          const total = perCycle * count * totalCycles;
-          if (total > 0) {
-            this.gameState.addResource(resource, -total);
-          }
+      for (const consumption of [cycle.food, cycle.inputs]) {
+        for (const [resource, amount] of Object.entries(consumption)) {
+          this.gameState.addResource(resource, -amount);
         }
       }
-    });
-
-    // population growth while offline (up to cap)
-    this.applyOfflinePopulation(gameManager, totalEffectiveSec);
+      for (const [resource, { whole, remainder }] of Object.entries(cycle.production)) {
+        workerManager.productionRemainders[resource] = remainder;
+        if (whole === 0) continue;
+        const before = this.gameState.getResource(resource);
+        this.gameState.addResource(resource, whole);
+        const actual = this.gameState.getResource(resource) - before;
+        if (actual > 0) produced[resource] = (produced[resource] || 0) + actual;
+      }
+    }
   }
 
   /**
