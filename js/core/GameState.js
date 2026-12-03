@@ -222,12 +222,13 @@ export class GameState {
   }
 
   applyOfflineResourceTotal(resourceType, newValue, lifetime) {
+    if (!Number.isFinite(newValue) || !Number.isFinite(lifetime)) {
+      console.warn(`Invalid offline totals for resource ${resourceType}:`, newValue, lifetime);
+      return false;
+    }
+
     const oldValue = this.getResource(resourceType);
     const produced = lifetime > this.getLifetimeProduced(resourceType) ? lifetime : undefined;
-    if (newValue === 0 && oldValue === 0 && produced !== undefined) {
-      // a balance that was produced and fully spent leaves no zero entry
-      delete this.data.resources[resourceType];
-    }
     return this.#applyResourceChange(resourceType, oldValue, newValue, newValue - oldValue, produced);
   }
 

@@ -114,9 +114,10 @@ export class OfflineManager {
 
   produce(workerManager, timers, workerElapsedMs, produced) {
     // keep the working balances in memory until this event slice ends
-    const { getStock, stocks } = workerManager.createCycleResources(produced);
-    const offline = { populationCap: this.gameState.getPopulationCapacity(), produced };
+    const { getStock, stocks } = workerManager.createCycleResources();
+    const populationCap = this.gameState.getPopulationCapacity();
     const foodInterval = workerManager.getFoodCycleInterval();
+    const producingStocks = [];
     const active = [];
     for (const timer of timers) {
       const { worker } = timer;
@@ -124,10 +125,14 @@ export class OfflineManager {
       if (timer.nextCycleAt > workerElapsedMs || this.gameState.getWorkerCount(id) === 0) continue;
       active.push({
         timer,
-        cycle: workerManager.prepareWorkerCycle(id, worker, getStock, offline),
+        cycle: workerManager.prepareWorkerCycle(id, worker, getStock),
         cyclesUntilFeeding: workerManager.getCyclesUntilFeeding(id),
         count: workerManager.workCycleCounts[id] || 0,
       });
+    }
+    for (const stock of stocks.values()) {
+      stock.lifetime = this.gameState.getLifetimeProduced(stock.resource);
+      stock.produced = null;
     }
 
     // keep due cycles in order so workers can use food and inputs from earlier cycles
@@ -148,6 +153,38 @@ export class OfflineManager {
       const checkFood = --due.cyclesUntilFeeding === 0;
       if (checkFood) due.cyclesUntilFeeding = foodInterval;
       workerManager.calculatePreparedWorkerCycle(cycle, checkFood, cycle.foodStatus);
+      if (checkFood) {
+        for (let i = 0; i < cycle.foodPaidCount; i++) {
+          const { stock, remaining } = cycle.foodPaid[i];
+          stock.amount = remaining;
+        }
+      }
+      for (const { stock, remaining } of cycle.inputs) stock.amount = remaining;
+      if (cycle.workersAbleToWork <= 0) continue;
+
+      for (const { stock, whole, remainder } of cycle.outputs) {
+        if (!Number.isFinite(whole)) {
+          console.warn(`Invalid offline production for resource ${stock.resource}:`, whole);
+          continue;
+        }
+        stock.remainder = remainder;
+        if (whole === 0) continue;
+
+        const before = stock.amount;
+        const grant = stock === cycle.population.stock
+          ? Math.min(whole, Math.max(0, populationCap - before))
+          : whole;
+        stock.amount += grant;
+        const actual = stock.amount - before;
+        if (actual > 0) {
+          if (stock.produced === null) {
+            stock.produced = produced[stock.resource] || 0;
+            producingStocks.push(stock);
+          }
+          stock.produced += actual;
+          stock.lifetime += grant;
+        }
+      }
     }
 
     for (const { timer: { worker: { id } }, cycle, count } of active) {
@@ -155,10 +192,12 @@ export class OfflineManager {
       workerManager.lastFoodStatusByWorker[id] = cycle.foodStatus;
       workerManager.inputStatusByWorker[id] = cycle.inputStatus;
     }
-    for (const stock of stocks.values()) {
-      const { resource, amount, remainder, lifetime } = stock;
-      if (stock.hasRemainder) workerManager.productionRemainders[resource] = remainder;
-      if (stock.produced > 0) produced[resource] = stock.produced;
+    // the welcome-back summary lists resources in the order they were first produced
+    for (const stock of producingStocks) produced[stock.resource] = stock.produced;
+    for (const { resource, amount, remainder, lifetime } of stocks.values()) {
+      if (remainder !== (workerManager.productionRemainders[resource] || 0)) {
+        workerManager.productionRemainders[resource] = remainder;
+      }
       this.gameState.applyOfflineResourceTotal(resource, amount, lifetime);
     }
   }

@@ -379,6 +379,7 @@ test('offline chain workers cannot produce without their required inputs', () =>
     state.data.resources.iron = 3;
     storage.set('lastActive', String(Date.now() - 10 * 60 * 1000));
     const suppliedResult = offline.applyOfflineProduction(gameManager);
+    // the earlier offline cycles left the smelter starving, so three cycles yield one steel
     assert.equal(suppliedResult.produced.steel, 1);
     assert.equal(state.getResource('iron'), 0);
   }));

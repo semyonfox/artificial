@@ -17,9 +17,11 @@ function getSoftCapPenalty(amount, cap, penalty = config.softCaps?.capPenalty ||
   return cap !== null && amount >= cap ? penalty : 1;
 }
 
-export class WorkerManager {
-  #diminishingReturns = new Map();
+function getStockAfterUpkeep(stock, foodSource, checkFood) {
+  return checkFood && foodSource ? foodSource.remaining : stock.amount;
+}
 
+export class WorkerManager {
   constructor(gameState) {
     this.gameState = gameState;
     this.gameManager = null;
@@ -139,20 +141,13 @@ export class WorkerManager {
     if (count <= 1) return 1.0;
 
     const diminish = config.balance?.workerDiminishingReturns || 0.05;
-    const cached = this.#diminishingReturns.get(workerType);
-    if (cached?.count === count && cached.diminish === diminish) {
-      return cached.factor;
-    }
-
     // average efficiency across all workers of this type
     // sum of (1 - i*diminish) for i=0..count-1, divided by count
     let totalEfficiency = 0;
     for (let i = 0; i < count; i++) {
       totalEfficiency += Math.max(0.2, 1 - i * diminish); // floor at 20%
     }
-    const factor = totalEfficiency / count;
-    this.#diminishingReturns.set(workerType, { count, diminish, factor });
-    return factor;
+    return totalEfficiency / count;
   }
 
   /**
@@ -294,7 +289,7 @@ export class WorkerManager {
     };
   }
 
-  createCycleResources(produced = {}) {
+  createCycleResources() {
     const stocks = new Map();
     const getStock = (resource) => {
       if (!stocks.has(resource)) {
@@ -302,9 +297,6 @@ export class WorkerManager {
           resource,
           amount: this.gameState.getResource(resource),
           remainder: this.productionRemainders[resource] || 0,
-          hasRemainder: Object.hasOwn(this.productionRemainders, resource),
-          lifetime: this.gameState.getLifetimeProduced(resource),
-          produced: produced[resource] || 0,
           capPopulation: null,
           cap: null,
         });
@@ -314,7 +306,7 @@ export class WorkerManager {
     return { getStock, stocks };
   }
 
-  prepareWorkerCycle(workerType, workerData, getStock, offline = null) {
+  prepareWorkerCycle(workerType, workerData, getStock) {
     const workerCount = this.gameState.getWorkerCount(workerType);
     const eraIdx = getEraIndex(this.gameState.data.currentEra);
     const pool = this.gameManager?.getPopulationSupportResources?.(eraIdx) || [
@@ -327,14 +319,23 @@ export class WorkerManager {
       reserve: reserved[resource] || 0,
       spare: 0,
       amount: 0,
+      remaining: 0,
     }));
     const requiredFood = workerCount * (config.gameVariables?.workerFoodConsumption || 1);
     const inputs = Object.entries(workerData.consumes || {}).map(([resource, perWorkerAmount]) => ({
       stock: getStock(resource),
+      foodSource: food.find(({ stock }) => stock.resource === resource),
       perWorkerAmount,
       amount: 0,
+      remaining: 0,
       limiting: false,
     }));
+    // a resource may be both upkeep and an input, or be spent before its output cap is checked
+    const prepareBalance = (resource) => ({
+      stock: getStock(resource),
+      foodSource: food.find(({ stock }) => stock.resource === resource),
+      input: inputs.find(({ stock }) => stock.resource === resource),
+    });
 
     const pm = this.gameManager?.systems?.prestigeManager;
     const prestigeMult = pm?.getMultiplier() || 1;
@@ -348,7 +349,7 @@ export class WorkerManager {
       const masteryMult = pm?.getMasteryMultiplier(resource) || 1;
       const efficiencyMult = this.gameState.getEfficiencyMultiplier(resource);
       return {
-        stock: getStock(resource),
+        ...prepareBalance(resource),
         getYield: (workers, efficiency, capMult) =>
           basePerWorker * workers * efficiency * diminishFactor * prestigeMult *
           workerSpecMult * specMult * resourceMult * masteryMult * chainMult *
@@ -367,9 +368,8 @@ export class WorkerManager {
       requiredFood,
       inputs,
       outputs,
-      population: getStock("population"),
+      population: prepareBalance("population"),
       capPenalty: config.softCaps?.capPenalty || 0.25,
-      offline,
       foodStatus: this.getFoodStatus(workerType),
       inputStatus: "ok",
       workersAbleToWork: workerCount,
@@ -379,12 +379,13 @@ export class WorkerManager {
   calculatePreparedWorkerCycle(cycle, checkFood, foodStatus) {
     const {
       workerCount, food, foodPaid, requiredFood, inputs, outputs,
-      population, capPenalty, offline,
+      population, capPenalty,
     } = cycle;
     if (checkFood) {
       let totalAvailable = 0;
       for (const source of food) {
-        source.spare = Math.max(0, source.stock.amount - source.reserve);
+        source.remaining = source.stock.amount;
+        source.spare = Math.max(0, source.remaining - source.reserve);
         totalAvailable += source.spare;
       }
       foodStatus = totalAvailable >= requiredFood ? "wellFed" : totalAvailable > 0 ? "hungry" : "starving";
@@ -403,7 +404,7 @@ export class WorkerManager {
         if (!source) break;
         source.amount = Math.min(mostSpare, remaining);
         source.spare = 0;
-        source.stock.amount = Math.max(0, source.stock.amount - source.amount);
+        source.remaining = Math.max(0, source.remaining - source.amount);
         foodPaid[paidCount++] = source;
         remaining -= source.amount;
       }
@@ -412,13 +413,14 @@ export class WorkerManager {
 
     let workersAbleToWork = workerCount;
     for (const input of inputs) {
-      const possible = Math.floor(input.stock.amount / input.perWorkerAmount);
+      input.remaining = getStockAfterUpkeep(input.stock, input.foodSource, checkFood);
+      const possible = Math.floor(input.remaining / input.perWorkerAmount);
       input.limiting = possible < workerCount;
       workersAbleToWork = Math.max(0, Math.min(workersAbleToWork, possible));
     }
     for (const input of inputs) {
       input.amount = workersAbleToWork * input.perWorkerAmount;
-      input.stock.amount = Math.max(0, input.stock.amount - input.amount);
+      input.remaining = Math.max(0, input.remaining - input.amount);
     }
 
     cycle.foodStatus = foodStatus;
@@ -431,38 +433,22 @@ export class WorkerManager {
     if (workersAbleToWork <= 0) return;
 
     const efficiency = this.getWorkerEfficiency(foodStatus);
+    const populationAmount = population.input?.remaining ??
+      getStockAfterUpkeep(population.stock, population.foodSource, checkFood);
     for (const output of outputs) {
       const { stock } = output;
-      if (stock.capPopulation !== population.amount) {
-        stock.capPopulation = population.amount;
-        stock.cap = this.getEffectiveSoftCap(stock.resource, population.amount);
+      if (stock.capPopulation !== populationAmount) {
+        stock.capPopulation = populationAmount;
+        stock.cap = this.getEffectiveSoftCap(stock.resource, populationAmount);
       }
-      const capMult = getSoftCapPenalty(stock.amount, stock.cap, capPenalty);
+      const amount = output.input?.remaining ??
+        getStockAfterUpkeep(stock, output.foodSource, checkFood);
+      const capMult = getSoftCapPenalty(amount, stock.cap, capPenalty);
       const total = output.getYield(workersAbleToWork, efficiency, capMult);
       const combined = stock.remainder + total;
-      const whole = Math.floor(combined);
-      const remainder = combined - whole;
-      if (!offline) {
-        output.whole = whole;
-        output.remainder = remainder;
-        output.yieldAmount = total;
-        continue;
-      }
-
-      stock.remainder = remainder;
-      stock.hasRemainder = true;
-      if (whole === 0) continue;
-      const before = stock.amount;
-      const grant = stock === population
-        ? Math.min(whole, Math.max(0, offline.populationCap - before))
-        : whole;
-      stock.amount += grant;
-      const actual = stock.amount - before;
-      if (actual > 0) {
-        if (stock.produced === 0) offline.produced[stock.resource] ??= 0;
-        stock.produced += actual;
-        stock.lifetime += grant;
-      }
+      output.whole = Math.floor(combined);
+      output.remainder = combined - output.whole;
+      output.yieldAmount = total;
     }
   }
 
