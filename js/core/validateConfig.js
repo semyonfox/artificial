@@ -1,0 +1,185 @@
+const RESOURCE_MAP_FIELDS = new Set([
+  "cost",
+  "advancementCost",
+  "produces",
+  "consumes",
+  "bonus",
+  "bonuses",
+  "bonusChance",
+  "penalties",
+  "requirements",
+]);
+
+const COST_FIELDS = new Set(["cost", "advancementCost", "consumes"]);
+
+function isPositiveNumber(value) {
+  return Number.isFinite(value) && value > 0;
+}
+
+export function validateConfig(config) {
+  const errors = [];
+  const eras = new Set(config.eraOrder);
+  const workers = new Set();
+  const upgrades = new Set();
+  const civilizations = new Set();
+  const perks = new Set();
+
+  function collectIds(entries = [], path, ids = new Set()) {
+    for (const [index, { id }] of entries.entries()) {
+      if (typeof id !== "string" || id.trim() === "") {
+        errors.push(`${path}[${index}] is missing an id`);
+      } else if (ids.has(id)) {
+        errors.push(`${path}[${index}] has duplicate id "${id}"`);
+      } else {
+        ids.add(id);
+      }
+    }
+  }
+
+  function checkEra(era, path) {
+    if (!eras.has(era)) errors.push(`${path} references unknown era "${era}"`);
+  }
+
+  function checkResource(resource, path) {
+    for (const registry of ["resourceIcons", "resourceEra"]) {
+      if (!Object.hasOwn(config[registry], resource)) {
+        errors.push(
+          `${path} references resource "${resource}" missing from ${registry}`,
+        );
+      }
+    }
+  }
+
+  if (eras.size !== config.eraOrder.length) {
+    errors.push("eraOrder contains duplicate eras");
+  }
+  for (const era of eras) {
+    if (!Object.hasOwn(config.eraData, era)) {
+      errors.push(`eraOrder references era "${era}" missing from eraData`);
+    }
+  }
+  for (const [era, data] of Object.entries(config.eraData)) {
+    collectIds(data.actions, `eraData.${era}.actions`);
+    // workers and upgrades key persistent state across eras
+    collectIds(data.workers, `eraData.${era}.workers`, workers);
+    collectIds(data.upgrades, `eraData.${era}.upgrades`, upgrades);
+  }
+  for (const [era, choices] of Object.entries(config.eraSpecializations)) {
+    collectIds(choices, `eraSpecializations.${era}`);
+  }
+  for (const [era, choices] of Object.entries(config.civSpecializations)) {
+    collectIds(choices, `civSpecializations.${era}`, civilizations);
+  }
+  collectIds(config.prestigeTalentTree, "prestigeTalentTree", perks);
+
+  for (const [path, record] of [
+    ["eraData", config.eraData],
+    ["resourcesByEra", config.resourcesByEra],
+    ["events", config.events],
+    ["eraSpecializations", config.eraSpecializations],
+    ["civSpecializations", config.civSpecializations],
+    ["balance.maxPopulationPerEra", config.balance.maxPopulationPerEra],
+  ]) {
+    for (const era of Object.keys(record)) checkEra(era, `${path}.${era}`);
+  }
+
+  for (const [resource, index] of Object.entries(config.resourceEra)) {
+    if (!Number.isInteger(index) || index < 0 || index >= config.eraOrder.length) {
+      errors.push(`resourceEra.${resource} references unknown era index ${index}`);
+    }
+  }
+  const eraIndices = new Set(Object.keys(config.eraOrder));
+  for (const index of Object.keys(config.softCaps.base)) {
+    if (!eraIndices.has(index)) {
+      errors.push(`softCaps.base references unknown era index "${index}"`);
+    }
+  }
+  for (const [era, resources] of Object.entries(config.resourcesByEra)) {
+    for (const resource of resources) {
+      checkResource(resource, `resourcesByEra.${era}`);
+    }
+  }
+  for (const [perk, resources] of Object.entries(config.eraMasteryResources)) {
+    const path = `eraMasteryResources.${perk}`;
+    if (!perks.has(perk)) errors.push(`${path} references unknown perk "${perk}"`);
+    for (const resource of resources) checkResource(resource, path);
+  }
+  for (const [resource, multipliers] of Object.entries(
+    config.efficiencyMultipliers,
+  )) {
+    const path = `efficiencyMultipliers.${resource}`;
+    checkResource(resource, path);
+    for (const upgrade of Object.keys(multipliers)) {
+      if (!upgrades.has(upgrade)) {
+        errors.push(`${path} references unknown upgrade "${upgrade}"`);
+      }
+    }
+  }
+  for (const [route, { unlockCivs }] of Object.entries(config.tradeRoutes)) {
+    for (const civ of unlockCivs ?? []) {
+      if (!civilizations.has(civ)) {
+        errors.push(
+          `tradeRoutes.${route}.unlockCivs references unknown civilization "${civ}"`,
+        );
+      }
+    }
+  }
+
+  const references = {
+    era: ["era", eras],
+    unlockEra: ["era", eras],
+    requiresEra: ["era", eras],
+    requiresCompletedEra: ["era", eras],
+    requiresUpgrade: ["upgrade", upgrades],
+    requiresWorker: ["worker", workers],
+    civilization: ["civilization", civilizations],
+  };
+
+  function visit(value, path, section, key) {
+    if (value === null || typeof value !== "object") return;
+    if (key !== undefined && Object.hasOwn(value, "id") && value.id !== key) {
+      errors.push(`${path} has id "${value.id}" but its key is "${key}"`);
+    }
+    const inArray = Array.isArray(value);
+    for (const [field, entry] of Object.entries(value)) {
+      const entryPath = inArray ? `${path}[${field}]` : `${path}.${field}`;
+      if (entry != null && Object.hasOwn(references, field)) {
+        const [kind, ids] = references[field];
+        if (!ids.has(entry)) {
+          errors.push(`${entryPath} references unknown ${kind} "${entry}"`);
+        }
+      }
+      if (
+        entry && typeof entry === "object" &&
+        (RESOURCE_MAP_FIELDS.has(field) || (section === "events" && field === "effect"))
+      ) {
+        // specialisations can multiply either a resource or a worker's output
+        const allowsWorkers =
+          (section === "eraSpecializations" || section === "civSpecializations") &&
+          (field === "bonuses" || field === "penalties");
+        for (const [resource, amount] of Object.entries(entry)) {
+          if (!allowsWorkers || !workers.has(resource)) {
+            checkResource(resource, entryPath);
+          }
+          if (COST_FIELDS.has(field) && !isPositiveNumber(amount)) {
+            errors.push(`${entryPath}.${resource} must be a positive number`);
+          }
+          if (
+            field === "bonusChance" &&
+            (!isPositiveNumber(amount?.amount) || !isPositiveNumber(amount?.probability))
+          ) {
+            errors.push(
+              `${entryPath}.${resource} must have a positive amount and probability`,
+            );
+          }
+        }
+      }
+      visit(entry, entryPath, section, inArray ? undefined : field);
+    }
+  }
+
+  for (const [section, value] of Object.entries(config)) {
+    visit(value, section, section, section);
+  }
+  return errors;
+}

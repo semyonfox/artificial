@@ -1,0 +1,366 @@
+// prestige scaling.
+//   points = Σ lifetime[r] × eraMult^era(r)
+//   EP = floor(log10(1 + points)^2 × coefficient)
+// squared log gives meaningful growth at all run lengths without runaway.
+// multBase is the sqrt growth factor on the prestige multiplier curve.
+// tuned target: first clean run to Industrial ≈ 50 EP, Universal ≈ 200 EP
+// when the player does meaningful production instead of pure minimum clears.
+export const prestigeScaling = {
+  eraMultBase: 2,
+  coefficient: 2.0,
+  multBase: 0.1,
+};
+
+// Prestige talent tree. NO era-skip perks: they were the load-bearing
+// cause of the rush meta. depth is rewarded via "mastery" perks that
+// require COMPLETING an era at least once.
+export const prestigeTalentTree = [
+  // tier 1 — early game acceleration
+  {
+    id: "quickStart",
+    name: "Quick Start",
+    description: "Start each run with 10 of each Paleolithic resource",
+    cost: 5,
+    tier: 1,
+    unlockEra: null,
+  },
+  {
+    id: "firstWorkers",
+    name: "First Workers",
+    description: "Start with 2 gatherers + 1 cook",
+    cost: 10,
+    tier: 1,
+    unlockEra: null,
+  },
+  {
+    id: "ancestralMemory",
+    name: "Ancestral Memory",
+    description: "Start at 25% of highest-era population cap",
+    cost: 10,
+    tier: 1,
+    unlockEra: null,
+  },
+
+  // tier 2 — growth multipliers
+  {
+    id: "populationBoom",
+    name: "Population Boom",
+    description: "Population growth ×3 in all eras",
+    cost: 20,
+    tier: 2,
+    unlockEra: null,
+  },
+  {
+    id: "fertileLands",
+    name: "Fertile Lands",
+    description: "Grain production ×2 from Neolithic on",
+    cost: 20,
+    tier: 2,
+    unlockEra: null,
+  },
+  {
+    id: "workerEfficiency",
+    name: "Worker Efficiency",
+    description: "All worker intervals −15%",
+    cost: 25,
+    tier: 2,
+    unlockEra: null,
+  },
+
+  // tier 3 — cost reductions (unlock at bronze)
+  {
+    id: "masterCrafter",
+    name: "Master Crafter",
+    description: "All worker hiring costs −25%",
+    cost: 30,
+    tier: 3,
+    unlockEra: "bronze",
+  },
+  {
+    id: "engineeringGenius",
+    name: "Engineering Genius",
+    description: "All upgrade costs −20%",
+    cost: 35,
+    tier: 3,
+    unlockEra: "bronze",
+  },
+
+  // tier 4 — advanced
+  {
+    id: "culturalMemory",
+    name: "Cultural Memory",
+    description: "Auto-unlock tier-1 upgrade of each completed era",
+    cost: 40,
+    tier: 4,
+    unlockEra: "renaissance",
+  },
+  {
+    id: "timeDilation",
+    name: "Time Dilation",
+    description: "All worker intervals −30% (stacks)",
+    cost: 50,
+    tier: 4,
+    unlockEra: "renaissance",
+  },
+
+  // tier 5 — era mastery. require having COMPLETED (advanced past) the era.
+  // each gives +50% production to that era's signature resources, every run.
+  {
+    id: "paleolithicMastery",
+    name: "Paleolithic Mastery",
+    description: "+50% sticks, stones, meat, fur production",
+    cost: 15,
+    tier: 5,
+    requiresCompletedEra: "paleolithic",
+  },
+  {
+    id: "neolithicMastery",
+    name: "Neolithic Mastery",
+    description: "+50% grain, pottery, textiles, tools",
+    cost: 25,
+    tier: 5,
+    requiresCompletedEra: "neolithic",
+  },
+  {
+    id: "bronzeMastery",
+    name: "Bronze Mastery",
+    description: "+50% bronze, copper, tin, writing",
+    cost: 40,
+    tier: 5,
+    requiresCompletedEra: "bronze",
+  },
+  {
+    id: "ironMastery",
+    name: "Iron Mastery",
+    description: "+50% iron, steel, coins, roads, cities",
+    cost: 60,
+    tier: 5,
+    requiresCompletedEra: "iron",
+  },
+  {
+    id: "classicalMastery",
+    name: "Classical Mastery",
+    description: "+50% engineering, philosophy, knowledge, medicine",
+    cost: 85,
+    tier: 5,
+    requiresCompletedEra: "classical",
+  },
+  {
+    id: "medievalMastery",
+    name: "Medieval Mastery",
+    description: "+50% agriculture, manuscripts, guilds, castles",
+    cost: 110,
+    tier: 5,
+    requiresCompletedEra: "medieval",
+  },
+  {
+    id: "renaissanceMastery",
+    name: "Renaissance Mastery",
+    description: "+50% printing, banking, navigation",
+    cost: 140,
+    tier: 5,
+    requiresCompletedEra: "renaissance",
+  },
+  {
+    id: "enlightenmentMastery",
+    name: "Enlightenment Mastery",
+    description: "+50% reason, academies, clockwork, calculus",
+    cost: 160,
+    tier: 5,
+    requiresCompletedEra: "enlightenment",
+  },
+  {
+    id: "industrialMastery",
+    name: "Industrial Mastery",
+    description: "+50% coal, steam, factories, railways",
+    cost: 180,
+    tier: 5,
+    requiresCompletedEra: "industrial",
+  },
+  {
+    id: "electricMastery",
+    name: "Electric Mastery",
+    description: "+50% dynamo, telephone, automobile, chemicals",
+    cost: 200,
+    tier: 5,
+    requiresCompletedEra: "electric",
+  },
+  {
+    id: "atomicMastery",
+    name: "Atomic Mastery",
+    description: "+50% uranium, aircraft, plastics, nuclear",
+    cost: 225,
+    tier: 5,
+    requiresCompletedEra: "atomic",
+  },
+  {
+    id: "informationMastery",
+    name: "Information Mastery",
+    description: "+50% silicon, computers, internet, software",
+    cost: 250,
+    tier: 5,
+    requiresCompletedEra: "information",
+  },
+  {
+    id: "spaceMastery",
+    name: "Space Mastery",
+    description: "+50% rockets, spaceStations, fusion, robotics",
+    cost: 260,
+    tier: 5,
+    requiresCompletedEra: "space",
+  },
+  {
+    id: "galacticMastery",
+    name: "Galactic Mastery",
+    description: "+50% antimatter, dysonSpheres, quantumComputers",
+    cost: 310,
+    tier: 5,
+    requiresCompletedEra: "galactic",
+  },
+  {
+    id: "universalMastery",
+    name: "Universal Mastery",
+    description: "+50% realityEngines, multiverse, consciousness",
+    cost: 365,
+    tier: 5,
+    requiresCompletedEra: "universal",
+  },
+
+  // tier 6 — deep production / endgame. gated on lifetime EP earned.
+  {
+    id: "compoundGrowth",
+    name: "Compound Growth",
+    description: "Prestige multiplier grows a third faster",
+    cost: 500,
+    tier: 6,
+    requiresLifetimeEP: 500,
+  },
+  {
+    id: "offlineMaster",
+    name: "Offline Master",
+    description: "Offline production +50% rate, 16h full / 48h reduced cap",
+    cost: 750,
+    tier: 6,
+    requiresLifetimeEP: 1000,
+  },
+  {
+    id: "chainBonus",
+    name: "Chain Bonus",
+    description: "Workers that consume inputs gain ×1.5 production",
+    cost: 1000,
+    tier: 6,
+    requiresLifetimeEP: 2000,
+  },
+];
+
+// resources buffed by each era-mastery perk
+export const eraMasteryResources = {
+  paleolithicMastery: [
+    "sticks",
+    "stones",
+    "meat",
+    "cookedMeat",
+    "fur",
+    "bones",
+  ],
+  neolithicMastery: [
+    "grain",
+    "pottery",
+    "textiles",
+    "tools",
+    "clay",
+    "livestock",
+  ],
+  bronzeMastery: ["bronze", "copper", "tin", "writing", "wheel", "trade"],
+  ironMastery: ["iron", "steel", "coins", "roads", "cities", "knowledge"],
+  classicalMastery: [
+    "engineering",
+    "aqueducts",
+    "philosophy",
+    "mathematics",
+    "medicine",
+    "art",
+  ],
+  medievalMastery: [
+    "agriculture",
+    "mills",
+    "manuscripts",
+    "guilds",
+    "castles",
+    "religion",
+  ],
+  renaissanceMastery: [
+    "printing",
+    "banking",
+    "navigation",
+    "exploration",
+    "ships",
+  ],
+  enlightenmentMastery: [
+    "reason",
+    "academies",
+    "clockwork",
+    "colonialGoods",
+    "naturalHistory",
+    "calculus",
+  ],
+  industrialMastery: [
+    "coal",
+    "steam",
+    "factories",
+    "railways",
+    "oil",
+    "telegraph",
+  ],
+  electricMastery: [
+    "dynamo",
+    "telephone",
+    "automobile",
+    "chemicals",
+    "massProduction",
+    "skyscrapers",
+  ],
+  atomicMastery: [
+    "uranium",
+    "aircraft",
+    "plastics",
+    "radar",
+    "nuclear",
+    "television",
+  ],
+  informationMastery: [
+    "silicon",
+    "chips",
+    "computers",
+    "servers",
+    "data",
+    "internet",
+    "software",
+    "satellites",
+  ],
+  spaceMastery: [
+    "rockets",
+    "solarPanels",
+    "robotics",
+    "fusion",
+    "spaceStations",
+    "terraforming",
+    "probes",
+  ],
+  galacticMastery: [
+    "antimatter",
+    "darkMatter",
+    "wormholes",
+    "dysonSpheres",
+    "quantumComputers",
+    "megastructures",
+  ],
+  universalMastery: [
+    "multiverseAccess",
+    "realityEngines",
+    "consciousnessTransfer",
+    "universalConstants",
+    "existentialEnergy",
+    "cosmicStrings",
+  ],
+};

@@ -1,0 +1,115 @@
+export const classical = {
+  id: "classical",
+  name: "Classical Era",
+  timespan: "600 BCE - 500 CE",
+  description:
+    "Greece and Rome: philosophy, math, medicine, large-scale engineering.",
+  advancementCost: {
+    population: 1500,
+    engineering: 50,
+    aqueducts: 30,
+    knowledge: 40,
+    medicine: 20,
+    philosophy: 15,
+  },
+  actions: [
+    {
+      id: "study",
+      name: "Study",
+      icon: "📚",
+      description: "Pursue knowledge",
+      produces: { knowledge: 2 },
+      cooldown: 1000,
+    },
+    {
+      id: "build",
+      name: "Build",
+      icon: "🏛️",
+      description: "Construct infrastructure",
+      produces: { engineering: 1, cities: 1 },
+      requiresUpgrade: "civilEngineering",
+      cooldown: 1500,
+    },
+    {
+      id: "heal",
+      name: "Heal",
+      icon: "⚕️",
+      description: "Practice medicine",
+      produces: { medicine: 2 },
+      requiresUpgrade: "classicalMedicine",
+      cooldown: 1200,
+    },
+  ],
+  workers: [
+    {
+      id: "architect",
+      name: "Architect",
+      description: "Designs aqueducts, roads, and public buildings.",
+      cost: { cities: 15, knowledge: 10, iron: 20 },
+      produces: { engineering: 2, aqueducts: 0.5 },
+      interval: 15000,
+      requiresUpgrade: "civilEngineering",
+    },
+    {
+      id: "philosopher",
+      name: "Philosopher",
+      description: "Advances knowledge through systematic inquiry.",
+      cost: { knowledge: 20, cities: 5 },
+      produces: { philosophy: 2, mathematics: 1, knowledge: 1, art: 0.3 },
+      interval: 18000,
+      requiresUpgrade: "philosophySchools",
+    },
+    {
+      id: "physician",
+      name: "Physician",
+      description:
+        "Studies and treats disease, improving population health.",
+      cost: { knowledge: 15, cities: 5 },
+      produces: { medicine: 2, population: 0.05 },
+      interval: 20000,
+      requiresUpgrade: "classicalMedicine",
+    },
+  ],
+  upgrades: [
+    {
+      id: "civilEngineering",
+      name: "Civil Engineering",
+      description: "Plan and build large-scale infrastructure",
+      cost: { iron: 12, coins: 10 },
+      effect: "Unlocks architects and aqueduct construction",
+      priority: 1,
+      historical:
+        "Roman engineering produced roads, aqueducts, and the Colosseum.",
+    },
+    {
+      id: "philosophySchools",
+      name: "Philosophy Schools",
+      description: "Establish centers of learning and debate",
+      cost: { writing: 10, knowledge: 15 },
+      effect: "Unlocks philosophers and accelerates knowledge",
+      priority: 2,
+      historical:
+        "Plato's Academy (387 BCE) was the first institution of higher learning.",
+    },
+    {
+      id: "classicalMedicine",
+      name: "Medicine",
+      description: "Systematic study of health and disease",
+      cost: { knowledge: 20, philosophy: 10 },
+      effect: "Unlocks physicians and boosts population growth",
+      priority: 3,
+      historical:
+        "Hippocrates (460 BCE) is considered the father of medicine.",
+    },
+    {
+      id: "classicalMathematics",
+      name: "Mathematics",
+      description: "Develop geometry, algebra, and number theory",
+      cost: { writing: 12, philosophy: 8 },
+      effect: "Improves engineering and knowledge production",
+      priority: 4,
+      historical:
+        "Euclid's Elements (300 BCE) shaped mathematics for two millennia.",
+    },
+  ],
+};
