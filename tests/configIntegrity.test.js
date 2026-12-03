@@ -13,6 +13,32 @@ test("config passes progression validation", () => {
   assert.deepEqual(new ProgressionValidator().validate(), { ok: true, issues: [] });
 });
 
+test("event choices require registered resources, a bounded duration and a free default", () => {
+  const [event, ...others] = config.events.paleolithic;
+  const invalid = {
+    ...config,
+    events: {
+      ...config.events,
+      missingEra: [config.events.chalcolithic[0]],
+      paleolithic: [{
+        ...event,
+        choices: event.choices.map((choice) => ({
+          ...choice,
+          cost: { missingCost: 1 },
+          durationMs: Infinity,
+          modifiers: { missingOutput: 0 },
+          boon: { missingBoon: 0.8 },
+        })),
+      }, ...others],
+    },
+  };
+  const errors = validateConfig(invalid);
+  for (const expected of ["missingEra", "must name a free default", "durationMs",
+    "missingCost", "missingOutput", "missingBoon"]) {
+    assert.ok(errors.some((error) => error.includes(expected)), expected);
+  }
+});
+
 test("currencies can belong to a branch and costs must use registered ids", () => {
   const currency = { id: "copperMarks", icon: "🔸" };
   const branch = config.eraData.chalcolithic;

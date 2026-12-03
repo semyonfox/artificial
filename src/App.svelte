@@ -21,6 +21,7 @@
   import CivSpecializationPanel from './lib/components/CivSpecializationPanel.svelte';
   import TradeRoutePanel from './lib/components/TradeRoutePanel.svelte';
   import WonderPanel from './lib/components/WonderPanel.svelte';
+  import EventPanel from './lib/components/EventPanel.svelte';
 
   let loading = $state(true);
   let startupFailed = $state(false);
@@ -141,6 +142,7 @@
         <h2 id="era-title" class="text-2xl font-bold text-paper text-center">{$gameStore.currentEraData?.name}</h2>
         <p class="text-sm text-ink-muted text-center mt-1 mb-6 max-w-md mx-auto">{$gameStore.currentEraData?.description}</p>
         <ActionButtons />
+        <EventPanel />
       </section>
 
       <aside class="panel space-y-5 order-3 lg:order-none" aria-label="Store">

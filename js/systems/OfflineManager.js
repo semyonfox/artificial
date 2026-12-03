@@ -63,9 +63,17 @@ export class OfflineManager {
       return null;
     }
 
-    const offlineMs = now - lastActive;
+    const savedAt = this.gameState.data.lastSave || lastActive;
+    const productionStart = Math.max(lastActive, savedAt);
+    const offlineMs = now - productionStart;
     this.persistence.writeLastActive(now);
-    if (offlineMs < 60000) return null; // ignore <1 minute
+    const eventManager = gameManager.systems?.eventManager;
+    // a close timestamp can be newer than the save that supplied the event timers
+    eventManager?.advanceTime(productionStart - savedAt);
+    if (offlineMs < 60000) {
+      eventManager?.advanceTime(offlineMs);
+      return null;
+    }
 
     const pm = gameManager.systems?.prestigeManager;
     const offlineCfg = pm?.getOfflineConfig() || {
@@ -79,17 +87,29 @@ export class OfflineManager {
       offlineMs,
       offlineCfg,
     );
-    const totalEffectiveSec = fullSec + reducedSec * offlineCfg.reducedRate;
-    if (totalEffectiveSec <= 0) return null;
-
-    const eraData = gameManager.getCurrentEraData();
-    if (!eraData?.workers) {
-      return { offlineMinutes: Math.floor(offlineMs / 60000), produced: {} };
+    const produced = {};
+    if (eventManager && (this.gameState.data.events.pending || this.gameState.data.events.active)) {
+      eventManager.advanceTime(fullSec * 1000, (elapsed) => {
+        this.produce(gameManager, elapsed / 1000, offlineCfg, produced);
+      });
+      eventManager.advanceTime(reducedSec * 1000, (elapsed) => {
+        this.produce(gameManager, elapsed / 1000 * offlineCfg.reducedRate, offlineCfg, produced);
+      });
+      eventManager.advanceTime(Math.max(0, offlineMs - (fullSec + reducedSec) * 1000));
+    } else {
+      eventManager?.advanceTime(offlineMs);
+      this.produce(gameManager, fullSec + reducedSec * offlineCfg.reducedRate, offlineCfg, produced);
     }
 
-    const gameData = this.gameState.getState();
-    const produced = {};
+    return { offlineMinutes: Math.floor(offlineMs / 60000), produced };
+  }
 
+  produce(gameManager, totalEffectiveSec, offlineCfg, produced) {
+    const eraData = gameManager.getCurrentEraData();
+    if (!eraData?.workers || totalEffectiveSec <= 0) return;
+
+    const gameData = this.gameState.getState();
+    const pm = gameManager.systems?.prestigeManager;
     const prestigeMult = pm?.getMultiplier() || 1;
     const rateMult = offlineCfg.rateMult || 1.0;
 
@@ -191,14 +211,6 @@ export class OfflineManager {
 
     // population growth while offline (up to cap)
     this.applyOfflinePopulation(gameManager, totalEffectiveSec);
-
-    if (Object.keys(produced).length === 0)
-      return { offlineMinutes: Math.floor(offlineMs / 60000), produced: {} };
-
-    return {
-      offlineMinutes: Math.floor(offlineMs / 60000),
-      produced,
-    };
   }
 
   /**
@@ -248,6 +260,7 @@ export class OfflineManager {
       foodFactor *
       workerLoadFactor *
       mult *
+      this.gameState.getEventProductionMultiplier("population") *
       seconds;
     const newPop = Math.min(currentPop + growth, maxPop);
     const actualGrowth = newPop - currentPop;

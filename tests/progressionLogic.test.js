@@ -4,6 +4,7 @@ import test from 'node:test';
 import { GameState } from '../js/core/GameState.js';
 import { config } from '../js/core/config.js';
 import { AchievementManager } from '../js/systems/AchievementManager.js';
+import { EventManager } from '../js/systems/EventManager.js';
 import { OfflineManager } from '../js/systems/OfflineManager.js';
 import { PrestigeManager } from '../js/systems/PrestigeManager.js';
 import { WorkerManager } from '../js/systems/WorkerManager.js';
@@ -154,6 +155,111 @@ test('population requirements are thresholds and are not spent', () => {
   assert.equal(state.spendResources({ population: 8, sticks: 5 }), true);
   assert.equal(state.getResource('population'), 8);
   assert.equal(state.getResource('sticks'), 10);
+});
+
+test('a Copper Age response spends currency and boosts worker output after reload', (t) =>
+  withBrowserEnvironment(() => {
+    t.mock.method(Math, 'random', () => 0);
+    const state = new GameState();
+    state.data.currentEra = 'chalcolithic';
+    state.data.resources = { population: 4, clay: 20, clayTokens: 6, crucibles: 20, grain: 30 };
+    const events = new EventManager(state);
+    events.update(60_000);
+    assert.equal(events.getView().pending, null);
+
+    state.addResource('population', 1);
+    events.update(60_000);
+    assert.equal(events.getView().pending.name, 'Cracked Kilns');
+    assert.equal(events.choose('kilnCracks', 'relineKilns'), true);
+    assert.equal(events.choose('kilnCracks', 'relineKilns'), false);
+    assert.equal(state.getResource('clayTokens'), 0);
+    assert.equal(state.getResource('clay'), 10);
+    events.advanceTime(15_000);
+    assert.equal(state.save(), true);
+
+    const loaded = new GameState();
+    assert.equal(loaded.load(), true);
+    const loadedEvents = new EventManager(loaded);
+    assert.equal(loadedEvents.getView().active.remainingMs, 45_000);
+    assert.equal(loadedEvents.getView().history[0].choice.name, 'Reline the kilns');
+
+    const caster = config.eraData.chalcolithic.workers.find(({ id }) => id === 'copperCaster');
+    loaded.addWorker(caster.id);
+    const workers = new WorkerManager(loaded);
+    workers.performWorkerWork(caster.id, caster);
+    workers.performWorkerWork(caster.id, caster);
+    assert.equal(loaded.getResource('copperIngots'), 5);
+
+    loadedEvents.update(45_000);
+    workers.performWorkerWork(caster.id, caster);
+    assert.equal(loaded.getResource('copperIngots'), 7);
+    loadedEvents.update(179_999);
+    assert.equal(loadedEvents.getView().pending, null);
+    loadedEvents.update(1);
+    assert.equal(loadedEvents.getView().pending.name, 'Cracked Kilns');
+  }));
+
+test('offline production applies a saved choice only after its deadline and awards its boon on expiry', (t) =>
+  withBrowserEnvironment(({ storage }) => {
+    let now = 1_700_000_000_000;
+    t.mock.method(Date, 'now', () => now);
+    t.mock.method(Math, 'random', () => 0);
+    const state = new GameState();
+    state.addResource('population', 2);
+    state.data.workers = { hunter: 1 };
+    const events = new EventManager(state);
+    assert.equal(events.triggerEvent('Ice Age'), true);
+    assert.equal(events.choose('iceAge', 'insulateShelters'), false);
+    events.advanceTime(20_000);
+    state.save();
+    storage.set('lastActive', String(now - 5_000));
+    now += 400_000;
+
+    const loaded = new GameState();
+    assert.equal(loaded.load(), true);
+    const loadedEvents = new EventManager(loaded);
+    assert.equal(loadedEvents.getView().pending.remainingMs, 40_000);
+
+    const offline = new OfflineManager(loaded);
+    const result = offline.applyOfflineProduction({
+      systems: { eventManager: loadedEvents },
+      getCurrentEraData: () => ({
+        workers: [{ id: 'hunter', interval: 1000, produces: { meat: 20, fur: 20 } }],
+      }),
+      getSpecializationMultiplier: () => 1,
+      getWorkerSpecializationMultiplier: () => 1,
+    });
+    offline.destroy();
+
+    assert.deepEqual(result.produced, { meat: 7820, fur: 8315 });
+    const { pending, active, history, boons } = loadedEvents.getView();
+    assert.equal(pending, null);
+    assert.equal(active, null);
+    assert.equal(history.length, 1);
+    assert.equal(history[0].automatic, true);
+    assert.equal(history[0].choice.name, 'Follow the herds');
+    assert.equal(boons.length, 1);
+
+    loaded.loadParsedSave(JSON.parse(JSON.stringify(loaded.getSaveData())));
+    assert.equal(loaded.getEfficiencyMultiplier('fur'), 1.05);
+    loaded.reset();
+    assert.equal(loaded.getEfficiencyMultiplier('fur'), 1);
+    assert.deepEqual(loadedEvents.getView().history, []);
+  }));
+
+test('a plague can reduce population without deleting worker assignments', () => {
+  const state = new GameState();
+  state.data.currentEra = 'classical';
+  state.data.resources = { population: 50 };
+  state.data.workers = { architect: 49 };
+  const events = new EventManager(state);
+
+  assert.equal(events.triggerEvent('Plague Outbreak'), true);
+  events.resolveDefault();
+
+  assert.equal(state.getResource('population'), 49);
+  assert.equal(state.getWorkerCount('architect'), 49);
+  assert.equal(events.getView().history[0].populationLost, 1);
 });
 
 test('restoring workers schedules timers without granting a free work cycle', () => {

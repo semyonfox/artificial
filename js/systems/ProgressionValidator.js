@@ -173,12 +173,6 @@ export class ProgressionValidator {
       if (!isEraUnlocked(eraId, route.unlockEra)) continue;
       for (const r of Object.keys(route.produces || {})) ongoing.add(r);
     }
-    for (const ev of config.events?.[eraId] || []) {
-      for (const [r, amount] of Object.entries(ev?.effect || {})) {
-        if (amount > 0) ongoing.add(r);
-      }
-    }
-
     for (const worker of era.workers || []) {
       if (!worker.consumes) continue;
       if (worker.requiresUpgrade && !upgrades.has(worker.requiresUpgrade))

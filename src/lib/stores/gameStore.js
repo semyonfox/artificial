@@ -28,6 +28,7 @@ const GAME_STATE_EVENTS = [
   "wonderBuilt",
   "prestigeChange",
   "actionCooldownChange",
+  "eventChange",
   "gameLoaded",
   "gameReset",
   "importBackupChange",
@@ -97,6 +98,7 @@ function createInitialState() {
     isBronzeOrLater: false,
     hasImportBackup: false,
     notifications: [],
+    events: null,
     eventLog: [],
     disasterLog: [],
   };
@@ -341,6 +343,7 @@ function getSnapshot(gameManager) {
     hasCivSpecialization: Object.keys(data.civSpecializations || {}).length > 0,
     isBronzeOrLater: currentEraIndex >= config.eraOrder.indexOf("bronze"),
     hasImportBackup: gameManager.hasImportBackup?.() ?? false,
+    events: gameManager.systems.eventManager?.getView() ?? null,
   };
 }
 
@@ -592,6 +595,12 @@ export function createGameStore() {
         ?.getCurrentEraData()
         ?.actions?.find(({ id }) => id === actionId);
       const result = action ? gameManager.doClickAction(action) : null;
+      synchronize();
+      return result;
+    },
+
+    chooseEvent(eventId, choiceId) {
+      const result = gameManager?.systems.eventManager?.choose(eventId, choiceId) ?? false;
       synchronize();
       return result;
     },
