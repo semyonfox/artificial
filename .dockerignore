@@ -8,6 +8,5 @@ coverage
 test-results
 .idea
 .vscode
-Jenkinsfile
 docs
 README.md

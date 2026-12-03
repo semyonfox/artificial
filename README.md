@@ -10,7 +10,7 @@ A browser-based civilization incremental game built with JavaScript, Svelte and 
 - Modular JavaScript game systems coordinated by a `GameManager` and surfaced through a reactive Svelte UI.
 - Validated save import/export with migration and defensive handling of malformed data.
 - Node-based tests for progression rules, offline production, formatting and save-import edge cases.
-- Docker and Jenkins configuration for verification and a commit-pinned rebuild.
+- Docker image served by nginx, deployed by Jenkins after GitHub CI passes.
 
 ## Technology
 
@@ -34,16 +34,21 @@ pnpm check
 Run `pnpm test` or `pnpm build` individually when iterating on a focused change.
 
 `pnpm check` runs the Node test suite and Vite build. The GitHub Actions
-workflow runs that command for pull requests and pushes to `main`, then checks
-the Docker build inputs. Jenkins checks out `main`, runs the same command,
-and rebuilds the Docker image from the verified commit in its separate deploy
-checkout. The build made by `pnpm check` is a verification artifact; Jenkins
-does not deploy that exact `dist/` directory.
+workflow runs it for pull requests and pushes to `main`, then checks the Docker
+build inputs with `scripts/validate-deploy-contract.sh`.
 
 For balance changes, `pnpm simulate` plays the real game on a virtual clock and
 reports minutes per era and where runs stall. `--wipe` starts every era from its
 starter pack alone, `--runs 4` prestiges between runs and `--cps 0.5` plays
 like a slower clicker.
+
+## Deploy
+
+Pushes to `main` trigger the homelab Jenkins job. Its pipeline lives in
+`server-stacks` at `jenkins/artificial/Jenkinsfile`, not in this repo. It waits
+for GitHub CI to pass on the commit, builds the Docker image, smoke-tests the
+candidate container and swaps it into the `artificial` stack, rolling back if
+the new container doesn't come up.
 
 ## Repository map
 
@@ -52,6 +57,8 @@ like a slower clicker.
 | `src/` | Svelte UI, components and reactive store |
 | `js/` | game state, resources, workers, progression and feature systems |
 | `tests/` | Node-based tests |
+| `scripts/` | play simulator and deploy contract check |
+| `docs/` | design notes for era branches and currencies |
 
 This is a game project, deliberately kept separate from the backend/platform work elsewhere on this profile.
 
