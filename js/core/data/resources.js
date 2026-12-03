@@ -28,7 +28,6 @@ export const resourceIcons = {
   // Iron Age
   iron: "⛓️",
   steel: "🔩",
-  coins: "🪙",
   roads: "🛣️",
   cities: "🏛️",
   knowledge: "📚",
@@ -142,7 +141,7 @@ export const resourcesByEra = {
   ],
   neolithic: ["grain", "clay", "pottery", "livestock", "textiles", "tools"],
   bronze: ["copper", "tin", "bronze", "wheel", "writing", "trade"],
-  iron: ["iron", "steel", "coins", "roads", "cities", "knowledge", "coal"],
+  iron: ["iron", "steel", "roads", "cities", "knowledge", "coal"],
   classical: [
     "engineering",
     "aqueducts",
@@ -267,7 +266,6 @@ export const resourceEra = {
   // iron (3)
   iron: 3,
   steel: 3,
-  coins: 3,
   roads: 3,
   cities: 3,
   knowledge: 3,

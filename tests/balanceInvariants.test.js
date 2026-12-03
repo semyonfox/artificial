@@ -10,10 +10,10 @@ import { WorkerManager } from "../js/systems/WorkerManager.js";
 test(
   "every costed resource has display metadata",
   () => {
-    const displayedResources = new Set();
-    for (const resources of Object.values(config.resourcesByEra)) {
-      for (const resource of resources) displayedResources.add(resource);
-    }
+    const displayedResources = new Set([
+      ...Object.values(config.resourcesByEra).flat(),
+      ...Object.values(config.currenciesByEra).map(({ id }) => id),
+    ]);
 
     const costed = new Set();
     for (const era of config.eraOrder) {
@@ -39,7 +39,7 @@ test(
       }
       if (!displayedResources.has(resource)) {
         violations.push(
-          `costed resource ${resource} never appears in resourcesByEra`,
+          `costed resource ${resource} has no display group`,
         );
       }
     }
@@ -332,6 +332,7 @@ test("prestige math is monotone and self-consistent", () => {
 
   state.data.lifetimeProduced = { sticks: 5000 };
   state.data.currentEra = "neolithic";
+  state.addResource("clayTokens", 12);
   const expected = pm.calculateEPGain();
   assert.ok(expected > 0, "expected a nonzero EP gain before prestiging");
   const gained = pm.prestige();
@@ -340,6 +341,8 @@ test("prestige math is monotone and self-consistent", () => {
   assert.equal(prestige.evolutionPoints, expected);
   assert.equal(prestige.lifetimeEP, expected);
   assert.equal(prestige.totalResets, 1);
+  assert.equal(state.getResource("clayTokens"), 0);
+  assert.equal(state.getLifetimeProduced("clayTokens"), 0);
 
   assert.equal(
     pm.calculateEPGain(),

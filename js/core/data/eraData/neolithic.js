@@ -10,6 +10,7 @@ export const neolithic = {
     pottery: 15,
     textiles: 10,
     tools: 10,
+    clayTokens: 8,
   },
   actions: [
     {
@@ -37,6 +38,16 @@ export const neolithic = {
       produces: { textiles: 1 },
       requiresUpgrade: "weaving",
       cooldown: 1500,
+    },
+    {
+      id: "recordGrain",
+      name: "Record Grain",
+      icon: "🔸",
+      description: "Exchange surplus grain for clay tokens",
+      consumes: { grain: 4 },
+      produces: { clayTokens: 2 },
+      requiresUpgrade: "agriculture",
+      cooldown: 1000,
     },
   ],
   workers: [
@@ -106,7 +117,7 @@ export const neolithic = {
       id: "weaving",
       name: "Textile Weaving",
       description: "Create cloth from plant and animal fibers",
-      cost: { grain: 20, tools: 10 },
+      cost: { grain: 20, tools: 10, clayTokens: 4 },
       effect: "Improves clothing and trade opportunities",
       priority: 4,
       historical:

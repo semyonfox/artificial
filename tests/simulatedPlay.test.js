@@ -524,6 +524,9 @@ test("era transitions preserve exactly what the design promises", async () => {
         assert.equal(result.stuckAt, null);
         assert.equal(result.era, "medieval");
         assert.ok(result.eraTrace.length >= 5);
+        assert.equal(manager.systems.prestigeManager.getPrestigeData().totalResets, 0);
+        assert.ok(manager.gameState.getLifetimeProduced("clayTokens") >= 8);
+        assert.ok(manager.gameState.getLifetimeProduced("coins") >= 25);
 
         // arranged affordability carries the same checks into later eras
         for (const target of ["renaissance", "enlightenment", "industrial"]) {

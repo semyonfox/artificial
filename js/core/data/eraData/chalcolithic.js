@@ -5,7 +5,7 @@ export const chalcolithic = {
   timespan: "5K - 3.3K BCE",
   description:
     "Fire clay crucibles and cast copper. Cast Copper boosts copper and bronze production for the rest of the run.",
-  entryCost: { population: 40, grain: 55, pottery: 20, textiles: 10, tools: 12 },
+  entryCost: { population: 40, grain: 55, pottery: 20, textiles: 10, tools: 12, clayTokens: 8 },
   advancementCost: { population: 60, crucibles: 45, copperIngots: 100 },
   actions: [
     {
