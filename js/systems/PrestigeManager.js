@@ -96,10 +96,11 @@ export class PrestigeManager {
 	 * If compoundGrowth perk owned, multBase is steeper.
 	 */
 	getMultiplier() {
-		const prestige = this.getPrestigeData();
+		const prestige = this.gameState.data.prestige;
+		const lifetimeEP = prestige?.lifetimeEP ?? prestige?.evolutionPoints ?? 0;
 		let multBase = config.prestigeScaling?.multBase || 0.1;
 		if (this.hasPerk('compoundGrowth')) multBase *= 4 / 3;
-		return 1 + Math.sqrt(Math.max(0, prestige.lifetimeEP)) * multBase;
+		return 1 + Math.sqrt(Math.max(0, lifetimeEP)) * multBase;
 	}
 
 	/**
@@ -166,7 +167,7 @@ export class PrestigeManager {
 	}
 
 	hasPerk(perkId) {
-		return this.getPrestigeData().purchasedPerks.includes(perkId);
+		return this.gameState.data.prestige?.purchasedPerks?.includes(perkId) ?? false;
 	}
 
 	/**

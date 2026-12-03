@@ -18,6 +18,7 @@
 
   let menu = $derived([
     { id: 'civilization', icon: '🏛️', label: 'Civilization', show: $gameStore.isBronzeOrLater, dot: civReady },
+    { id: 'production', icon: '⚒️', label: 'Production planner', show: true, dot: false },
     { id: 'prestige', icon: '✨', label: 'Prestige', show: true, dot: $gameStore.prestigeView.canPrestige },
     { id: 'achievements', icon: '🏆', label: `${unlocked}/${($gameStore.achievements || []).length}`, show: true, dot: false },
     { id: 'log', icon: '📜', label: 'Log', show: true, dot: false },
@@ -46,7 +47,7 @@
     {#each menu.filter((item) => item.show) as item (item.id)}
       <button class="menu-btn" onclick={() => onOpen(item.id)} aria-label={item.id === 'achievements' ? `Achievements ${item.label}` : item.label}>
         <span aria-hidden="true">{item.icon}</span>
-        <span class="hidden sm:inline">{item.label}</span>
+        <span class="hidden sm:inline">{item.id === 'production' ? 'Production' : item.label}</span>
         {#if item.dot}<span class="menu-dot" aria-label="needs attention"></span>{/if}
       </button>
     {/each}

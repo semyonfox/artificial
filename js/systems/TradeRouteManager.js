@@ -7,7 +7,7 @@ import { config } from "../core/config.js";
 import { getEventChoice } from "../core/data/events.js";
 import { hasAnyCivSpecialization, isEraUnlocked } from "../core/resourceUtils.js";
 
-const ROUTE_INTERVAL_MS = 10000;
+export const ROUTE_INTERVAL_MS = 10000;
 
 export class TradeRouteManager {
   constructor(gameState) {
@@ -130,23 +130,31 @@ export class TradeRouteManager {
     this.routeTimers.set(routeId, 0);
   }
 
+  calculateRouteProduction(routeId, activeEvent = this.gameState.data.events.active) {
+    const multiplier = activeEvent ? (getEventChoice(activeEvent).routeMultiplier ?? 1) : 1;
+    return Object.entries(config.tradeRoutes[routeId]?.produces || {}).map(
+      ([resource, amount]) => [resource, amount * multiplier],
+    );
+  }
+
   /**
    * Pay out every route production that came due in deltaTime ms
    */
   update(deltaTime) {
     const activeEvent = this.gameState.data.events.active;
-    const routeMultiplier = activeEvent ? (getEventChoice(activeEvent).routeMultiplier ?? 1) : 1;
     for (const [routeId, elapsed] of [...this.routeTimers]) {
       if (!this.isRouteActive(routeId)) {
         this.routeTimers.delete(routeId);
         continue;
       }
-      const produces = config.tradeRoutes[routeId].produces;
       let remaining = elapsed + deltaTime;
-      for (; remaining >= ROUTE_INTERVAL_MS; remaining -= ROUTE_INTERVAL_MS) {
-        Object.entries(produces).forEach(([resource, amount]) => {
-          this.gameState.addResource(resource, amount * routeMultiplier);
-        });
+      if (remaining >= ROUTE_INTERVAL_MS) {
+        const production = this.calculateRouteProduction(routeId, activeEvent);
+        for (; remaining >= ROUTE_INTERVAL_MS; remaining -= ROUTE_INTERVAL_MS) {
+          for (const [resource, amount] of production) {
+            this.gameState.addResource(resource, amount);
+          }
+        }
       }
       this.routeTimers.set(routeId, remaining);
     }

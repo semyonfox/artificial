@@ -1,4 +1,5 @@
 import { telemetry } from "../utils/telemetry.js";
+import { getProductionPlan } from "../utils/productionPlanner.js";
 import { writable } from "svelte/store";
 
 import { config } from "../../../js/core/config.js";
@@ -54,7 +55,6 @@ function createInitialState() {
     workers: {},
     availablePopulation: 0,
     workerViews: [],
-    resourceFlows: {},
     populationView: {
       pop: 0,
       cap: 0,
@@ -226,9 +226,6 @@ function getSnapshot(gameManager) {
     };
   });
 
-  // estimated per-second flows for display only; mirrors WorkerManager math
-  // loosely (prestige multiplier, diminishing returns, soft caps) and is
-  // labeled an estimate in the UI
   const prestigeViewData = {
     canPrestige: prestigeManager?.canPrestige() ?? false,
     epGain: prestigeManager?.calculateEPGain() ?? 0,
@@ -315,7 +312,6 @@ function getSnapshot(gameManager) {
     workers: { ...data.workers },
     availablePopulation: gameState.getAvailablePopulation(),
     workerViews,
-    resourceFlows: {},
     populationView,
     upgrades: { ...data.upgrades },
     upgradeViews,
@@ -435,6 +431,10 @@ export function createGameStore() {
 
   const api = {
     subscribe,
+
+    getProductionPlan() {
+      return gameManager ? getProductionPlan(gameManager) : null;
+    },
 
     initialize(nextGameManager) {
       api.dispose();
