@@ -51,6 +51,13 @@ export class GameState {
         achievements: [],
       },
 
+      achievementProgress: {
+        workersUsed: false,
+        longestFedChainMs: null,
+        starvationRecovered: false,
+        workers: {},
+      },
+
       // Game settings
       settings: {
         autoSave: true,
@@ -398,7 +405,7 @@ export class GameState {
       if (newCount > 0) {
         this.data.workers[workerType] = newCount;
       } else {
-        delete this.data.workers[workerType];
+        this.removeWorkerAssignment(workerType);
       }
       overflow -= reduction;
       removed += reduction;
@@ -429,7 +436,7 @@ export class GameState {
     Object.entries(this.data.workers || {}).forEach(([workerType, count]) => {
       if (!allowedWorkers.has(workerType)) {
         removed += count;
-        delete this.data.workers[workerType];
+        this.removeWorkerAssignment(workerType);
       }
     });
 
@@ -460,13 +467,14 @@ export class GameState {
     if (newCount > 0) {
       this.data.workers[workerType] = newCount;
     } else {
-      delete this.data.workers[workerType];
+      this.removeWorkerAssignment(workerType);
     }
     if (options.allowPopulationGrant) {
       this.ensurePopulationForWorkers();
     }
     const storedNewCount = this.data.workers[workerType] || 0;
     if (storedNewCount === oldCount) return false;
+    if (storedNewCount > oldCount) this.data.achievementProgress.workersUsed = true;
 
     this.notifyListeners("workerChange", {
       workerType,
@@ -475,6 +483,11 @@ export class GameState {
       count: storedNewCount - oldCount,
     });
     return true;
+  }
+
+  removeWorkerAssignment(workerType) {
+    delete this.data.workers[workerType];
+    delete this.data.achievementProgress.workers[workerType];
   }
 
   /**
@@ -873,7 +886,15 @@ export class GameState {
         completedEras: Array.isArray(parsedData.prestige.completedEras)
           ? parsedData.prestige.completedEras.filter((era) => typeof era === "string")
           : [],
+        achievementProduction: {},
       };
+      for (const { resource, lifetimeTarget } of config.achievements) {
+        if (lifetimeTarget === undefined) continue;
+        const amount = parsedData.prestige.achievementProduction?.[resource];
+        if (Number.isFinite(amount) && amount > 0) {
+          this.data.prestige.achievementProduction[resource] = Math.min(amount, lifetimeTarget);
+        }
+      }
     }
     if (parsedData.eraSpecializations && typeof parsedData.eraSpecializations === "object" && !Array.isArray(parsedData.eraSpecializations)) {
       this.data.eraSpecializations = { ...parsedData.eraSpecializations };
@@ -903,11 +924,31 @@ export class GameState {
 
     // Validate loaded state
     this.validate();
+    this.loadAchievementProgress(parsedData.achievementProgress);
     this.compactRunState();
 
     this.notifyListeners("gameLoaded", this.data);
 
     return true;
+  }
+
+  loadAchievementProgress(saved) {
+    const progress = this.data.achievementProgress;
+    const savedTime = (time) =>
+      Number.isFinite(time) && time >= 0 ? Math.min(time, MAX_SAFE_PLAY_TIME_MS) : null;
+
+    // older saves cannot prove the run started without workers
+    progress.workersUsed = saved?.workersUsed !== false || this.getTotalWorkers() > 0;
+    progress.longestFedChainMs = savedTime(saved?.longestFedChainMs);
+    progress.starvationRecovered = saved?.starvationRecovered === true;
+    for (const { id, consumes } of config.eraData[this.data.currentEra].workers) {
+      const tracked = saved?.workers?.[id];
+      if (!tracked || !this.data.workers[id]) continue;
+      progress.workers[id] = {
+        fedChainMs: consumes ? savedTime(tracked.fedChainMs) : null,
+        starved: tracked.starved === true,
+      };
+    }
   }
 
   /**
@@ -987,7 +1028,7 @@ export class GameState {
 
     Object.entries(this.data.workers || {}).forEach(([worker, count]) => {
       if (!Number.isFinite(count) || count <= 0) {
-        delete this.data.workers[worker];
+        this.removeWorkerAssignment(worker);
       }
     });
 

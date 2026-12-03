@@ -29,6 +29,7 @@
   let manager;
   // which menu dialog is open, if any
   let menu = $state(null);
+  let achievementCategory = $state('all');
   const menuTitles = {
     civilization: 'Civilization',
     prestige: 'Prestige',
@@ -54,6 +55,11 @@
 
   function retryStartup() {
     window.location.reload();
+  }
+
+  function openMenu(id, category = 'all') {
+    achievementCategory = category;
+    menu = id;
   }
 
   onMount(() => {
@@ -122,12 +128,12 @@
   </div>
 {:else}
   <div class="max-w-[1400px] mx-auto p-3 sm:p-4">
-    <TopBar onOpen={(id) => (menu = id)} />
+    <TopBar onOpen={openMenu} />
     <NotificationToast />
 
     <main class="game-layout">
       <aside class="panel space-y-5 order-2 lg:order-none" aria-label="Goal and stockpile">
-        <Objective />
+        <Objective onObjectives={() => openMenu('achievements', 'lateGame')} />
         <ResourcePanel />
       </aside>
 
@@ -155,7 +161,7 @@
       {:else if id === 'prestige'}
         <PrestigePanel />
       {:else if id === 'achievements'}
-        <AchievementGrid />
+        <AchievementGrid initialCategory={achievementCategory} />
       {:else if id === 'log'}
         <LogPanel />
       {:else}

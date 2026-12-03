@@ -1,3 +1,4 @@
+import { achievements } from "./data/achievements.js";
 import {
   balance,
   efficiencyMultipliers,
@@ -21,6 +22,7 @@ import { tradeRoutes } from "./data/tradeRoutes.js";
 import { wonders } from "./data/wonders.js";
 
 export const config = {
+  achievements,
   resourceIcons,
   resourcesByEra,
   eraOrder,

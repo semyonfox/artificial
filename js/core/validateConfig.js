@@ -1,3 +1,5 @@
+import { achievementCategories } from "./data/achievements.js";
+
 const RESOURCE_MAP_FIELDS = new Set([
   "cost",
   "advancementCost",
@@ -22,6 +24,7 @@ export function validateConfig(config) {
   const workers = new Set();
   const upgrades = new Set();
   const civilizations = new Set();
+  const specializations = new Set();
   const perks = new Set();
 
   function collectIds(entries = [], path, ids = new Set()) {
@@ -66,11 +69,34 @@ export function validateConfig(config) {
   }
   for (const [era, choices] of Object.entries(config.eraSpecializations)) {
     collectIds(choices, `eraSpecializations.${era}`);
+    for (const choice of choices) specializations.add(choice.id);
   }
   for (const [era, choices] of Object.entries(config.civSpecializations)) {
     collectIds(choices, `civSpecializations.${era}`, civilizations);
   }
   collectIds(config.prestigeTalentTree, "prestigeTalentTree", perks);
+  collectIds(config.achievements, "achievements");
+
+  const achievementReferences = {
+    route: new Set(Object.keys(config.tradeRoutes)),
+    wonder: new Set(Object.keys(config.wonders)),
+    perk: perks,
+    specialization: specializations,
+  };
+  for (const achievement of config.achievements) {
+    const path = `achievements.${achievement.id}`;
+    if (!Object.hasOwn(achievementCategories, achievement.category)) {
+      errors.push(`${path} has unknown category "${achievement.category}"`);
+    }
+    if (achievement.resource !== undefined) {
+      checkResource(achievement.resource, `${path}.resource`);
+    }
+    for (const [field, ids] of Object.entries(achievementReferences)) {
+      if (Object.hasOwn(achievement, field) && !ids.has(achievement[field])) {
+        errors.push(`${path}.${field} references unknown ${field} "${achievement[field]}"`);
+      }
+    }
+  }
 
   for (const [path, record] of [
     ["eraData", config.eraData],

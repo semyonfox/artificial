@@ -78,6 +78,26 @@ function makeImportHarness({ confirmAction = () => true } = {}) {
   return { manager, notifications, storage };
 }
 
+test('old saves keep unlocked achievements and start with empty achievement tracking', () => {
+  const state = new GameState();
+  const oldSave = state.getSaveData();
+  delete oldSave.achievementProgress;
+  oldSave.progression.achievements = ['firstClick', 'eraUniversal'];
+  oldSave.prestige = { evolutionPoints: 5, lifetimeEP: 10, totalResets: 1 };
+
+  state.loadParsedSave(oldSave);
+
+  const savedAgain = state.getSaveData();
+  assert.deepEqual(savedAgain.progression.achievements, oldSave.progression.achievements);
+  assert.deepEqual(savedAgain.achievementProgress, {
+    workersUsed: true,
+    longestFedChainMs: null,
+    starvationRecovered: false,
+    workers: {},
+  });
+  assert.deepEqual(savedAgain.prestige.achievementProduction, {});
+});
+
 test('importSave persists only a sanitized current save object', () =>
   withMutedConsole(() => {
   const { manager, notifications, storage } = makeImportHarness();

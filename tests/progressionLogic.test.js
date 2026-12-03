@@ -3,8 +3,11 @@ import test from 'node:test';
 
 import { GameState } from '../js/core/GameState.js';
 import { config } from '../js/core/config.js';
+import { AchievementManager } from '../js/systems/AchievementManager.js';
 import { OfflineManager } from '../js/systems/OfflineManager.js';
+import { PrestigeManager } from '../js/systems/PrestigeManager.js';
 import { WorkerManager } from '../js/systems/WorkerManager.js';
+import { WonderManager } from '../js/systems/WonderManager.js';
 
 function withBrowserEnvironment(run) {
   const originalWindow = globalThis.window;
@@ -57,6 +60,91 @@ test('each playable era has one canonical definition', () => {
     assert.ok(definition?.name);
     assert.ok(definition?.description);
   }
+});
+
+test('late-game goals use era IDs, mastery perks and production across saves and prestige', () => {
+  const state = new GameState();
+  const achievements = new AchievementManager(state);
+  const prestige = new PrestigeManager(state);
+  achievements.setGameManager({
+    showNotification() {},
+    systems: { prestigeManager: prestige, wonderManager: new WonderManager(state) },
+  });
+  const unlocked = (id) => state.data.progression.achievements.includes(id);
+
+  const insertion = config.eraOrder.indexOf('galactic');
+  config.eraOrder.splice(insertion, 0, 'transitional');
+  try {
+    state.setEra('galactic');
+    achievements.checkAchievements();
+    assert.equal(unlocked('eraUniversal'), false);
+  } finally {
+    config.eraOrder.splice(insertion, 1);
+  }
+
+  state.setEra('universal');
+  state.data.civSpecializations.bronze = 'egyptian';
+  state.addResource('realityEngines', 4_000);
+  achievements.checkAchievements();
+  assert.equal(unlocked('eraUniversal'), true);
+  assert.equal(unlocked('endingCiv_egyptian'), true);
+  assert.equal(unlocked('lifetimeRealityEngines'), false);
+
+  prestige.prestige();
+  state.loadParsedSave(JSON.parse(JSON.stringify(state.getSaveData())));
+  assert.equal(state.getLifetimeProduced('realityEngines'), 0);
+  assert.equal(unlocked('endingCiv_egyptian'), true);
+
+  const masteryPerks = config.prestigeTalentTree.filter((perk) => perk.requiresCompletedEra);
+  prestige.getPrestigeData().purchasedPerks = masteryPerks.slice(1).map((perk) => perk.id);
+  achievements.checkAchievements();
+  assert.equal(unlocked('masterOfEras'), false);
+
+  prestige.getPrestigeData().purchasedPerks.push(masteryPerks[0].id);
+  state.setEra('universal');
+  state.addResource('realityEngines', 6_000);
+  achievements.checkAchievements();
+  assert.equal(unlocked('masterOfEras'), true);
+  assert.equal(unlocked('lifetimeRealityEngines'), true);
+  assert.equal(unlocked('endingCiv_shang'), false);
+});
+
+test('a production chain has to start its streak again after starvation', () => {
+  const state = new GameState();
+  const achievements = new AchievementManager(state);
+  const cook = config.eraData.paleolithic.workers.find((worker) => worker.id === 'cook');
+  const startCook = () => {
+    const workers = new WorkerManager(state);
+    workers.startWorkerAutomation(cook.id, cook, { runImmediately: false });
+    return workers;
+  };
+  const restock = () => {
+    state.addResource('meat', 1_000);
+    state.addResource('cookedMeat', 1_000);
+  };
+  const unlocked = (id) => state.data.progression.achievements.includes(id);
+
+  state.addWorker(cook.id);
+  const workers = startCook();
+  restock();
+  workers.update(9 * 60_000);
+  achievements.checkAchievements();
+  assert.equal(unlocked('firstFedChain'), true);
+  assert.equal(unlocked('fedChain10m'), false);
+
+  delete state.data.resources.meat;
+  delete state.data.resources.cookedMeat;
+  workers.update(3 * cook.interval);
+  restock();
+  workers.update(90_000);
+  achievements.checkAchievements();
+  assert.equal(unlocked('starvationRecovery'), true);
+  assert.equal(unlocked('fedChain10m'), false);
+
+  state.loadParsedSave(JSON.parse(JSON.stringify(state.getSaveData())));
+  startCook().update(9 * 60_000);
+  achievements.checkAchievements();
+  assert.equal(unlocked('fedChain10m'), true);
 });
 
 test('population requirements are thresholds and are not spent', () => {

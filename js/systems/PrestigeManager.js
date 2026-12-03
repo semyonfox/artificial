@@ -32,6 +32,7 @@ export class PrestigeManager {
 				highestEra: 'paleolithic',
 				purchasedPerks: [],
 				completedEras: [],
+				achievementProduction: {},
 			};
 		}
 		const p = this.gameState.data.prestige;
@@ -273,7 +274,19 @@ export class PrestigeManager {
 		// preserve carry-over data before reset
 		const achievements = [...this.gameState.data.progression.achievements];
 		const settings = { ...this.gameState.data.settings };
-		const prestigeData = { ...prestige, purchasedPerks: [...prestige.purchasedPerks], completedEras: [...prestige.completedEras] };
+		const achievementProduction = { ...prestige.achievementProduction };
+		for (const { resource, lifetimeTarget } of config.achievements) {
+			if (lifetimeTarget === undefined) continue;
+			const total = (prestige.achievementProduction?.[resource] || 0) +
+				this.gameState.getLifetimeProduced(resource);
+			if (total > 0) achievementProduction[resource] = Math.min(total, lifetimeTarget);
+		}
+		const prestigeData = {
+			...prestige,
+			purchasedPerks: [...prestige.purchasedPerks],
+			completedEras: [...prestige.completedEras],
+			achievementProduction,
+		};
 
 		this.gameState.reset();
 

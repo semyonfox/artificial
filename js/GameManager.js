@@ -339,9 +339,11 @@ export class GameManager {
    * Set up event listeners for cross-system communication
    */
   setupEventListeners() {
-    this.gameState.addListener("progressionChange", () => {
-      this.systems.achievementManager?.checkAchievements();
-    });
+    for (const event of ["progressionChange", "eraAdvancement", "tradeRouteEstablished", "wonderBuilt", "prestigeChange"]) {
+      this.gameState.addListener(event, () => {
+        this.systems.achievementManager?.checkAchievements();
+      });
+    }
 
     // Auto-save every interval. lastActive is refreshed here too because
     // beforeunload never fires when a mobile browser or a crash kills the tab,
@@ -999,6 +1001,9 @@ export class GameManager {
     ) {
       return;
     }
+
+    // a final check records objectives reached since the last game loop check
+    this.systems.achievementManager?.checkAchievements();
 
     // Stop all workers before reset
     this.systems.workerManager.resetRunState();
