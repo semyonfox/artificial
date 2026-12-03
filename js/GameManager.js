@@ -840,18 +840,20 @@ export class GameManager {
    * moderated by food reserves and over-assignment to work.
    */
   updatePopulationGrowth(deltaTime) {
+    const growth = this.calculatePopulationGrowth(deltaTime);
+    if (growth > 0) this.gameState.addResource("population", growth);
+  }
+
+  calculatePopulationGrowth(deltaTime, upgrades = this.gameState.data.upgrades) {
     const currentPop = this.gameState.getResource("population");
     const currentEra = this.gameState.data.currentEra;
     const eraIdx = getEraIndex(currentEra);
     const maxPop = this.getPopulationCapacity(currentEra);
 
-    if (currentPop <= 0) {
-      this.gameState.addResource("population", 1);
-      return;
-    }
+    if (currentPop <= 0) return 1;
 
     const capacityPressure = Math.max(0, 1 - currentPop / maxPop);
-    if (capacityPressure <= 0) return;
+    if (capacityPressure <= 0) return 0;
 
     const growthCfg = config.balance.populationGrowth;
     const baseRate = growthCfg.baseRate || 0.025;
@@ -863,18 +865,18 @@ export class GameManager {
     // Apply upgrade multipliers (all stack multiplicatively)
     let growthMultiplier = 1.0;
 
-    if (this.gameState.hasUpgrade("clothing")) {
+    if (upgrades.clothing === true) {
       growthMultiplier *= config.balance.populationGrowth.clothingBonus;
     }
-    if (this.gameState.hasUpgrade("shelterBuilding")) {
+    if (upgrades.shelterBuilding === true) {
       growthMultiplier *= config.balance.populationGrowth.shelterBonus;
     }
     // aqueducts bonus from Classical onward
-    if (this.gameState.hasUpgrade("civilEngineering") && eraIdx >= 4) {
+    if (upgrades.civilEngineering === true && eraIdx >= 4) {
       growthMultiplier *= config.balance.populationGrowth.aqueductBonus;
     }
     // medicine bonus from Classical onward
-    if (this.gameState.hasUpgrade("classicalMedicine") && eraIdx >= 4) {
+    if (upgrades.classicalMedicine === true && eraIdx >= 4) {
       growthMultiplier *= config.balance.populationGrowth.medicineBonus;
     }
 
@@ -895,11 +897,7 @@ export class GameManager {
       this.gameState.getEventProductionMultiplier("population") *
       (deltaTime / 1000);
     const newPop = Math.min(currentPop + growth, maxPop);
-    const actualGrowth = newPop - currentPop;
-
-    if (actualGrowth > 0) {
-      this.gameState.addResource("population", actualGrowth);
-    }
+    return newPop - currentPop;
   }
 
   /**

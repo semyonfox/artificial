@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { GameManager, ERA_STARTER_PACKS } from "../js/GameManager.js";
 import { config } from "../js/core/config.js";
+import { getProductionPlan } from "../src/lib/utils/productionPlanner.js";
 
 // 0.1 makes configured bonus drops deterministic for the greedy play policy
 
@@ -212,6 +213,52 @@ async function createManager() {
   await manager.initPromise;
   return manager;
 }
+
+test("the production planner predicts a live feeding cycle and uses the direct era cost", async () => {
+  await withGameBrowser(async () => {
+    const manager = await createManager();
+    try {
+      const { gameState: state } = manager;
+      const { workerManager: workers, eventManager: events } = manager.systems;
+      state.data.currentEra = "chalcolithic";
+      state.data.resources = { population: 30, grain: 1, crucibles: 2, sticks: 10_000 };
+      const caster = config.eraData.chalcolithic.workers.find(({ id }) => id === "copperCaster");
+      state.data.workers = { [caster.id]: 3 };
+      workers.workCycleCounts[caster.id] = workers.getFoodCycleInterval() - 1;
+      workers.productionRemainders.copperIngots = 0.9;
+      assert.equal(events.triggerEvent("Cracked Kilns"), true);
+      assert.equal(events.choose("kilnCracks", "fireInBatches"), true);
+      const original = structuredClone(state.data);
+
+      const plan = getProductionPlan(manager);
+      const cycle = workers.calculateWorkerCycle(caster.id, caster);
+      const casterView = plan.workers.find(({ id }) => id === caster.id);
+      assert.deepEqual(casterView.limitingInputs, ["crucibles"]);
+      assert.equal(casterView.foodStatus, "hungry");
+      const copper = plan.resources.find(({ resource }) => resource === "copperIngots");
+      assert.ok(Math.abs(copper.rate * caster.interval / 1000 - cycle.production.copperIngots.yield) < 1e-10);
+      assert.equal(plan.resources.find(({ resource }) => resource === "sticks").capMultiplier, config.softCaps.capPenalty);
+      assert.equal(plan.resources.find(({ resource }) => resource === "clayTokens").rate, 0);
+      assert.equal(plan.nextEra, "bronze");
+      assert.equal(plan.bottlenecks.find(({ resource }) => resource === "copperIngots").required, 100);
+      assert.deepEqual(state.data, original);
+
+      workers.performWorkerWork(caster.id, caster);
+      assert.equal(state.getResource("grain"), original.resources.grain - cycle.food.grain);
+      assert.equal(state.getResource("crucibles"), original.resources.crucibles - cycle.inputs.crucibles);
+      assert.equal(state.getResource("copperIngots"), cycle.production.copperIngots.whole);
+      assert.equal(workers.getFoodStatus(caster.id), casterView.foodStatus);
+
+      state.data.currentEra = "neolithic";
+      const parent = getProductionPlan(manager);
+      assert.equal(parent.nextEra, "bronze");
+      assert.deepEqual(parent.bottlenecks.map(({ resource }) => resource).sort(),
+        Object.keys(config.eraData.neolithic.advancementCost).sort());
+    } finally {
+      manager.destroy();
+    }
+  });
+});
 
 test(
   "a fresh save can reach every era by playing greedily",

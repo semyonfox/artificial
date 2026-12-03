@@ -440,23 +440,23 @@ export class GameState {
   /**
    * Get efficiency multiplier for a resource type
    */
-  getEfficiencyMultiplier(resourceType) {
+  getEfficiencyMultiplier(resourceType, upgrades = this.data.upgrades) {
     let multiplier = 1.0;
 
     // Apply simple global upgrade bonuses
-    if (this.data.upgrades.boneTools) {
+    if (upgrades.boneTools) {
       multiplier *= 2.0;
     }
 
-    if (this.data.upgrades.efficiency) {
-      multiplier *= 1 + this.data.upgrades.efficiency * 0.1;
+    if (upgrades.efficiency) {
+      multiplier *= 1 + upgrades.efficiency * 0.1;
     }
 
     // Apply resource-specific multipliers based on unlocked upgrades
     const resourceMults = config.efficiencyMultipliers?.[resourceType];
     if (resourceMults && typeof resourceMults === "object") {
       Object.entries(resourceMults).forEach(([upgradeId, mult]) => {
-        if (this.data.upgrades[upgradeId]) {
+        if (upgrades[upgradeId]) {
           multiplier *= mult;
         }
       });

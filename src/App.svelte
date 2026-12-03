@@ -22,6 +22,7 @@
   import TradeRoutePanel from './lib/components/TradeRoutePanel.svelte';
   import WonderPanel from './lib/components/WonderPanel.svelte';
   import EventPanel from './lib/components/EventPanel.svelte';
+  import ProductionPlanner from './lib/components/ProductionPlanner.svelte';
 
   let loading = $state(true);
   let startupFailed = $state(false);
@@ -33,6 +34,7 @@
   let achievementCategory = $state('all');
   const menuTitles = {
     civilization: 'Civilization',
+    production: 'Production planner',
     prestige: 'Prestige',
     achievements: 'Achievements',
     log: 'Log',
@@ -164,6 +166,8 @@
         <PrestigePanel />
       {:else if id === 'achievements'}
         <AchievementGrid initialCategory={achievementCategory} />
+      {:else if id === 'production'}
+        <ProductionPlanner />
       {:else if id === 'log'}
         <LogPanel />
       {:else}
