@@ -113,45 +113,53 @@ export class OfflineManager {
   }
 
   produce(workerManager, timers, workerElapsedMs, produced) {
-    // jump between due cycles within the capped offline time and keep their
-    // order so workers can use food and inputs produced by other workers
+    // keep the working balances in memory until this event slice ends
+    const { getStock, stocks } = workerManager.createCycleResources(produced);
+    const offline = { populationCap: this.gameState.getPopulationCapacity(), produced };
+    const foodInterval = workerManager.getFoodCycleInterval();
+    const active = [];
+    for (const timer of timers) {
+      const { worker } = timer;
+      const { id } = worker;
+      if (timer.nextCycleAt > workerElapsedMs || this.gameState.getWorkerCount(id) === 0) continue;
+      active.push({
+        timer,
+        cycle: workerManager.prepareWorkerCycle(id, worker, getStock, offline),
+        cyclesUntilFeeding: workerManager.getCyclesUntilFeeding(id),
+        count: workerManager.workCycleCounts[id] || 0,
+      });
+    }
+
+    // keep due cycles in order so workers can use food and inputs from earlier cycles
     while (true) {
       let due = null;
-      for (const timer of timers) {
-        if (
-          timer.nextCycleAt <= workerElapsedMs &&
-          (!due || timer.nextCycleAt < due.nextCycleAt)
-        ) {
-          due = timer;
-        }
+      let nextCycleAt = Infinity;
+      for (const entry of active) {
+        const next = entry.timer.nextCycleAt;
+        if (next >= nextCycleAt) continue;
+        due = entry;
+        nextCycleAt = next;
       }
-      if (!due) return;
+      if (!due || nextCycleAt > workerElapsedMs) break;
 
-      const { worker } = due;
-      const { id } = worker;
-      if (this.gameState.getWorkerCount(id) === 0) {
-        due.nextCycleAt = Infinity;
-        continue;
-      }
-      due.nextCycleAt += due.interval;
-      const cycle = workerManager.calculateWorkerCycle(id, worker);
-      workerManager.workCycleCounts[id] = (workerManager.workCycleCounts[id] || 0) + 1;
+      const { timer, cycle } = due;
+      timer.nextCycleAt += timer.interval;
+      due.count++;
+      const checkFood = --due.cyclesUntilFeeding === 0;
+      if (checkFood) due.cyclesUntilFeeding = foodInterval;
+      workerManager.calculatePreparedWorkerCycle(cycle, checkFood, cycle.foodStatus);
+    }
+
+    for (const { timer: { worker: { id } }, cycle, count } of active) {
+      workerManager.workCycleCounts[id] = count;
       workerManager.lastFoodStatusByWorker[id] = cycle.foodStatus;
       workerManager.inputStatusByWorker[id] = cycle.inputStatus;
-
-      for (const consumption of [cycle.food, cycle.inputs]) {
-        for (const [resource, amount] of Object.entries(consumption)) {
-          this.gameState.addResource(resource, -amount);
-        }
-      }
-      for (const [resource, { whole, remainder }] of Object.entries(cycle.production)) {
-        workerManager.productionRemainders[resource] = remainder;
-        if (whole === 0) continue;
-        const before = this.gameState.getResource(resource);
-        this.gameState.addResource(resource, whole);
-        const actual = this.gameState.getResource(resource) - before;
-        if (actual > 0) produced[resource] = (produced[resource] || 0) + actual;
-      }
+    }
+    for (const stock of stocks.values()) {
+      const { resource, amount, remainder, lifetime } = stock;
+      if (stock.hasRemainder) workerManager.productionRemainders[resource] = remainder;
+      if (stock.produced > 0) produced[resource] = stock.produced;
+      this.gameState.applyOfflineResourceTotal(resource, amount, lifetime);
     }
   }
 

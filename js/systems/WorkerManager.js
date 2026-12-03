@@ -13,6 +13,10 @@
 import { config } from "../core/config.js";
 import { getEraIndex, scaleCost } from "../core/resourceUtils.js";
 
+function getSoftCapPenalty(amount, cap, penalty = config.softCaps?.capPenalty || 0.25) {
+  return cap !== null && amount >= cap ? penalty : 1;
+}
+
 export class WorkerManager {
   #diminishingReturns = new Map();
 
@@ -254,119 +258,212 @@ export class WorkerManager {
     checkFood = this.getCyclesUntilFeeding(workerType) === 1,
     foodStatus = this.getFoodStatus(workerType),
   } = {}) {
-    const workerCount = this.gameState.getWorkerCount(workerType);
+    const { getStock } = this.createCycleResources();
+    const cycle = this.prepareWorkerCycle(workerType, workerData, getStock);
+    this.calculatePreparedWorkerCycle(cycle, checkFood, foodStatus);
+
     const food = {};
-    const inputs = {};
-    const production = {};
-    const limitingInputs = [];
-
-    // upkeep is paid before any inputs or outputs for this cycle
-    const getResource = (resource) => Math.max(
-      0,
-      Math.max(0, this.gameState.getResource(resource) - (food[resource] || 0)) -
-        (inputs[resource] || 0),
-    );
-
     if (checkFood) {
-      const eraIdx = getEraIndex(this.gameState.data.currentEra);
-      const pool = this.gameManager?.getPopulationSupportResources?.(eraIdx) || [
-        eraIdx >= 1 ? "grain" : "cookedMeat",
-      ];
-      const requiredFood = workerCount * (config.gameVariables?.workerFoodConsumption || 1);
-      const spare = this.getSpareFood(pool);
-      const totalAvailable = Object.values(spare).reduce((a, b) => a + b, 0);
-      if (totalAvailable >= requiredFood) {
-        foodStatus = "wellFed";
-      } else {
-        foodStatus = totalAvailable > 0 ? "hungry" : "starving";
+      for (let i = 0; i < cycle.foodPaidCount; i++) {
+        const { stock, amount } = cycle.foodPaid[i];
+        food[stock.resource] = amount;
       }
-
-      // draw from the most plentiful support resource first
-      let remaining = requiredFood;
-      for (const resource of [...pool].sort((a, b) => spare[b] - spare[a])) {
-        const take = Math.min(spare[resource], remaining);
-        if (take > 0) food[resource] = take;
-        remaining -= take;
-        if (remaining <= 0) break;
+    }
+    const inputs = {};
+    const limitingInputs = [];
+    for (const { stock, amount, limiting } of cycle.inputs) {
+      if (amount > 0) inputs[stock.resource] = amount;
+      if (limiting) limitingInputs.push(stock.resource);
+    }
+    const production = {};
+    if (cycle.workersAbleToWork > 0) {
+      for (const { stock, whole, remainder, yieldAmount } of cycle.outputs) {
+        production[stock.resource] = { whole, remainder, yield: yieldAmount };
       }
     }
 
-    let workersAbleToWork = workerCount;
-    const inputEntries = Object.entries(workerData.consumes || {});
-    for (const [resource, perWorkerAmount] of inputEntries) {
-      const possible = Math.floor(getResource(resource) / perWorkerAmount);
-      if (possible < workerCount) limitingInputs.push(resource);
-      workersAbleToWork = Math.max(0, Math.min(workersAbleToWork, possible));
-    }
-    for (const [resource, perWorkerAmount] of inputEntries) {
-      const amount = workersAbleToWork * perWorkerAmount;
-      if (amount > 0) inputs[resource] = amount;
-    }
-
-    const inputStatus = workersAbleToWork >= workerCount
-      ? "ok"
-      : workersAbleToWork > 0
-        ? "partialInputs"
-        : "idleNoInputs";
-    const cycle = {
+    return {
       checkedFood: checkFood,
-      foodStatus,
-      inputStatus,
+      foodStatus: cycle.foodStatus,
+      inputStatus: cycle.inputStatus,
       limitingInputs,
-      workersAbleToWork,
+      workersAbleToWork: cycle.workersAbleToWork,
       food,
       inputs,
       production,
     };
-    if (workersAbleToWork <= 0 || !workerData.produces) return cycle;
+  }
 
-    const efficiency = this.getWorkerEfficiency(foodStatus);
-    // compute total production with:
-    // - food efficiency
-    // - diminishing returns
-    // - prestige multiplier
-    // - specialization bonuses
-    // - grain perk bonus
-    // - era-mastery perks (×1.5 per applicable mastery)
-    // - chainBonus perk (workers with consumes)
-    // - soft cap penalty (yield drops to capPenalty above cap)
+  createCycleResources(produced = {}) {
+    const stocks = new Map();
+    const getStock = (resource) => {
+      if (!stocks.has(resource)) {
+        stocks.set(resource, {
+          resource,
+          amount: this.gameState.getResource(resource),
+          remainder: this.productionRemainders[resource] || 0,
+          hasRemainder: Object.hasOwn(this.productionRemainders, resource),
+          lifetime: this.gameState.getLifetimeProduced(resource),
+          produced: produced[resource] || 0,
+          capPopulation: null,
+          cap: null,
+        });
+      }
+      return stocks.get(resource);
+    };
+    return { getStock, stocks };
+  }
+
+  prepareWorkerCycle(workerType, workerData, getStock, offline = null) {
+    const workerCount = this.gameState.getWorkerCount(workerType);
+    const eraIdx = getEraIndex(this.gameState.data.currentEra);
+    const pool = this.gameManager?.getPopulationSupportResources?.(eraIdx) || [
+      eraIdx >= 1 ? "grain" : "cookedMeat",
+    ];
+    // keep the advancement cost in reserve when paying food upkeep
+    const reserved = this.getCurrentEraData()?.advancementCost || {};
+    const food = pool.map((resource) => ({
+      stock: getStock(resource),
+      reserve: reserved[resource] || 0,
+      spare: 0,
+      amount: 0,
+    }));
+    const requiredFood = workerCount * (config.gameVariables?.workerFoodConsumption || 1);
+    const inputs = Object.entries(workerData.consumes || {}).map(([resource, perWorkerAmount]) => ({
+      stock: getStock(resource),
+      perWorkerAmount,
+      amount: 0,
+      limiting: false,
+    }));
+
     const pm = this.gameManager?.systems?.prestigeManager;
     const prestigeMult = pm?.getMultiplier() || 1;
     const diminishFactor = this.getDiminishingReturnsFactor(workerType);
     const grainMult = pm?.getGrainMultiplier() || 1;
     const chainMult = pm?.getChainBonusMultiplier(workerData) || 1;
-    const workerSpecMult =
-      this.gameManager?.getWorkerSpecializationMultiplier(workerType) || 1;
-
-    for (const [resource, basePerWorker] of Object.entries(
-      workerData.produces,
-    )) {
-      const specMult =
-        this.gameManager?.getSpecializationMultiplier(resource) || 1;
-      let resourceMult = 1.0;
-      if (resource === "grain") resourceMult *= grainMult;
+    const workerSpecMult = this.gameManager?.getWorkerSpecializationMultiplier?.(workerType) || 1;
+    const outputs = Object.entries(workerData.produces || {}).map(([resource, basePerWorker]) => {
+      const specMult = this.gameManager?.getSpecializationMultiplier?.(resource) || 1;
+      const resourceMult = resource === "grain" ? grainMult : 1;
       const masteryMult = pm?.getMasteryMultiplier(resource) || 1;
-      const capMult = this.getSoftCapMultiplier(resource, getResource);
+      const efficiencyMult = this.gameState.getEfficiencyMultiplier(resource);
+      return {
+        stock: getStock(resource),
+        getYield: (workers, efficiency, capMult) =>
+          basePerWorker * workers * efficiency * diminishFactor * prestigeMult *
+          workerSpecMult * specMult * resourceMult * masteryMult * chainMult *
+          capMult * efficiencyMult,
+        whole: 0,
+        remainder: 0,
+        yieldAmount: 0,
+      };
+    });
 
-      const total =
-        basePerWorker *
-        workersAbleToWork *
-        efficiency *
-        diminishFactor *
-        prestigeMult *
-        workerSpecMult *
-        specMult *
-        resourceMult *
-        masteryMult *
-        chainMult *
-        capMult *
-        this.gameState.getEfficiencyMultiplier(resource);
-      const prevRemainder = this.productionRemainders[resource] || 0;
-      const combined = prevRemainder + total;
-      const whole = Math.floor(combined);
-      production[resource] = { whole, remainder: combined - whole, yield: total };
+    return {
+      workerCount,
+      food,
+      foodPaid: new Array(food.length),
+      foodPaidCount: 0,
+      requiredFood,
+      inputs,
+      outputs,
+      population: getStock("population"),
+      capPenalty: config.softCaps?.capPenalty || 0.25,
+      offline,
+      foodStatus: this.getFoodStatus(workerType),
+      inputStatus: "ok",
+      workersAbleToWork: workerCount,
+    };
+  }
+
+  calculatePreparedWorkerCycle(cycle, checkFood, foodStatus) {
+    const {
+      workerCount, food, foodPaid, requiredFood, inputs, outputs,
+      population, capPenalty, offline,
+    } = cycle;
+    if (checkFood) {
+      let totalAvailable = 0;
+      for (const source of food) {
+        source.spare = Math.max(0, source.stock.amount - source.reserve);
+        totalAvailable += source.spare;
+      }
+      foodStatus = totalAvailable >= requiredFood ? "wellFed" : totalAvailable > 0 ? "hungry" : "starving";
+
+      // pay from the largest spare stock first, breaking ties in pool order
+      let paidCount = 0;
+      let remaining = requiredFood;
+      while (remaining > 0) {
+        let source = null;
+        let mostSpare = 0;
+        for (const candidate of food) {
+          if (candidate.spare <= mostSpare) continue;
+          source = candidate;
+          mostSpare = candidate.spare;
+        }
+        if (!source) break;
+        source.amount = Math.min(mostSpare, remaining);
+        source.spare = 0;
+        source.stock.amount = Math.max(0, source.stock.amount - source.amount);
+        foodPaid[paidCount++] = source;
+        remaining -= source.amount;
+      }
+      cycle.foodPaidCount = paidCount;
     }
-    return cycle;
+
+    let workersAbleToWork = workerCount;
+    for (const input of inputs) {
+      const possible = Math.floor(input.stock.amount / input.perWorkerAmount);
+      input.limiting = possible < workerCount;
+      workersAbleToWork = Math.max(0, Math.min(workersAbleToWork, possible));
+    }
+    for (const input of inputs) {
+      input.amount = workersAbleToWork * input.perWorkerAmount;
+      input.stock.amount = Math.max(0, input.stock.amount - input.amount);
+    }
+
+    cycle.foodStatus = foodStatus;
+    cycle.workersAbleToWork = workersAbleToWork;
+    cycle.inputStatus = workersAbleToWork >= workerCount
+      ? "ok"
+      : workersAbleToWork > 0
+        ? "partialInputs"
+        : "idleNoInputs";
+    if (workersAbleToWork <= 0) return;
+
+    const efficiency = this.getWorkerEfficiency(foodStatus);
+    for (const output of outputs) {
+      const { stock } = output;
+      if (stock.capPopulation !== population.amount) {
+        stock.capPopulation = population.amount;
+        stock.cap = this.getEffectiveSoftCap(stock.resource, population.amount);
+      }
+      const capMult = getSoftCapPenalty(stock.amount, stock.cap, capPenalty);
+      const total = output.getYield(workersAbleToWork, efficiency, capMult);
+      const combined = stock.remainder + total;
+      const whole = Math.floor(combined);
+      const remainder = combined - whole;
+      if (!offline) {
+        output.whole = whole;
+        output.remainder = remainder;
+        output.yieldAmount = total;
+        continue;
+      }
+
+      stock.remainder = remainder;
+      stock.hasRemainder = true;
+      if (whole === 0) continue;
+      const before = stock.amount;
+      const grant = stock === population
+        ? Math.min(whole, Math.max(0, offline.populationCap - before))
+        : whole;
+      stock.amount += grant;
+      const actual = stock.amount - before;
+      if (actual > 0) {
+        if (stock.produced === 0) offline.produced[stock.resource] ??= 0;
+        stock.produced += actual;
+        stock.lifetime += grant;
+      }
+    }
   }
 
   recordAchievementProgress(workerType, workerData, checkedFood, elapsed) {
@@ -398,31 +495,12 @@ export class WorkerManager {
   }
 
   /**
-   * Food each support resource can give up. Most pools share resources with
-   * the era's advancement cost, so upkeep stops at that amount instead of
-   * quietly eating the player's progress towards the next era.
-   */
-  getSpareFood(pool) {
-    const reserved = this.getCurrentEraData()?.advancementCost || {};
-    return Object.fromEntries(
-      pool.map((res) => [
-        res,
-        Math.max(0, this.gameState.getResource(res) - (reserved[res] || 0)),
-      ]),
-    );
-  }
-
-  /**
    * Soft cap multiplier for a resource. Returns 1 when below cap, capPenalty
    * (default 0.25) above cap. Cap scales with pop and workers-in-era.
    */
   getSoftCapMultiplier(resource, getResource = (key) => this.gameState.getResource(key)) {
     const effectiveCap = this.getEffectiveSoftCap(resource, getResource("population"));
-    if (effectiveCap === null) return 1.0;
-
-    const current = getResource(resource) || 0;
-    if (current >= effectiveCap) return config.softCaps.capPenalty || 0.25;
-    return 1.0;
+    return getSoftCapPenalty(getResource(resource), effectiveCap);
   }
 
   /**
