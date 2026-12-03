@@ -1,11 +1,17 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
   import { config } from '../../../js/core/config.js';
+  import { isEraUnlocked } from '../../../js/core/resourceUtils.js';
   import { formatNumber, formatResourceName, getResourceIcon } from '../utils/gameFormatting.js';
 
+  let { onObjectives } = $props();
   let canAdvance = $derived($gameStore.canAdvance);
   let nextEra = $derived($gameStore.nextEra);
   let requirements = $derived($gameStore.advancementRequirements);
+  let showPostUniversal = $derived(
+    isEraUnlocked($gameStore.currentEra, 'universal') ||
+      $gameStore.prestige?.completedEras.includes('universal'),
+  );
 
   // one hint at a time: the tutorial early on, then whatever is holding
   // population back
@@ -65,6 +71,11 @@
   {#if nextEra}
     <button class="btn w-full mt-3 {canAdvance ? 'btn-primary advance-ready' : 'btn-secondary'}" disabled={!canAdvance} onclick={advance}>
       {canAdvance ? `Advance to ${nextEra.name}` : 'Keep gathering'}
+    </button>
+  {/if}
+  {#if showPostUniversal}
+    <button class="btn btn-ghost w-full mt-3" onclick={onObjectives}>
+      Post-Universal objectives
     </button>
   {/if}
 </section>

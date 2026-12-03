@@ -197,7 +197,7 @@ export class WorkerManager {
         this.workerTimers.get(workerType) === timer
       ) {
         timer.elapsed -= interval;
-        this.performWorkerWork(workerType, timer.workerData);
+        this.performWorkerWork(workerType, timer.workerData, interval);
       }
     }
   }
@@ -208,7 +208,7 @@ export class WorkerManager {
    * - Diminishing returns applied per worker type
    * - Specialization bonuses applied to production
    */
-  performWorkerWork(workerType, workerData) {
+  performWorkerWork(workerType, workerData, elapsed = 0) {
     const gameData = this.gameState.getState();
     const workerCount = gameData.workers[workerType] || 0;
     if (workerCount === 0) {
@@ -291,6 +291,8 @@ export class WorkerManager {
           ? "partialInputs"
           : "idleNoInputs";
 
+    this.recordAchievementProgress(workerType, workerData, shouldConsumeFood, elapsed);
+
     if (workerData.consumes) {
       for (const [resource, perWorkerAmount] of Object.entries(
         workerData.consumes,
@@ -352,6 +354,34 @@ export class WorkerManager {
       if (whole !== 0) {
         this.gameState.addResource(resource, whole);
       }
+    }
+  }
+
+  recordAchievementProgress(workerType, workerData, checkedFood, elapsed) {
+    const progress = this.gameState.data.achievementProgress;
+    const status = this.getFoodStatus(workerType);
+    const fullySupplied = workerData.consumes && workerData.produces &&
+      status === "wellFed" && this.inputStatusByWorker[workerType] === "ok";
+    const justFed = checkedFood && status === "wellFed";
+    const tracked = progress.workers[workerType] ?? { fedChainMs: null, starved: false };
+
+    if (checkedFood && status === "starving") tracked.starved = true;
+    if (justFed && tracked.starved) {
+      progress.starvationRecovered = true;
+      tracked.starved = false;
+    }
+
+    if (!fullySupplied) {
+      tracked.fedChainMs = null;
+    } else if (tracked.fedChainMs !== null || justFed) {
+      tracked.fedChainMs = tracked.fedChainMs === null ? 0 : tracked.fedChainMs + elapsed;
+      progress.longestFedChainMs = Math.max(progress.longestFedChainMs ?? 0, tracked.fedChainMs);
+    }
+
+    if (tracked.starved || tracked.fedChainMs !== null) {
+      progress.workers[workerType] = tracked;
+    } else {
+      delete progress.workers[workerType];
     }
   }
 
