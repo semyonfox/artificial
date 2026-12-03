@@ -1,200 +1,171 @@
-/**
- * Event Manager - Handles historical events, disasters, and discoveries
- * Provides educational content based on historical periods
- */
-
 import { config } from "../core/config.js";
+import { getMainEra } from "../core/data/eras.js";
+import { eventRules, getEvent, getEventChoice } from "../core/data/events.js";
+
+const populationMinimums = {
+  paleolithic: 2,
+  neolithic: 5,
+  bronze: 10,
+  iron: 20,
+  industrial: 50,
+  information: 100,
+};
+
+const eraChanceMultipliers = {
+  paleolithic: 0.8,
+  neolithic: 1.0,
+  bronze: 1.2,
+  iron: 1.3,
+  industrial: 1.5,
+  information: 1.8,
+};
+
+function getEraEvents(era) {
+  return config.events[era] ?? config.events[getMainEra(era)];
+}
 
 export class EventManager {
   constructor(gameState) {
     this.gameState = gameState;
     this.gameManager = null;
-    this.lastEventTime = 0;
-    this.eventCooldown = 60000; // 1 minute between possible events
   }
 
-  /**
-   * Set Game manager reference
-   */
   setGameManager(gameManager) {
     this.gameManager = gameManager;
   }
 
-  /**
-   * Update method called from game loop
-   */
-  update(currentTime) {
-    if (currentTime - this.lastEventTime > this.eventCooldown) {
-      this.checkForRandomEvent();
-      this.lastEventTime = currentTime;
+  update(deltaMs, produce) {
+    this.advanceTime(deltaMs, produce);
+    const state = this.gameState.data.events;
+    if (state.pending || state.active || state.checkInMs > 0) return;
+
+    state.checkInMs = eventRules.checkIntervalMs;
+    const era = this.gameState.data.currentEra;
+    const mainEra = getMainEra(era);
+    const population = this.gameState.getResource("population");
+    if (population < (populationMinimums[mainEra] ?? 2)) return;
+
+    const populationFactor = Math.min(2, 1 + population / 1000);
+    const chance = config.probabilities.eventChance * populationFactor *
+      (eraChanceMultipliers[mainEra] ?? 1);
+    const events = getEraEvents(era);
+    if (events?.length && Math.random() < chance) {
+      this.offer(events[Math.floor(Math.random() * events.length)]);
     }
   }
 
-  /**
-   * Check if a random event should occur
-   */
-  checkForRandomEvent() {
-    const gameData = this.gameState.getState();
-    const currentEra = gameData.currentEra;
+  // run production up to each transition with the effects that apply in that slice
+  advanceTime(deltaMs, produce) {
+    const state = this.gameState.data.events;
+    while (deltaMs > 0) {
+      const current = state.pending ?? state.active;
+      const elapsed = Math.min(deltaMs, current?.remainingMs ?? deltaMs);
+      produce?.(elapsed);
+      deltaMs -= elapsed;
+      if (!current) {
+        state.checkInMs = Math.max(0, state.checkInMs - elapsed);
+        return;
+      }
 
-    // Only trigger events if we have enough population/progress
-    const population = gameData.resources.population || 1;
-    const minPopulation = this.getMinimumPopulationForEvents(currentEra);
-
-    if (population < minPopulation) return;
-
-    // Scale event probability with population and era progress
-    const scaledEventChance = this.calculateEventProbability(
-      population,
-      currentEra,
-    );
-
-    if (Math.random() < scaledEventChance) {
-      this.triggerRandomEvent(currentEra);
-    }
-  }
-
-  /**
-   * Get minimum population required for events in each era
-   */
-  getMinimumPopulationForEvents(era) {
-    const minimums = {
-      paleolithic: 2,
-      neolithic: 5,
-      bronze: 10,
-      iron: 20,
-      industrial: 50,
-      information: 100,
-    };
-    return minimums[era] || 2;
-  }
-
-  /**
-   * Calculate event probability based on population and era
-   */
-  calculateEventProbability(population, era) {
-    const baseChance = config.probabilities.eventChance;
-    const populationFactor = Math.min(2.0, 1 + (population / 100) * 0.1);
-
-    // Later eras have more frequent events
-    const eraMultipliers = {
-      paleolithic: 0.8,
-      neolithic: 1.0,
-      bronze: 1.2,
-      iron: 1.3,
-      industrial: 1.5,
-      information: 1.8,
-    };
-
-    const eraFactor = eraMultipliers[era] || 1.0;
-    return baseChance * populationFactor * eraFactor;
-  }
-
-  /**
-   * Trigger a random historical event for the current era
-   */
-  triggerRandomEvent(era) {
-    const events = config.events[era];
-    if (!events || events.length === 0) return;
-
-    const randomEvent = events[Math.floor(Math.random() * events.length)];
-    this.executeEvent(randomEvent);
-  }
-
-  /**
-   * Execute an event and apply its effects
-   */
-  executeEvent(event) {
-    // Apply resource effects as percentage of current amount
-    if (event.effect) {
-      Object.entries(event.effect).forEach(([resource, change]) => {
-        const currentAmount = this.gameState.data.resources[resource] || 0;
-        let magnitude = Math.floor(currentAmount * Math.abs(change));
-        if (change > 0 && magnitude === 0) {
-          magnitude = 1;
+      const previousSeconds = Math.ceil(current.remainingMs / 1000);
+      current.remainingMs -= elapsed;
+      if (current.remainingMs > 0) {
+        if (Math.ceil(current.remainingMs / 1000) !== previousSeconds) this.notifyChange();
+      } else if (state.pending) {
+        this.resolveDefault();
+      } else {
+        const choice = getEventChoice(current);
+        if (choice.boon && !state.boons.some(({ eventId }) => eventId === current.eventId)) {
+          state.boons.push({ eventId: current.eventId, choiceId: current.choiceId });
         }
-        if (magnitude === 0) return;
-
-        if (change >= 0) {
-          this.gameState.addResource(resource, magnitude);
-        } else {
-          this.gameState.addResource(resource, -magnitude);
-        }
-      });
-    }
-
-    // Show notification based on event type
-    const notificationType =
-      event.type === "disaster"
-        ? "error"
-        : event.type === "discovery"
-          ? "info"
-          : "success";
-
-    this.gameManager?.showNotification(
-      `${this.getEventIcon(event.type)} ${event.name}: ${event.description}`,
-      notificationType,
-      6000,
-    );
-
-    // Log the event
-    this.logEvent(event);
-  }
-
-  /**
-   * Get appropriate icon for event type
-   */
-  getEventIcon(type) {
-    switch (type) {
-      case "disaster":
-        return "⚠️";
-      case "discovery":
-        return "🔍";
-      case "breakthrough":
-        return "💡";
-      default:
-        return "📜";
-    }
-  }
-
-  /**
-   * Log event to game history and UI
-   */
-  logEvent(event) {
-    if (event.type === "disaster") {
-      this.gameManager?.logGameDisaster(event);
-    } else {
-      this.gameManager?.logGameEvent(event);
-    }
-  }
-
-  /**
-   * Manually trigger a specific event (for testing or story purposes)
-   */
-  triggerEvent(eventName, era = null) {
-    const gameData = this.gameState.getState();
-    const currentEra = era || gameData.currentEra;
-    const events = config.events[currentEra];
-
-    if (events) {
-      const event = events.find((e) => e.name === eventName);
-      if (event) {
-        this.executeEvent(event);
+        state.active = null;
+        this.notifyChange();
       }
     }
   }
 
-  /**
-   * Get historical information about the current era
-   */
-  getEraInfo(era) {
-    return config.eraData[era] || null;
+  offer(event) {
+    const state = this.gameState.data.events;
+    if (!event || state.pending || state.active) return false;
+
+    state.pending = { eventId: event.id, remainingMs: eventRules.decisionMs };
+    this.gameManager?.showNotification(
+      `${event.name}. Choose a response in the event card.`,
+      event.type === "disaster" ? "warning" : "info",
+      3000,
+    );
+    this.notifyChange();
+    return true;
   }
 
-  /**
-   * Cleanup
-   */
-  destroy() {
-    // Cleanup if needed
+  triggerEvent(eventName, era = this.gameState.data.currentEra) {
+    return this.offer(getEraEvents(era)?.find(({ name }) => name === eventName));
+  }
+
+  resolveDefault() {
+    const event = getEvent(this.gameState.data.events.pending?.eventId);
+    if (event) this.choose(event.id, event.defaultChoice, { automatic: true });
+  }
+
+  choose(eventId, choiceId, { automatic = false } = {}) {
+    const state = this.gameState.data.events;
+    if (!state.pending || state.pending.eventId !== eventId) return false;
+
+    const event = getEvent(eventId);
+    const choice = getEventChoice({ eventId, choiceId });
+    if (!choice || !this.gameState.canAfford(choice.cost)) return false;
+
+    state.pending = null;
+    state.active = { eventId, choiceId, remainingMs: choice.durationMs };
+    state.checkInMs = eventRules.cooldownMs;
+    this.gameState.spendResources(choice.cost);
+
+    const population = this.gameState.getResource("population");
+    // a lost worker could cost resources the current era cannot replace
+    const populationReserve = Math.max(1, this.gameState.getTotalWorkers());
+    const populationLost = Math.min(
+      Math.floor(population * (choice.populationLoss ?? 0)),
+      Math.max(0, Math.floor(population) - populationReserve),
+    );
+    if (populationLost > 0) this.gameState.addResource("population", -populationLost);
+
+    state.history.unshift({ eventId, choiceId, automatic, populationLost });
+    state.history.length = Math.min(state.history.length, eventRules.historyLimit);
+    const entry = {
+      name: event.name,
+      description: `${choice.name}${automatic ? " (automatic)" : ""}.`,
+    };
+    if (event.type === "disaster") this.gameManager?.logGameDisaster(entry);
+    else this.gameManager?.logGameEvent(entry);
+    this.notifyChange();
+    return true;
+  }
+
+  getView() {
+    const { pending, active, boons, history } = this.gameState.data.events;
+    const event = pending && getEvent(pending.eventId);
+    const outcomeView = ({ eventId, choiceId, ...details }) => ({
+      ...details,
+      eventId,
+      name: getEvent(eventId).name,
+      choice: getEventChoice({ eventId, choiceId }),
+    });
+    return {
+      pending: event && {
+        ...event,
+        remainingMs: pending.remainingMs,
+        choices: event.choices.map((choice) => ({
+          ...choice,
+          canAfford: this.gameState.canAfford(choice.cost),
+        })),
+      },
+      active: active && outcomeView(active),
+      boons: boons.map(outcomeView),
+      history: history.map(outcomeView),
+    };
+  }
+
+  notifyChange() {
+    this.gameState.notifyListeners("eventChange");
   }
 }

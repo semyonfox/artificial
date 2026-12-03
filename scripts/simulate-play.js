@@ -99,6 +99,7 @@ function mulberry32(seed) {
 const { GameManager } = await import("../js/GameManager.js");
 const { config } = await import("../js/core/config.js");
 const { getEraAdvancementCost } = await import("../js/core/data/eras.js");
+const { getEvent } = await import("../js/core/data/events.js");
 const { scaleCost } = await import("../js/core/resourceUtils.js");
 const currencyIds = new Set(Object.values(config.currenciesByEra).map(({ id }) => id));
 
@@ -313,6 +314,11 @@ function playRun(manager, civChoiceIndex) {
 
     if (now - lastBuyCheck >= 1000) {
       lastBuyCheck = now;
+      const pending = manager.gameState.data.events.pending;
+      if (pending) {
+        const event = getEvent(pending.eventId);
+        manager.systems.eventManager.choose(event.id, event.defaultChoice);
+      }
       buyEverything(manager);
 
       for (const [resource, value] of Object.entries(
@@ -385,6 +391,12 @@ for (const era of config.eraOrder.flatMap((id) => branch?.parentEra === id ? [id
 }
 if (results.some(({ runs }) => runs.some((run) => !run.complete || run.invalidResource))) {
   process.exitCode = 1;
+}
+for (let index = 0; index < RUNS; index++) {
+  const completed = results.map(({ runs }) => runs[index]).filter((run) => run.complete);
+  if (completed.length === 0) continue;
+  const mean = completed.reduce((sum, run) => sum + run.totalMinutes, 0) / completed.length;
+  console.log(`run ${index + 1} mean: ${mean.toFixed(3)}m (${completed.length}/${SEEDS} complete)`);
 }
 for (const result of results) {
   const status = result.complete

@@ -140,6 +140,10 @@ test('importSave migrates old save fields before persistence', () => {
   const persisted = JSON.parse(storage.getItem(config.storage.saveKey));
   assert.equal(persisted.currentEra, 'paleolithic');
   assert.deepEqual(persisted.completedBranches, []);
+  assert.equal(persisted.events.pending, null);
+  assert.equal(persisted.events.active, null);
+  assert.deepEqual(persisted.events.history, []);
+  assert.deepEqual(persisted.events.boons, []);
   assert.equal(persisted.resources.meat, 5);
   assert.equal(persisted.resources.fur, 2);
   assert.equal(persisted.workers.gatherer, 1);

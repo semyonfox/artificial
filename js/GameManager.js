@@ -392,11 +392,6 @@ export class GameManager {
     // Update total play time
     this.gameState.data.totalPlayTime += deltaTime;
 
-    // Update all systems
-    if (this.systems.eventManager) {
-      this.systems.eventManager.update(this.lastUpdateTime);
-    }
-
     if (this.systems.achievementManager) {
       this.systems.achievementManager.update(deltaTime);
     }
@@ -421,12 +416,16 @@ export class GameManager {
     // production catches up at most five minutes of it, much as browsers keep
     // timers running for the first few minutes a tab is hidden. longer
     // absences are the offline manager's job
-    const productionDelta = Math.min(deltaTime, 5 * 60 * 1000);
-    this.systems.workerManager?.update(productionDelta);
-    this.systems.tradeRouteManager?.update(productionDelta);
-
-    // Update population growth
-    this.updatePopulationGrowth(deltaTime);
+    let remainingProductionMs = Math.min(deltaTime, 5 * 60 * 1000);
+    this.systems.eventManager.update(deltaTime, (elapsed) => {
+      const productionMs = Math.min(elapsed, remainingProductionMs);
+      if (productionMs > 0) {
+        this.systems.workerManager?.update(productionMs);
+        this.systems.tradeRouteManager?.update(productionMs);
+        remainingProductionMs -= productionMs;
+      }
+      this.updatePopulationGrowth(elapsed);
+    });
   }
 
   /**
@@ -893,6 +892,7 @@ export class GameManager {
       foodFactor *
       workerLoadFactor *
       growthMultiplier *
+      this.gameState.getEventProductionMultiplier("population") *
       (deltaTime / 1000);
     const newPop = Math.min(currentPop + growth, maxPop);
     const actualGrowth = newPop - currentPop;
@@ -996,7 +996,7 @@ export class GameManager {
     const epGain = pm.calculateEPGain();
     if (
       !this.persistence.confirm(
-        `Prestige for ${epGain} Evolution Points? Return to Paleolithic and reset resources, population, workers, upgrades, paths and trade routes. Prestige points, perks, achievements and wonders stay.`,
+        `Prestige for ${epGain} Evolution Points? Return to Paleolithic and reset resources, population, workers, upgrades, paths, trade routes and events. Prestige points, perks, achievements and wonders stay.`,
       )
     ) {
       return;
@@ -1334,6 +1334,7 @@ export class GameManager {
 
     // Grant starter resources for the new era
     this.onEraTransition(nextEra);
+    this.systems.eventManager.resolveDefault();
 
     // Show advancement notification
     const eraInfo = config.eraData[nextEra];

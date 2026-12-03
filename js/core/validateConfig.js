@@ -1,4 +1,5 @@
 import { achievementCategories } from "./data/achievements.js";
+import { eventRules } from "./data/events.js";
 import { resourceIcons as physicalResourceIcons } from "./data/resources.js";
 
 const RESOURCE_MAP_FIELDS = new Set([
@@ -156,6 +157,66 @@ export function validateConfig(config) {
     for (const era of Object.keys(record)) checkEra(era, `${path}.${era}`);
   }
 
+  for (const era of mainEras) {
+    if (!config.events[era]?.length) errors.push(`events.${era} must define an event`);
+  }
+  const eventIds = new Set();
+  for (const [era, entries] of Object.entries(config.events)) {
+    if (!Array.isArray(entries) || !entries.length) {
+      errors.push(`events.${era} must be a non-empty event list`);
+      continue;
+    }
+    collectIds(entries, `events.${era}`, eventIds);
+    for (const event of entries) {
+      const path = `events.${era}.${event.id}`;
+      if (Object.hasOwn(event, "effect")) errors.push(`${path}.effect must be migrated to choices`);
+      if (!Array.isArray(event.choices) || event.choices.length < 2) {
+        errors.push(`${path} must have at least two choices`);
+        continue;
+      }
+      collectIds(event.choices, `${path}.choices`);
+      const fallback = event.choices.find(({ id }) => id === event.defaultChoice);
+      if (!fallback?.cost || Object.keys(fallback.cost).length) {
+        errors.push(`${path} must name a free default choice`);
+      }
+      for (const choice of event.choices) {
+        const choicePath = `${path}.choices.${choice.id}`;
+        if (!Number.isInteger(choice.durationMs) || choice.durationMs <= 0 ||
+            choice.durationMs > eventRules.maxEffectMs) {
+          errors.push(`${choicePath}.durationMs must be between 1 and ${eventRules.maxEffectMs}`);
+        }
+        for (const field of ["cost", "modifiers", "boon"]) {
+          const map = choice[field];
+          if (field === "boon" && map === undefined) continue;
+          if (!map || typeof map !== "object" || Array.isArray(map)) {
+            errors.push(`${choicePath}.${field} must be a resource map`);
+            continue;
+          }
+          for (const [resource, value] of Object.entries(map)) {
+            if (field !== "cost") checkResource(resource, `${choicePath}.${field}`);
+            if (field === "cost" && resource === "population") {
+              errors.push(`${choicePath} cannot spend population as a resource`);
+            }
+            if (field === "modifiers" && (!Number.isFinite(value) || value < 0.5 || value > 2)) {
+              errors.push(`${choicePath}.modifiers.${resource} must be between 0.5 and 2`);
+            }
+            if (field === "boon" && (!Number.isFinite(value) || value <= 1 || value > 1.1)) {
+              errors.push(`${choicePath}.boon.${resource} must be above 1 and at most 1.1`);
+            }
+          }
+        }
+        if (choice.populationLoss !== undefined &&
+            (!isPositiveNumber(choice.populationLoss) || choice.populationLoss > 0.05)) {
+          errors.push(`${choicePath}.populationLoss must be above 0 and at most 0.05`);
+        }
+        if (choice.routeMultiplier !== undefined &&
+            (!Number.isFinite(choice.routeMultiplier) || choice.routeMultiplier < 1 || choice.routeMultiplier > 2)) {
+          errors.push(`${choicePath}.routeMultiplier must be between 1 and 2`);
+        }
+      }
+    }
+  }
+
   for (const [resource, index] of Object.entries(config.resourceEra)) {
     if (!Number.isInteger(index) || index < 0 || index >= config.eraOrder.length) {
       errors.push(`resourceEra.${resource} references unknown era index ${index}`);
@@ -228,7 +289,7 @@ export function validateConfig(config) {
       }
       if (
         entry && typeof entry === "object" &&
-        (RESOURCE_MAP_FIELDS.has(field) || (section === "events" && field === "effect"))
+        RESOURCE_MAP_FIELDS.has(field)
       ) {
         // specialisations can multiply either a resource or a worker's output
         const allowsWorkers =

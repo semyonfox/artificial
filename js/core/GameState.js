@@ -5,6 +5,7 @@
 
 import { config } from "./config.js";
 import { getEraAdvancementCost, getEraIndex, getMainEra } from "./data/eras.js";
+import { eventRules, getEvent, getEventChoice } from "./data/events.js";
 import { BrowserSaveAdapter } from "./BrowserSaveAdapter.js";
 
 const MAX_SAFE_STATE_VALUE = 1_000_000_000_000;
@@ -78,6 +79,14 @@ export class GameState {
       tradeRoutes: {
         activeRoutes: [],
         routeProgress: {},
+      },
+
+      events: {
+        pending: null,
+        active: null,
+        boons: [],
+        history: [],
+        checkInMs: eventRules.checkIntervalMs,
       },
 
       // Wonders (persist through prestige - permanent achievements)
@@ -453,6 +462,15 @@ export class GameState {
       });
     }
 
+    return multiplier * this.getEventProductionMultiplier(resourceType);
+  }
+
+  getEventProductionMultiplier(resourceType) {
+    const { active, boons } = this.data.events;
+    let multiplier = active ? (getEventChoice(active).modifiers[resourceType] ?? 1) : 1;
+    for (const boon of boons) {
+      multiplier *= getEventChoice(boon).boon[resourceType] ?? 1;
+    }
     return multiplier;
   }
 
@@ -595,7 +613,7 @@ export class GameState {
 
     this.data.gameStartTime = clampSafeNumber(this.data.gameStartTime, Date.now(), Date.now());
     this.data.totalPlayTime = clampSafeNumber(this.data.totalPlayTime, 0, MAX_SAFE_PLAY_TIME_MS);
-    this.data.lastSave = clampSafeNumber(this.data.lastSave, Date.now(), Date.now());
+    this.data.lastSave = clampSafeNumber(this.data.lastSave, 0, Date.now());
 
     // Validate current era
     const normalizedEra = this.normalizeEraKey(this.data.currentEra);
@@ -850,11 +868,59 @@ export class GameState {
     // Validate loaded state
     this.validate();
     this.loadAchievementProgress(parsedData.achievementProgress);
+    this.loadEventState(parsedData.events);
     this.compactRunState();
 
     this.notifyListeners("gameLoaded", this.data);
 
     return true;
+  }
+
+  loadEventState(saved) {
+    const events = this.data.events;
+    const { active, pending } = saved ?? {};
+    const activeChoice = active && getEventChoice(active);
+    if (activeChoice && Number.isFinite(active.remainingMs) && active.remainingMs > 0) {
+      events.active = {
+        eventId: active.eventId,
+        choiceId: active.choiceId,
+        remainingMs: Math.min(active.remainingMs, activeChoice.durationMs),
+      };
+    } else if (getEvent(pending?.eventId) && Number.isFinite(pending.remainingMs) && pending.remainingMs > 0) {
+      events.pending = {
+        eventId: pending.eventId,
+        remainingMs: Math.min(pending.remainingMs, eventRules.decisionMs),
+      };
+    }
+
+    if (Number.isFinite(saved?.checkInMs)) {
+      events.checkInMs = Math.max(0, Math.min(saved.checkInMs, eventRules.cooldownMs));
+    }
+    if (Array.isArray(saved?.boons)) {
+      const seen = new Set();
+      for (const boon of saved.boons) {
+        if (!boon || !getEventChoice(boon)?.boon || seen.has(boon.eventId)) continue;
+        const { eventId, choiceId } = boon;
+        seen.add(eventId);
+        events.boons.push({ eventId, choiceId });
+      }
+    }
+    if (Array.isArray(saved?.history)) {
+      for (const outcome of saved.history) {
+        const choice = outcome && getEventChoice(outcome);
+        if (!choice) continue;
+        const { eventId, choiceId, automatic, populationLost } = outcome;
+        events.history.push({
+          eventId,
+          choiceId,
+          automatic: automatic === true,
+          populationLost: choice.populationLoss && Number.isFinite(populationLost)
+            ? Math.max(0, Math.floor(populationLost))
+            : 0,
+        });
+        if (events.history.length === eventRules.historyLimit) break;
+      }
+    }
   }
 
   loadAchievementProgress(saved) {
