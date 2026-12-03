@@ -118,6 +118,7 @@ export class OfflineManager {
     const populationCap = this.gameState.getPopulationCapacity();
     const foodInterval = workerManager.getFoodCycleInterval();
     const producingStocks = [];
+    const invalid = new Set();
     const active = [];
     for (const timer of timers) {
       const { worker } = timer;
@@ -164,7 +165,11 @@ export class OfflineManager {
 
       for (const { stock, whole, remainder } of cycle.outputs) {
         if (!Number.isFinite(whole)) {
-          console.warn(`Invalid offline production for resource ${stock.resource}:`, whole);
+          // a corrupt multiplier would otherwise warn on every replayed cycle
+          if (!invalid.has(stock.resource)) {
+            invalid.add(stock.resource);
+            console.warn(`Invalid offline production for resource ${stock.resource}:`, whole);
+          }
           continue;
         }
         stock.remainder = remainder;
@@ -175,13 +180,12 @@ export class OfflineManager {
           ? Math.min(whole, Math.max(0, populationCap - before))
           : whole;
         stock.amount += grant;
-        const actual = stock.amount - before;
-        if (actual > 0) {
+        if (grant > 0) {
           if (stock.produced === null) {
             stock.produced = produced[stock.resource] || 0;
             producingStocks.push(stock);
           }
-          stock.produced += actual;
+          stock.produced += grant;
           stock.lifetime += grant;
         }
       }

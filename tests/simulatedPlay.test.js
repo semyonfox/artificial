@@ -329,6 +329,7 @@ test("offline worker chains match live production and upkeep from the same save"
       assert.equal(live.gameState.getResource("population"), capacity);
       assert.ok(live.gameState.getResource("realityEngines") < state.getResource("realityEngines"));
       assert.deepEqual(offline.gameState.data.resources, live.gameState.data.resources);
+      assert.deepEqual(offline.gameState.data.lifetimeProduced, live.gameState.data.lifetimeProduced);
     } finally {
       offline?.destroy();
       live?.destroy();
