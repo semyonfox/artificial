@@ -95,16 +95,13 @@ test('late-game goals use era IDs, mastery perks and production across saves and
   assert.equal(state.getLifetimeProduced('realityEngines'), 0);
   assert.equal(unlocked('endingCiv_egyptian'), true);
 
-  const masteryPerks = config.prestigeTalentTree.filter((perk) => perk.requiresCompletedEra);
-  prestige.getPrestigeData().purchasedPerks = masteryPerks.slice(1).map((perk) => perk.id);
+  const mainMasteryPerks = config.prestigeTalentTree.filter((perk) => config.eraOrder.includes(perk.requiresCompletedEra));
+  prestige.getPrestigeData().purchasedPerks = mainMasteryPerks.slice(1).map((perk) => perk.id);
   achievements.checkAchievements();
   assert.equal(unlocked('masterOfEras'), false);
 
-  prestige.getPrestigeData().purchasedPerks.push(masteryPerks[0].id);
-  achievements.checkAchievements();
-  // optional branches have mastery perks too, so they count once cleared
-  assert.equal(unlocked('masterOfEras'), false);
-  prestige.getPrestigeData().completedEras.push('chalcolithic');
+  // the optional copper age branch is never cleared here and still doesn't block it
+  prestige.getPrestigeData().purchasedPerks.push(mainMasteryPerks[0].id);
   state.addResource('realityEngines', 6_000);
   achievements.checkAchievements();
   assert.equal(unlocked('masterOfEras'), true);

@@ -19,6 +19,8 @@ export const achievementCategories = {
 };
 
 const masteryPerks = prestigeTalentTree.filter((perk) => perk.requiresCompletedEra);
+// optional branch eras stay optional, so their perks don't gate the capstone
+const mainMasteryPerks = masteryPerks.filter((perk) => !eraData[perk.requiresCompletedEra].parentEra);
 const wonderEras = [...new Set(Object.values(wonders).map((wonder) => wonder.era))];
 const routes = Object.values(tradeRoutes);
 const endingResource = "realityEngines";
@@ -198,12 +200,12 @@ export const achievements = [
     id: "masterOfEras",
     category: "lateGame",
     name: "Master of Eras",
-    description: "Complete Universal by prestiging and purchase every era mastery perk.",
+    description: "Complete Universal by prestiging and purchase the mastery perk for every main era.",
     icon: "🏅",
     era: "universal",
     check: (data, { era }, systems) =>
       data.prestige?.completedEras.includes(era) &&
-      masteryPerks.every((perk) =>
+      mainMasteryPerks.every((perk) =>
         data.prestige.completedEras.includes(perk.requiresCompletedEra) &&
         systems?.prestigeManager?.hasPerk(perk.id),
       ),
