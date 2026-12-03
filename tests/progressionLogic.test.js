@@ -86,6 +86,27 @@ test('restoring workers schedules timers without granting a free work cycle', ()
   assert.deepEqual(starts[0][2], { runImmediately: false });
 });
 
+test('workers produce from the game loop, one cycle per elapsed interval', () => {
+  const state = new GameState();
+  state.data.workers = { gatherer: 1 };
+  const manager = new WorkerManager(state);
+  const gatherer = { id: 'gatherer', interval: 4000 };
+  const cycles = [];
+  manager.performWorkerWork = (type) => cycles.push(type);
+
+  manager.startWorkerAutomation('gatherer', gatherer, { runImmediately: false });
+  manager.update(3999);
+  assert.equal(cycles.length, 0);
+  manager.update(1);
+  manager.update(8000);
+  assert.equal(cycles.length, 3);
+
+  // nothing left running for reset, prestige or load to chase
+  manager.stopAllWorkers();
+  manager.update(60000);
+  assert.equal(cycles.length, 3);
+});
+
 test('worker upkeep eats spare support stock, never the advancement reserve', () => {
   const state = new GameState();
   state.data.currentEra = 'classical';

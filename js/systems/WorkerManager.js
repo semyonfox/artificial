@@ -17,7 +17,9 @@ export class WorkerManager {
   constructor(gameState) {
     this.gameState = gameState;
     this.gameManager = null;
-    this.workerIntervals = new Map();
+    // elapsed time towards the next cycle per hired worker type, advanced by
+    // GameManager.update rather than a timer of its own
+    this.workerTimers = new Map();
 
     // accumulate fractional production so small yields add up
     this.productionRemainders = {};
@@ -170,25 +172,33 @@ export class WorkerManager {
     { runImmediately = true } = {},
   ) {
     this.stopWorkerAutomation(workerType);
-
-    const interval = this.getEffectiveInterval(workerData);
-
-    const workFunction = () => {
-      this.performWorkerWork(workerType, workerData);
-    };
+    const timer = { workerData, elapsed: 0 };
+    this.workerTimers.set(workerType, timer);
 
     // Hiring should feel responsive, but restoring a save must not award a
     // free production cycle every time the page is refreshed.
-    if (runImmediately) workFunction();
-    const intervalId = setInterval(workFunction, interval);
-    this.workerIntervals.set(workerType, intervalId);
+    if (runImmediately) this.performWorkerWork(workerType, workerData);
   }
 
   stopWorkerAutomation(workerType) {
-    const intervalId = this.workerIntervals.get(workerType);
-    if (intervalId) {
-      clearInterval(intervalId);
-      this.workerIntervals.delete(workerType);
+    this.workerTimers.delete(workerType);
+  }
+
+  /**
+   * Run every worker cycle that came due in deltaTime ms
+   */
+  update(deltaTime) {
+    for (const [workerType, timer] of [...this.workerTimers]) {
+      timer.elapsed += deltaTime;
+      const interval = this.getEffectiveInterval(timer.workerData);
+      // performWorkerWork stops the timer when the last worker is gone
+      while (
+        timer.elapsed >= interval &&
+        this.workerTimers.get(workerType) === timer
+      ) {
+        timer.elapsed -= interval;
+        this.performWorkerWork(workerType, timer.workerData);
+      }
     }
   }
 
@@ -423,10 +433,7 @@ export class WorkerManager {
   }
 
   stopAllWorkers() {
-    for (const intervalId of this.workerIntervals.values()) {
-      clearInterval(intervalId);
-    }
-    this.workerIntervals.clear();
+    this.workerTimers.clear();
   }
 
   resetRunState() {

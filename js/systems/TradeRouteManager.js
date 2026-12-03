@@ -6,10 +6,14 @@
 import { config } from "../core/config.js";
 import { getEraIndex, hasAnyCivSpecialization, isEraUnlocked } from "../core/resourceUtils.js";
 
+const ROUTE_INTERVAL_MS = 10000;
+
 export class TradeRouteManager {
   constructor(gameState) {
     this.gameState = gameState;
     this.gameManager = null;
+    // elapsed time towards the next payout per producing route, advanced by
+    // GameManager.update rather than a timer of its own
     this.routeTimers = new Map();
   }
 
@@ -122,25 +126,27 @@ export class TradeRouteManager {
     const route = config.tradeRoutes[routeId];
     if (!route || !route.produces) return;
 
-    // stop existing timer if any
-    if (this.routeTimers.has(routeId)) {
-      clearInterval(this.routeTimers.get(routeId));
-    }
+    this.routeTimers.set(routeId, 0);
+  }
 
-    // produce every 10 seconds
-    const interval = setInterval(() => {
+  /**
+   * Pay out every route production that came due in deltaTime ms
+   */
+  update(deltaTime) {
+    for (const [routeId, elapsed] of [...this.routeTimers]) {
       if (!this.isRouteActive(routeId)) {
-        clearInterval(interval);
         this.routeTimers.delete(routeId);
-        return;
+        continue;
       }
-
-      Object.entries(route.produces).forEach(([resource, amount]) => {
-        this.gameState.addResource(resource, amount);
-      });
-    }, 10000);
-
-    this.routeTimers.set(routeId, interval);
+      const produces = config.tradeRoutes[routeId].produces;
+      let remaining = elapsed + deltaTime;
+      for (; remaining >= ROUTE_INTERVAL_MS; remaining -= ROUTE_INTERVAL_MS) {
+        Object.entries(produces).forEach(([resource, amount]) => {
+          this.gameState.addResource(resource, amount);
+        });
+      }
+      this.routeTimers.set(routeId, remaining);
+    }
   }
 
   /**
@@ -209,8 +215,6 @@ export class TradeRouteManager {
    * Reset trade routes (called on prestige)
    */
   reset() {
-    // stop all timers
-    this.routeTimers.forEach((timer) => clearInterval(timer));
     this.routeTimers.clear();
 
     // reset state
@@ -218,10 +222,9 @@ export class TradeRouteManager {
   }
 
   /**
-   * Stop all production timers
+   * Stop all route production
    */
   destroy() {
-    this.routeTimers.forEach((timer) => clearInterval(timer));
     this.routeTimers.clear();
   }
 }
