@@ -5,10 +5,12 @@
 	"description": "Evolution Clicker - A civilization progression game",
 	"type": "module",
 	"scripts": {
+		"prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
 		"dev": "vite",
 		"build": "vite build",
 		"test": "node --test",
 		"check": "pnpm test && pnpm build",
+		"check:size": "node scripts/check-token-size.js --all",
 		"validate:config": "node --test tests/configIntegrity.test.js",
 		"simulate": "node scripts/simulate-play.js",
 		"preview": "vite preview"

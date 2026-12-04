@@ -37,6 +37,13 @@ Run `pnpm test` or `pnpm build` individually when iterating on a focused change.
 workflow runs it for pull requests and pushes to `main`, then checks the Docker
 build inputs with `scripts/validate-deploy-contract.sh`.
 
+`pnpm install` points git at `.githooks/`. Its pre-commit hook blocks staged
+files over 5,000 tokens (bytes / 4) and says how to split them. Lockfiles,
+binaries, vendored and generated files are skipped. Files that were already over
+the limit are listed in `.githooks/token-size-baseline.json` and may not grow.
+CI runs `pnpm check:size`, which also fails when an entry there is stale, so the
+list only shrinks.
+
 For balance changes, `pnpm simulate` plays the real game on a virtual clock and
 reports minutes per era and where runs stall. `--wipe` starts every era from its
 starter pack alone, `--runs 4` prestiges between runs and `--cps 0.5` plays
@@ -57,7 +64,8 @@ the new container doesn't come up.
 | `src/` | Svelte UI, components and reactive store |
 | `js/` | game state, resources, workers, progression and feature systems |
 | `tests/` | Node-based tests |
-| `scripts/` | play simulator and deploy contract check |
+| `scripts/` | play simulator, deploy contract and file size checks |
+| `.githooks/` | pre-commit hook and its size baseline |
 | `docs/` | design notes for era branches and currencies |
 
 This is a game project, deliberately kept separate from the backend/platform work elsewhere on this profile.
