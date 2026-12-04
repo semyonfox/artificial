@@ -1,14 +1,12 @@
-// Game balance variables
 export const gameVariables = {
   meatProduction: 1,
   foodProduction: 1,
-  workerFoodConsumption: 1, // 1 food per 3 work cycles (tracked in WorkerManager)
-  workerFoodCycleInterval: 3, // consume food every N work cycles
+  workerFoodConsumption: 1,
+  workerFoodCycleInterval: 3,
   researchSpeed: 1,
   populationGrowth: 1,
 };
 
-// Resource efficiency multipliers by upgrade (keep tight)
 export const efficiencyMultipliers = {
   sticks: { stoneKnapping: 1.2, boneTools: 1.5, shelterBuilding: 1.3 },
   stones: { stoneKnapping: 1.5, boneTools: 1.8 },
@@ -38,14 +36,10 @@ export const efficiencyMultipliers = {
   antimatter: { wormholeTheory: 1.3 },
 };
 
-// soft caps per resource scale with population + workers. exceeding the
-// cap reduces yield to capPenalty (not zero — production continues).
+// ADR-0003
 export const softCaps = {
   enabled: true,
   base: {
-    // approximate "this much should be plenty for the era" baseline
-    // per era index. resource amount; further scaled by pop + workers.
-    // exceeding cap means production drops to capPenalty multiplier.
     0: 200,
     1: 1000,
     2: 4000,
@@ -62,12 +56,11 @@ export const softCaps = {
     13: 1.5e9,
     14: 5e9,
   },
-  popFactor: 0.5, // softCap *= (1 + log10(1+pop) * popFactor)
-  workerFactor: 0.05, // softCap *= (1 + workersInEra * workerFactor)
-  capPenalty: 0.25, // production yield above cap
+  popFactor: 0.5,
+  workerFactor: 0.05,
+  capPenalty: 0.25,
 };
 
-// Game balance constants
 export const balance = {
   basePopulationGrowth: 0.05,
   populationGrowth: {
@@ -81,8 +74,8 @@ export const balance = {
     minWorkerLoadFactor: 0.45,
     clothingBonus: 1.5,
     shelterBonus: 2.0,
-    aqueductBonus: 1.3, // Classical+ with aqueducts upgrade
-    medicineBonus: 1.2, // Classical+ with medicine upgrade
+    aqueductBonus: 1.3,
+    medicineBonus: 1.2,
   },
   maxPopulationPerEra: {
     paleolithic: 50,
@@ -104,10 +97,10 @@ export const balance = {
   upgradeCostMultiplier: 1.2,
   eraStarterPackMultiplier: 0.55,
   workerCostScaling: 1.22,
-  workerDiminishingReturns: 0.05, // each duplicate worker -5% efficiency
+  workerDiminishingReturns: 0.05,
   workerEfficiency: {
     wellFed: 1.0,
-    hungry: 0.6, // was 0.5
-    starving: 0.2, // was 0.1
+    hungry: 0.6,
+    starving: 0.2,
   },
 };

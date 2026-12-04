@@ -1,13 +1,3 @@
-/**
- * Offline Manager - calculates resource production while the player was away.
- *
- * Tiered rates (default; offlineMaster perk extends them):
- *   0 → fullHours:        full rate
- *   fullHours → reducedHours: reducedRate (default 0.5)
- *   beyond reducedHours:  capped (no more accrual past reducedHours)
- *
- * Click actions never run offline; only workers and population growth do.
- */
 
 import { config } from "../core/config.js";
 import { getEraIndex } from "../core/data/eras.js";
@@ -18,7 +8,7 @@ export class OfflineManager {
     this.persistence = persistence;
     this.browserWindow = typeof window === "undefined" ? null : window;
     this.beforeUnloadHandler = () => this.recordLastActive();
-    // pagehide also covers mobile browsers and bfcache, which skip beforeunload
+    // ADR-0001
     for (const event of ["beforeunload", "pagehide"]) {
       this.browserWindow?.addEventListener(event, this.beforeUnloadHandler);
     }
@@ -28,9 +18,6 @@ export class OfflineManager {
     this.persistence.writeLastActive(Date.now());
   }
 
-  /**
-   * Split offline time in milliseconds into the full and reduced tiers.
-   */
   splitOfflineDuration(offlineMs, offlineCfg) {
     const fullMs = Math.min(offlineMs, offlineCfg.fullHours * 3600 * 1000);
     const remainder = Math.max(0, offlineMs - fullMs);
@@ -41,9 +28,6 @@ export class OfflineManager {
     return { fullMs, reducedMs };
   }
 
-  /**
-   * Apply offline production. Returns summary or null if nothing happened.
-   */
   applyOfflineProduction(gameManager) {
     const now = Date.now();
     const savedLastActive = this.persistence.readLastActive();
@@ -113,7 +97,6 @@ export class OfflineManager {
   }
 
   produce(workerManager, timers, workerElapsedMs, produced) {
-    // keep the working balances in memory until this event slice ends
     const { getStock, stocks } = workerManager.createCycleResources();
     const populationCap = this.gameState.getPopulationCapacity();
     const foodInterval = workerManager.getFoodCycleInterval();
@@ -206,9 +189,6 @@ export class OfflineManager {
     }
   }
 
-  /**
-   * Grow population over the offline duration, clamped to era cap.
-   */
   applyOfflinePopulation(gameManager, seconds) {
     const data = this.gameState.data;
     const currentEra = data.currentEra;

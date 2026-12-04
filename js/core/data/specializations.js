@@ -1,4 +1,3 @@
-// Era specializations (mutually exclusive upgrades from Bronze onward)
 export const eraSpecializations = {
   bronze: [
     {
@@ -96,8 +95,6 @@ export const eraSpecializations = {
   ],
 };
 
-// Civilization specializations - choose your civilization's identity at key eras
-// Separate from era specializations; provides permanent bonuses and unlocks trade routes
 export const civSpecializations = {
   bronze: [
     {

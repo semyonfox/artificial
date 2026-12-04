@@ -210,7 +210,6 @@
            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
   }
 
-  /* cooling down reads as disabled until the sweep empties */
   .action-tile.cooling {
     @apply opacity-60 cursor-wait hover:bg-surface-2 hover:border-ink/15 active:scale-100;
   }

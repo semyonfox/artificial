@@ -1,18 +1,7 @@
-/**
- * Prestige Manager - handles the prestige loop, talent tree, and mastery perks.
- *
- * EP formula (new): points = Σ lifetimeProduced[r] × eraMultBase^era(r)
- *                   EP = floor(log10(1 + points / SCALE))
- * Multiplier:       1 + sqrt(lifetimeEP) × multBase   (sqrt; sigmoid-ish)
- *
- * Era skip perks are gone. Mastery perks reward completing an era.
- * Deep production perks unlock at high lifetime EP for endgame.
- */
 
 import { config } from '../core/config.js';
 import { getEraIndex, getMainEra, isEraUnlocked } from '../core/data/eras.js';
 
-// use config.eraOrder for era progression
 const ERA_ORDER = config.eraOrder;
 
 export class PrestigeManager {
@@ -20,10 +9,6 @@ export class PrestigeManager {
 		this.gameState = gameState;
 	}
 
-	/**
-	 * Get or initialize prestige data on the game state.
-	 * Migrates older shapes (purchasedPerks, lifetimeEP, completedEras).
-	 */
 	getPrestigeData() {
 		if (!this.gameState.data.prestige) {
 			this.gameState.data.prestige = {
@@ -57,21 +42,10 @@ export class PrestigeManager {
 		return p;
 	}
 
-	/**
-	 * Resource → era index. Uses config.resourceEra map, defaults to 0.
-	 */
 	getResourceEraIndex(resource) {
 		return config.resourceEra?.[resource] ?? 0;
 	}
 
-	/**
-	 * Calculate how many EP the player would earn if they prestige now.
-	 * Based on lifetime production, weighted by resource era tier.
-	 *
-	 * EP = floor(log10(1+points)^2 × coefficient)
-	 * Squared log: meaningful growth across many orders of magnitude,
-	 * never runs away.
-	 */
 	calculateEPGain() {
 		const lifetime = this.gameState.data.lifetimeProduced || {};
 		const scaling = config.prestigeScaling || { eraMultBase: 2, coefficient: 0.8 };
@@ -90,11 +64,6 @@ export class PrestigeManager {
 		return Math.floor(logged * logged * coef);
 	}
 
-	/**
-	 * Global production multiplier from accumulated prestige.
-	 * mult = 1 + sqrt(lifetimeEP) × multBase
-	 * If compoundGrowth perk owned, multBase is steeper.
-	 */
 	getMultiplier() {
 		const prestige = this.gameState.data.prestige;
 		const lifetimeEP = prestige?.lifetimeEP ?? prestige?.evolutionPoints ?? 0;
@@ -103,47 +72,32 @@ export class PrestigeManager {
 		return 1 + Math.sqrt(Math.max(0, lifetimeEP)) * multBase;
 	}
 
-	/**
-	 * Prestige is allowed once player has reached at least Neolithic.
-	 */
 	canPrestige() {
 		const eraIdx = getEraIndex(this.gameState.data.currentEra);
 		return eraIdx >= 1;
 	}
 
-	/**
-	 * No era-skip perks any more; every run begins at Paleolithic.
-	 */
 	getStartingEra() {
 		return 'paleolithic';
 	}
 
-	/**
-	 * Is a perk visible (unlock condition met)?
-	 */
 	isPerkVisible(perkId) {
 		const perk = config.prestigeTalentTree.find((p) => p.id === perkId);
 		if (!perk) return false;
 		const prestige = this.getPrestigeData();
 
-		// era-completion-gated (mastery perks)
 		if (perk.requiresCompletedEra) {
 			return prestige.completedEras.includes(perk.requiresCompletedEra);
 		}
-		// lifetime-EP-gated (deep production perks)
 		if (perk.requiresLifetimeEP) {
 			return prestige.lifetimeEP >= perk.requiresLifetimeEP;
 		}
-		// era-reached-gated (older perks)
 		if (perk.unlockEra) {
 			return isEraUnlocked(prestige.highestEra, perk.unlockEra, prestige.completedEras);
 		}
 		return true;
 	}
 
-	/**
-	 * Can the player purchase this perk right now?
-	 */
 	isPerkAvailable(perkId) {
 		const perk = config.prestigeTalentTree.find((p) => p.id === perkId);
 		if (!perk) return false;
@@ -153,9 +107,6 @@ export class PrestigeManager {
 		return this.isPerkVisible(perkId);
 	}
 
-	/**
-	 * Attempt to buy a perk. Returns success.
-	 */
   purchasePerk(perkId) {
     if (!this.isPerkAvailable(perkId)) return false;
     const perk = config.prestigeTalentTree.find((p) => p.id === perkId);
@@ -170,9 +121,6 @@ export class PrestigeManager {
 		return this.gameState.data.prestige?.purchasedPerks?.includes(perkId) ?? false;
 	}
 
-	/**
-	 * Worker interval multiplier from perks (lower = faster).
-	 */
 	getWorkerIntervalMultiplier() {
 		let mult = 1.0;
 		if (this.hasPerk('workerEfficiency')) mult *= 0.85;
@@ -197,10 +145,6 @@ export class PrestigeManager {
 		return this.hasPerk('fertileLands') && eraIdx >= 1 ? 2.0 : 1.0;
 	}
 
-	/**
-	 * Combined mastery multiplier for a given resource across all owned
-	 * era-mastery perks. Each owned mastery gives ×1.5 to its resources.
-	 */
 	getMasteryMultiplier(resource) {
 		const masteryMap = config.eraMasteryResources || {};
 		let mult = 1.0;
@@ -211,18 +155,12 @@ export class PrestigeManager {
 		return mult;
 	}
 
-	/**
-	 * If chainBonus perk owned and worker has consumes inputs, return 1.5.
-	 */
 	getChainBonusMultiplier(workerData) {
 		if (!this.hasPerk('chainBonus')) return 1.0;
 		if (workerData?.consumes && Object.keys(workerData.consumes).length > 0) return 1.5;
 		return 1.0;
 	}
 
-	/**
-	 * Offline progress configuration. Default + offlineMaster perk override.
-	 */
 	getOfflineConfig() {
 		if (this.hasPerk('offlineMaster')) {
 			return { fullHours: 16, reducedHours: 48, reducedRate: 0.75, rateMult: 1.5 };
@@ -230,9 +168,6 @@ export class PrestigeManager {
 		return { fullHours: 8, reducedHours: 24, reducedRate: 0.5, rateMult: 1.0 };
 	}
 
-	/**
-	 * Build talent tree view for UI. Filters to visible perks, annotates state.
-	 */
 	getTalentTree() {
 		const prestige = this.getPrestigeData();
 		return config.prestigeTalentTree
@@ -245,9 +180,6 @@ export class PrestigeManager {
 			}));
 	}
 
-	/**
-	 * Perform prestige. Returns EP gained.
-	 */
 	prestige() {
 		if (!this.canPrestige()) return 0;
 		const epGain = this.calculateEPGain();
@@ -257,10 +189,7 @@ export class PrestigeManager {
 		prestige.lifetimeEP += epGain;
 		prestige.totalResets += 1;
 
-		// track highest era reached + completed eras. "completed" means the
-		// player advanced past the era, so all eras strictly before currentIdx
-		// count. exception: the final era has no successor, so reaching it
-		// counts as completing it (otherwise its mastery perk is unreachable).
+		// ADR-0004
 		const { currentEra, completedBranches } = this.gameState.data;
 		const mainEra = getMainEra(currentEra);
 		const currentIdx = getEraIndex(mainEra);
@@ -274,7 +203,6 @@ export class PrestigeManager {
 			...completedBranches,
 		])];
 
-		// preserve carry-over data before reset
 		const achievements = [...this.gameState.data.progression.achievements];
 		const settings = { ...this.gameState.data.settings };
 		const achievementProduction = { ...prestige.achievementProduction };
@@ -293,7 +221,6 @@ export class PrestigeManager {
 
 		this.gameState.reset();
 
-		// restore carry-over
     this.gameState.data.prestige = prestigeData;
     this.gameState.data.progression.achievements = achievements;
     this.gameState.data.settings = settings;
@@ -303,9 +230,6 @@ export class PrestigeManager {
 		return epGain;
 	}
 
-	/**
-	 * Apply perk effects that take action at the start of a new run.
-	 */
 	applyPrestigePerks() {
 		const prestige = this.getPrestigeData();
 		if (this.hasPerk('quickStart')) {

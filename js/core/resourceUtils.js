@@ -2,8 +2,7 @@ import { getMainEra } from "./data/eras.js";
 
 export { getEraIndex, isEraUnlocked } from "./data/eras.js";
 
-// per-era resources that feed population growth and worker upkeep. every era
-// must keep at least one ongoing producer in its pool or automation starves.
+// ADR-0003
 export const POPULATION_SUPPORT_RESOURCES = {
   paleolithic: ["cookedMeat", "meat"],
   neolithic: ["grain", "livestock", "cookedMeat"],

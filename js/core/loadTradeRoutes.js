@@ -1,7 +1,6 @@
 import { ROUTE_INTERVAL_MS, tradeRoutes } from "./data/tradeRoutes.js";
 
-// every established route gets exactly one clock, and a clock never runs
-// past one payout, so a crafted save cannot double a bonus or bank payouts
+// ADR-0001
 export function loadTradeRoutes({ activeRoutes, routeProgress }) {
   const routes = Array.isArray(activeRoutes)
     ? [...new Set(activeRoutes)].filter((id) => Object.hasOwn(tradeRoutes, id))

@@ -291,7 +291,6 @@ export function validateConfig(config) {
         entry && typeof entry === "object" &&
         RESOURCE_MAP_FIELDS.has(field)
       ) {
-        // specialisations can multiply either a resource or a worker's output
         const allowsWorkers =
           (section === "eraSpecializations" || section === "civSpecializations") &&
           (field === "bonuses" || field === "penalties");

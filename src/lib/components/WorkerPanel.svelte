@@ -5,7 +5,6 @@
   let workers = $derived($gameStore.workerViews);
   let supportLabel = $derived($gameStore.populationView.supportResources.map(formatResourceName).join(' or '));
 
-  // only surface a status when something is wrong, healthy workers stay quiet
   function status(worker) {
     if (!worker.count) return null;
     if (worker.inputStarved) return { tone: 'danger', text: `Idle, no ${formatResourceName(worker.starvedInput)}` };

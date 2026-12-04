@@ -1,7 +1,3 @@
-/**
- * Game Manager - Main game coordination system
- * Handles game logic, progression, and system coordination
- */
 
 import { GameState } from "./core/GameState.js";
 import { BrowserSaveAdapter } from "./core/BrowserSaveAdapter.js";
@@ -23,10 +19,8 @@ import {
   scaleCost,
 } from "./core/resourceUtils.js";
 
-// one-time resource grants when first entering an era. exported so tests and
-// balance tooling can verify every era's pack keeps its content reachable.
-// universal consciousnessTransfer: 16 so floor(16 × 0.55) = 8 covers the
-// consciousnessTransfer cost of late-era upgrades after ×1.2 scaling.
+// ADR-0003
+// 16 consciousnessTransfer grants 8 after scaling, enough for the late-era upgrade cost
 export const ERA_STARTER_PACKS = {
   neolithic: { grain: 80, clay: 50, tools: 25, pottery: 10, livestock: 12 },
   bronze: { copper: 40, tin: 20, tools: 15, pottery: 45, stones: 25 },
@@ -144,39 +138,29 @@ export class GameManager {
     this.lastUpdateTime = performance.now();
     this.gameState = null;
 
-    // periodic task accumulators (ms)
     this.eraCheckAccum = 0;
     this.validateAccum = 0;
 
-    // track if we've already notified about era advancement opportunity
     this.eraAdvanceNotified = false;
 
-    // store reference for notifications (set by gameStore.initialize)
     this.store = null;
     this.pendingNotifications = [];
     this.pendingLogEntries = [];
 
-    // Cooldowns are game rules, not a presentation concern. Keeping them here
-    // makes click actions behave the same through every UI surface.
     this.actionCooldowns = new Map();
     this.actionCooldownTimers = new Map();
 
     this.initPromise = this.initialize();
   }
 
-  /**
-   * Initialize the game systems in proper order
-   */
   async initialize() {
     try {
-      // boot-time softlock check (dev safety; never blocks startup)
       try {
         new ProgressionValidator().runAndReport();
       } catch (e) {
         console.warn("progression validator threw:", e);
       }
 
-      // Create game state first
       this.gameState = new GameState(this.persistence);
 
       // rejected saves must stay untouched until the player chooses recovery
@@ -198,22 +182,16 @@ export class GameManager {
         this.rejectedSave = null;
       }
 
-      // Initialize systems in dependency order
       this.initializeSystems();
 
-      // Connect system dependencies
       this.connectSystems();
 
-      // Set up event listeners
       this.setupEventListeners();
 
-      // Start game loop
       this.startGameLoop();
 
-      // Start performance monitoring
       this.startPerformanceMonitoring();
 
-      // Apply offline production
       const offlineResult =
         this.systems.offlineManager.applyOfflineProduction(this);
       if (offlineResult) {
@@ -226,9 +204,6 @@ export class GameManager {
         );
       }
 
-      // Loading restores worker counts, not their runtime timers. Resume them
-      // after offline production so returning players do not end up with a
-      // valid-looking save whose automation is permanently stopped.
       this.restartWorkerAutomation();
 
       this.initialized = true;
@@ -238,11 +213,7 @@ export class GameManager {
     }
   }
 
-  /**
-   * Initialize all game systems
-   */
   initializeSystems() {
-    // Initialize systems that don't depend on others first
     this.systems.resourceManager = new ResourceManager(this.gameState);
     this.systems.workerManager = new WorkerManager(this.gameState);
     this.systems.eventManager = new EventManager(this.gameState);
@@ -254,16 +225,11 @@ export class GameManager {
     this.systems.achievementManager = new AchievementManager(this.gameState);
     this.systems.prestigeManager = new PrestigeManager(this.gameState);
 
-    // Trade routes and wonders
     this.systems.tradeRouteManager = new TradeRouteManager(this.gameState);
     this.systems.wonderManager = new WonderManager(this.gameState);
   }
 
-  /**
-   * Connect systems that need references to each other
-   */
   connectSystems() {
-    // Connect managers to game manager for era data / prestige / notifications
     this.systems.workerManager.setGameManager(this);
     this.systems.resourceManager.setGameManager(this);
     this.systems.eventManager.setGameManager(this);
@@ -274,9 +240,6 @@ export class GameManager {
     this.systems.wonderManager.initialize();
   }
 
-  /**
-   * Set the Svelte store reference for notifications
-   */
   setStore(store) {
     this.store = store;
     this.flushPendingPresentation();
@@ -300,9 +263,6 @@ export class GameManager {
     });
   }
 
-  /**
-   * Show a notification through the active presentation adapter.
-   */
   showNotification(message, type = "success", duration = 2000) {
     if (this.store) {
       this.store.showNotification(message, type, duration);
@@ -311,9 +271,6 @@ export class GameManager {
     }
   }
 
-  /**
-   * Add important run milestones to the event log.
-   */
   logGameEvent(event) {
     if (this.store) {
       this.store.logEvent(event);
@@ -322,10 +279,6 @@ export class GameManager {
     }
   }
 
-  /**
-   * Add a disaster to the active presentation surface, or keep it until one
-   * attaches during boot.
-   */
   logGameDisaster(event) {
     if (this.store) {
       this.store.logDisaster(event);
@@ -334,9 +287,6 @@ export class GameManager {
     }
   }
 
-  /**
-   * Set up event listeners for cross-system communication
-   */
   setupEventListeners() {
     for (const event of ["progressionChange", "eraAdvancement", "tradeRouteEstablished", "wonderBuilt", "prestigeChange"]) {
       this.gameState.addListener(event, () => {
@@ -344,9 +294,7 @@ export class GameManager {
       });
     }
 
-    // Auto-save every interval. lastActive is refreshed here too because
-    // beforeunload never fires when a mobile browser or a crash kills the tab,
-    // and a stale timestamp would pay out time spent playing as offline time.
+    // ADR-0001
     this.autoSaveInterval = setInterval(() => {
       if (this.gameState && this.gameState.data.settings.autoSave) {
         const saved = this.gameState.save();
@@ -360,9 +308,6 @@ export class GameManager {
     }, config.storage.autoSaveInterval);
   }
 
-  /**
-   * Start the main game loop
-   */
   startGameLoop() {
     const gameLoop = (currentTime) => {
       const deltaTime = currentTime - this.lastUpdateTime;
@@ -375,26 +320,20 @@ export class GameManager {
     this.gameLoopId = requestAnimationFrame(gameLoop);
   }
 
-  /**
-   * Main game update loop
-   */
   update(deltaTime) {
     if (!this.initialized) return;
 
-    // Update performance stats
     if (this.performanceStats) {
       this.performanceStats.frameCount++;
       this.performanceStats.totalFrameTime += deltaTime;
     }
 
-    // Update total play time
     this.gameState.data.totalPlayTime += deltaTime;
 
     if (this.systems.achievementManager) {
       this.systems.achievementManager.update(deltaTime);
     }
 
-    // Check for era advancement (every 10 seconds)
     // modulo rather than subtraction so a long frame after a background tab
     // runs each periodic task once, not once per frame until it catches up
     this.eraCheckAccum += deltaTime;
@@ -403,17 +342,12 @@ export class GameManager {
       this.checkEraAdvancement();
     }
 
-    // Validate game state periodically (every 5 seconds)
     this.validateAccum += deltaTime;
     if (this.validateAccum >= 5000) {
       this.validateAccum %= 5000;
       this.gameState.validate();
     }
 
-    // a background tab stops animation frames, so one long frame can follow.
-    // production catches up at most five minutes of it, much as browsers keep
-    // timers running for the first few minutes a tab is hidden. longer
-    // absences are the offline manager's job
     let remainingProductionMs = Math.min(deltaTime, 5 * 60 * 1000);
     this.systems.eventManager.update(deltaTime, (elapsed) => {
       const productionMs = Math.min(elapsed, remainingProductionMs);
@@ -426,9 +360,6 @@ export class GameManager {
     });
   }
 
-  /**
-   * Perform a config-driven click action
-   */
   doClickAction(action) {
     if (!action || this.isActionOnCooldown(action.id)) return null;
 
@@ -514,16 +445,10 @@ export class GameManager {
     this.actionCooldowns.clear();
   }
 
-  /**
-   * Hire a worker
-   */
   hireWorker(workerType) {
     return this.systems.workerManager.hireWorker(workerType);
   }
 
-  /**
-   * Buy an upgrade (applies prestige cost discount)
-   */
   buyUpgrade(upgradeId) {
     const currentEraData = this.getCurrentEraData();
     const upgrade = currentEraData.upgrades.find((u) => u.id === upgradeId);
@@ -549,7 +474,6 @@ export class GameManager {
       return false;
     }
 
-    // Apply prestige cost discount
     const costMult =
       (this.systems.prestigeManager?.getUpgradeCostMultiplier() || 1) *
       (config.balance?.upgradeCostMultiplier || 1);
@@ -570,9 +494,6 @@ export class GameManager {
     return false;
   }
 
-  /**
-   * Choose an era specialization (mutually exclusive)
-   */
   chooseSpecialization(eraKey, specId) {
     const specs = config.eraSpecializations[eraKey];
     if (!specs) return false;
@@ -580,12 +501,10 @@ export class GameManager {
     const spec = specs.find((s) => s.id === specId);
     if (!spec) return false;
 
-    // initialize specialization tracking
     if (!this.gameState.data.eraSpecializations) {
       this.gameState.data.eraSpecializations = {};
     }
 
-    // can only choose once per era per run
     if (this.gameState.data.eraSpecializations[eraKey]) {
       this.showNotification(
         "Already chose a specialization for this era",
@@ -603,9 +522,6 @@ export class GameManager {
     return true;
   }
 
-  /**
-   * Choose a civilization specialization (separate from era specializations)
-   */
   chooseCivSpecialization(eraKey, civId) {
     const civSpecs = config.civSpecializations[eraKey];
     if (!civSpecs) return false;
@@ -617,7 +533,6 @@ export class GameManager {
       this.gameState.data.civSpecializations = {};
     }
 
-    // can only choose once per era per run
     if (this.gameState.data.civSpecializations[eraKey]) {
       this.showNotification(
         "Already chose a civilization for this era",
@@ -639,19 +554,13 @@ export class GameManager {
     return true;
   }
 
-  /**
-   * Get active specialization bonuses for a resource
-   * Returns a combined multiplier from all active era and civ specializations
-   */
   getSpecializationMultiplier(resource) {
     let mult = this.getConfiguredSpecializationMultiplier(resource);
 
-    // trade route bonuses
     if (this.systems.tradeRouteManager) {
       mult *= this.systems.tradeRouteManager.getRouteMultiplier(resource);
     }
 
-    // wonder bonuses
     if (this.systems.wonderManager) {
       mult *= this.systems.wonderManager.getWonderMultiplier(resource);
     }
@@ -659,14 +568,6 @@ export class GameManager {
     return mult;
   }
 
-  /**
-   * Get active specialization bonuses for a worker type.
-   *
-   * Some specialization config entries target workers (for example merchant or
-   * metalworker) instead of produced resources. Resource multipliers are applied
-   * per output resource in WorkerManager; worker multipliers apply once to the
-   * worker's total production so those config entries match their descriptions.
-   */
   getWorkerSpecializationMultiplier(workerType) {
     return this.getConfiguredSpecializationMultiplier(workerType);
   }
@@ -699,37 +600,22 @@ export class GameManager {
     return mult;
   }
 
-  /**
-   * Establish a trade route
-   */
   establishTradeRoute(routeId) {
     return this.systems.tradeRouteManager?.establishRoute(routeId) || false;
   }
 
-  /**
-   * Build a wonder
-   */
   buildWonder(wonderId) {
     return this.systems.wonderManager?.buildWonder(wonderId) || false;
   }
 
-  /**
-   * Get available trade routes
-   */
   getAvailableTradeRoutes() {
     return this.systems.tradeRouteManager?.getAvailableRoutes() || [];
   }
 
-  /**
-   * Get available wonders
-   */
   getAvailableWonders() {
     return this.systems.wonderManager?.getAvailableWonders() || [];
   }
 
-  /**
-   * Apply upgrade effects (side effects only; unlocking handled by GameState)
-   */
   applyUpgradeEffect(upgrade) {
     switch (upgrade.id) {
       case "stoneKnapping":
@@ -740,7 +626,6 @@ export class GameManager {
         );
         break;
       case "fireControl":
-        // Fire is now an upgrade, not a resource - no resource to add
         this.showNotification(
           "Fire mastered! Cooking unlocked - you can now cook meat!",
           "info",
@@ -771,16 +656,10 @@ export class GameManager {
     }
   }
 
-  /**
-   * Check if player can afford something
-   */
   canAfford(cost) {
     return this.gameState.canAfford(cost);
   }
 
-  /**
-   * Record a successful manual player action.
-   */
   recordManualAction(amount = 1) {
     if (this.gameState && this.gameState.data) {
       return this.gameState.recordClickAction(amount);
@@ -830,13 +709,6 @@ export class GameManager {
     return Math.max(growthCfg.minWorkerLoadFactor || 0.45, 1 - penalty);
   }
 
-  /**
-   * Update population growth with a capped settlement model.
-   *
-   * Population is total settlement size. Workers are assigned population, not
-   * extra people. Growth scales with population, slows near the era cap, and is
-   * moderated by food reserves and over-assignment to work.
-   */
   updatePopulationGrowth(deltaTime) {
     const growth = this.calculatePopulationGrowth(deltaTime);
     if (growth > 0) this.gameState.addResource("population", growth);
@@ -860,7 +732,6 @@ export class GameManager {
     const baseGrowthPerSecond =
       (baseRate + currentPop * perCapitaRate) * (1 + eraIdx * eraScaling);
 
-    // Apply upgrade multipliers (all stack multiplicatively)
     let growthMultiplier = 1.0;
 
     if (upgrades.clothing === true) {
@@ -869,16 +740,13 @@ export class GameManager {
     if (upgrades.shelterBuilding === true) {
       growthMultiplier *= config.balance.populationGrowth.shelterBonus;
     }
-    // aqueducts bonus from Classical onward
     if (upgrades.civilEngineering === true && eraIdx >= 4) {
       growthMultiplier *= config.balance.populationGrowth.aqueductBonus;
     }
-    // medicine bonus from Classical onward
     if (upgrades.classicalMedicine === true && eraIdx >= 4) {
       growthMultiplier *= config.balance.populationGrowth.medicineBonus;
     }
 
-    // Prestige perk: populationBoom x3
     const pm = this.systems.prestigeManager;
     if (pm) {
       growthMultiplier *= pm.getPopulationGrowthMultiplier();
@@ -898,9 +766,6 @@ export class GameManager {
     return newPop - currentPop;
   }
 
-  /**
-   * Save the game
-   */
   saveGame() {
     try {
       const success = this.gameState.save();
@@ -917,16 +782,12 @@ export class GameManager {
     }
   }
 
-  /**
-   * Load the game
-   */
   loadGame() {
     try {
       const success = this.gameState.load();
       if (success) {
         this.clearActionCooldowns();
         this.showNotification("Game loaded successfully!", "success");
-        // Restart worker automation for loaded workers
         this.restartWorkerAutomation();
       } else {
         this.showNotification("No saved game found", "warning");
@@ -939,9 +800,6 @@ export class GameManager {
     }
   }
 
-  /**
-   * Reset the game
-   */
   resetGame() {
     if (
       this.persistence.confirm(
@@ -949,20 +807,16 @@ export class GameManager {
       )
     ) {
       try {
-        // Stop run-specific timers without stopping the main game loop.
         this.systems.workerManager?.resetRunState();
         this.systems.tradeRouteManager?.reset();
         this.clearActionCooldowns();
 
-        // Reset all progress. Prestige uses the preserving reset path separately.
         this.gameState.reset({ preserveWonders: false });
 
-        // Clear browser persistence. There is no server-side save for this app.
         this.persistence.removeSave();
         this.persistence.removeLastActive();
         this.persistence.removeImportBackup();
 
-        // Restart worker automation
         this.restartWorkerAutomation();
 
         this.showNotification("Game reset successfully!", "info");
@@ -976,9 +830,6 @@ export class GameManager {
     return false;
   }
 
-  /**
-   * Perform prestige reset
-   */
   performPrestige() {
     const pm = this.systems.prestigeManager;
     if (!pm.canPrestige()) {
@@ -1001,10 +852,8 @@ export class GameManager {
     // a final check records objectives reached since the last game loop check
     this.systems.achievementManager?.checkAchievements();
 
-    // Stop all workers before reset
     this.systems.workerManager.resetRunState();
 
-    // Reset trade routes (wonders persist)
     if (this.systems.tradeRouteManager) {
       this.systems.tradeRouteManager.reset();
     }
@@ -1012,9 +861,7 @@ export class GameManager {
     const earned = pm.prestige();
     this.clearActionCooldowns();
 
-    // every run starts at Paleolithic now — era-skip perks are gone.
 
-    // Apply First Workers perk: hire 2 gatherers + 1 cook
     if (pm.hasPerk("firstWorkers")) {
       const eraData = this.getCurrentEraData();
       if (eraData?.workers) {
@@ -1036,7 +883,6 @@ export class GameManager {
       }
     }
 
-    // Cultural Memory: auto-unlock first upgrade of completed eras
     if (pm.hasPerk("culturalMemory")) {
       const { highestEra, completedEras } = pm.getPrestigeData();
       const highestIdx = getEraIndex(highestEra);
@@ -1045,7 +891,6 @@ export class GameManager {
       for (const eraKey of rememberedEras) {
         const eraConfig = config.eraData[eraKey];
         if (eraConfig?.upgrades?.length > 0) {
-          // unlock the first upgrade (lowest priority)
           const firstUpgrade = eraConfig.upgrades.reduce(
             (a, b) => (a.priority < b.priority ? a : b),
             eraConfig.upgrades[0],
@@ -1088,9 +933,6 @@ export class GameManager {
     return purchased;
   }
 
-  /**
-   * Export save as base64 string to clipboard
-   */
   async exportSave() {
     let encoded;
     try {
@@ -1108,9 +950,6 @@ export class GameManager {
     return encoded;
   }
 
-  /**
-   * Import save from base64 string
-   */
   importSave(encoded) {
     const maxEncodedLength = 512 * 1024;
     const maxDecodedLength = 384 * 1024;
@@ -1180,9 +1019,7 @@ export class GameManager {
     return Boolean(this.persistence.readImportBackup()?.saveData);
   }
 
-  /**
-   * Restore the one-level backup captured immediately before the latest import.
-   */
+  // ADR-0002
   restoreImportBackup() {
     try {
       const backup = this.persistence.readImportBackup();
@@ -1227,11 +1064,7 @@ export class GameManager {
     }
   }
 
-  /**
-   * Stop all running systems
-   */
   stopAllSystems() {
-    // Stop worker automation
     if (this.systems.workerManager) {
       this.systems.workerManager.stopAllWorkers();
     }
@@ -1239,40 +1072,27 @@ export class GameManager {
     this.systems.offlineManager?.destroy();
     this.clearActionCooldowns();
 
-    // Stop game loop
     if (this.gameLoopId) {
       cancelAnimationFrame(this.gameLoopId);
       this.gameLoopId = null;
     }
   }
 
-  /**
-   * Restart worker automation after load/reset
-   */
   restartWorkerAutomation() {
     if (this.systems.workerManager) {
       this.systems.workerManager.restartAllWorkers();
     }
   }
 
-  /**
-   * Get current era data with workers and upgrades
-   */
   getCurrentEraData() {
     const currentEra = this.gameState.data.currentEra;
     return config.eraData[currentEra] || config.eraData.paleolithic;
   }
 
-  /**
-   * Get comprehensive data for all eras
-   */
   getAllEraData() {
     return config.eraData;
   }
 
-  /**
-   * Check if era advancement is possible and notify player (once per opportunity)
-   */
   checkEraAdvancement() {
     const canAdvance = this.gameState.canAdvanceEra();
 
@@ -1289,21 +1109,14 @@ export class GameManager {
         this.eraAdvanceNotified = true;
       }
     } else if (!canAdvance) {
-      // reset flag when requirements no longer met (e.g., spent resources)
       this.eraAdvanceNotified = false;
     }
   }
 
-  /**
-   * Get the next era in progression
-   */
   getNextEra(currentEra) {
     return getNextEra(currentEra);
   }
 
-  /**
-   * Advance to the next era
-   */
   advanceEra(nextEra = this.getNextEra(this.gameState.data.currentEra)) {
     if (!nextEra) {
       this.showNotification("You are already in the final era!", "warning");
@@ -1320,14 +1133,11 @@ export class GameManager {
 
     this.clearActionCooldowns();
 
-    // Reset the advancement notification flag for the new era
     this.eraAdvanceNotified = false;
 
-    // Grant starter resources for the new era
     this.onEraTransition(nextEra);
     this.systems.eventManager.resolveDefault();
 
-    // Show advancement notification
     const eraInfo = config.eraData[nextEra];
     this.showNotification(
       `Entered the ${eraInfo?.name || nextEra}! ${eraInfo?.description || ""}`,
@@ -1340,15 +1150,11 @@ export class GameManager {
         eraInfo?.description || "Civilization advanced to a new era.",
     });
 
-    // Restart worker automation for new era
     this.restartWorkerAutomation();
 
     return true;
   }
 
-  /**
-   * Handle era transition effects
-   */
   onEraTransition(toEra) {
     const starterPack = ERA_STARTER_PACKS[toEra];
     if (!starterPack) return;
@@ -1362,27 +1168,19 @@ export class GameManager {
     });
   }
 
-  /**
-   * Destroy the game manager and cleanup resources
-   */
   destroy() {
     try {
-      // Stop all systems
       this.stopAllSystems();
 
-      // Stop performance monitoring
       this.stopPerformanceMonitoring();
 
-      // Clear all event listeners
       this.gameState?.removeAllListeners();
 
-      // Clear auto-save interval
       if (this.autoSaveInterval) {
         clearInterval(this.autoSaveInterval);
         this.autoSaveInterval = null;
       }
 
-      // Reset references
       this.gameState = null;
       this.systems = {};
       this.store = null;
@@ -1394,9 +1192,6 @@ export class GameManager {
     }
   }
 
-  /**
-   * Get game statistics for debugging and analytics
-   */
   getGameStats() {
     if (!this.gameState) return null;
 
@@ -1422,9 +1217,6 @@ export class GameManager {
     };
   }
 
-  /**
-   * Performance monitoring and optimization
-   */
   startPerformanceMonitoring() {
     this.performanceStats = {
       frameCount: 0,
@@ -1433,7 +1225,6 @@ export class GameManager {
       lastFPSUpdate: performance.now(),
     };
 
-    // Update FPS every second
     this.fpsUpdateInterval = setInterval(() => {
       const now = performance.now();
       const deltaTime = now - this.performanceStats.lastFPSUpdate;
@@ -1448,9 +1239,6 @@ export class GameManager {
     }, 1000);
   }
 
-  /**
-   * Stop performance monitoring
-   */
   stopPerformanceMonitoring() {
     if (this.fpsUpdateInterval) {
       clearInterval(this.fpsUpdateInterval);
@@ -1459,9 +1247,6 @@ export class GameManager {
     this.performanceStats = null;
   }
 
-  /**
-   * Get performance statistics
-   */
   getPerformanceStats() {
     return this.performanceStats ? { ...this.performanceStats } : null;
   }

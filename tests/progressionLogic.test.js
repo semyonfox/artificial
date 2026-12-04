@@ -73,7 +73,6 @@ test('late-game goals use era IDs, mastery perks and production across saves and
   });
   const unlocked = (id) => state.data.progression.achievements.includes(id);
 
-  // a branch era sits beside its parent, so it must not count as the next main era
   state.data.currentEra = 'chalcolithic';
   achievements.checkAchievements();
   assert.equal(unlocked('eraNeolithic'), true);
@@ -300,7 +299,6 @@ test('workers produce from the game loop, one cycle per elapsed interval', () =>
   manager.update(8000);
   assert.equal(cycles.length, 3);
 
-  // nothing left running for reset, prestige or load to chase
   manager.stopAllWorkers();
   manager.update(60000);
   assert.equal(cycles.length, 3);
@@ -310,7 +308,6 @@ test('worker upkeep eats spare support stock, never the advancement reserve', ()
   const state = new GameState();
   state.data.currentEra = 'classical';
   state.data.workers = { philosopher: 3 };
-  // classical advancement reserves 30 aqueducts and 20 medicine
   state.data.resources = { population: 50, medicine: 21, cities: 2, aqueducts: 39 };
   const manager = new WorkerManager(state);
   manager.setGameManager({

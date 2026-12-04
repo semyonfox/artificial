@@ -32,6 +32,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Check file token sizes
         run: pnpm check:size
+      - name: Check comment baseline
+        run: pnpm check:comments
       - name: Verify
         run: pnpm run check
       - name: Simulate play

@@ -1,46 +1,27 @@
 import { config } from '../core/config.js';
 import { formatResourceList } from '../core/resourceUtils.js';
 
-/**
- * Manages all resource-related operations in the game.
- * Handles resource gathering, processing, and worker production.
- */
 export class ResourceManager {
-	/**
-	 * Creates a new ResourceManager instance.
-	 * @param {GameState} gameState - The game state instance
-	 */
+	/** @param {import("../core/GameState.js").GameState} gameState */
 	constructor(gameState) {
 		this.gameState = gameState;
 		this.gameManager = null;
 	}
 
-	/**
-	 * Set Game Manager reference (for prestige multiplier)
-	 */
 	setGameManager(gameManager) {
 		this.gameManager = gameManager;
 	}
 
-	/**
-	 * Get prestige production multiplier
-	 */
 	getPrestigeMultiplier() {
 		return this.gameManager?.systems?.prestigeManager?.getMultiplier() || 1;
 	}
 
-	/**
-	 * Generic click action handler - driven by era config
-	 * Supports: produces, consumes, bonusChance, failChance, requiresUpgrade
-	 */
 	performClickAction(action) {
-		// check upgrade requirement
 		if (action.requiresUpgrade && !this.gameState.hasUpgrade(action.requiresUpgrade)) {
 			this.gameManager?.showNotification(`Requires ${action.requiresUpgrade}`, 'warning');
 			return null;
 		}
 
-		// check and consume input resources
 		if (action.consumes) {
 			if (!this.gameState.canAfford(action.consumes)) {
 				const needed = formatResourceList(action.consumes);
@@ -50,7 +31,6 @@ export class ResourceManager {
 			this.gameState.spendResources(action.consumes);
 		}
 
-		// check for failure
 		if (action.failChance && Math.random() < action.failChance) {
 			this.gameManager?.showNotification(
 				action.failMessage || 'Action failed!', 'error'
@@ -63,7 +43,6 @@ export class ResourceManager {
 		const wm = this.gameManager?.systems?.workerManager;
 		const results = {};
 
-		// guaranteed production (with mastery + soft cap)
 		if (action.produces) {
 			for (const [resource, baseAmount] of Object.entries(action.produces)) {
 				const amount = this.calculateProductionAmount(resource, baseAmount, {
@@ -76,7 +55,6 @@ export class ResourceManager {
 			}
 		}
 
-		// bonus chance drops (scale with multipliers like guaranteed production)
 		if (action.bonusChance) {
 			for (const [resource, info] of Object.entries(action.bonusChance)) {
 				if (Math.random() < info.probability) {
@@ -104,13 +82,9 @@ export class ResourceManager {
 		return Math.max(1, Math.floor(baseAmount * efficiency * prestigeMult * specMult * masteryMult * capMult));
 	}
 
-	/**
-	 * Show gathering result notification
-	 */
 	showGatheringResult(action, results) {
 		if (!this.gameManager) return;
 
-		// Throttle notifications - only show every 3 clicks
 		if (!this.gatheringNotificationCount) this.gatheringNotificationCount = 0;
 		this.gatheringNotificationCount++;
 

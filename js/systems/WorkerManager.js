@@ -1,14 +1,3 @@
-/**
- * Worker Manager - Handles automated worker systems
- * Manages hiring, feeding, and production of workers
- *
- * Balance changes:
- * - Cost scaling comes from config.balance.workerCostScaling
- * - Diminishing returns: each duplicate worker -5% efficiency
- * - Food: 1 per 3 work cycles, not 1 per cycle
- * - Efficiency: wellFed 100%, hungry 60%, starving 20%
- * - Workers never hard-stop; efficiency degrades gracefully
- */
 
 import { config } from "../core/config.js";
 import { getEraIndex, scaleCost } from "../core/resourceUtils.js";
@@ -25,20 +14,16 @@ export class WorkerManager {
   constructor(gameState) {
     this.gameState = gameState;
     this.gameManager = null;
-    // elapsed time towards the next cycle per hired worker type, advanced by
-    // GameManager.update rather than a timer of its own
+    // ADR-0001
     this.workerTimers = new Map();
 
     // accumulate fractional production so small yields add up
     this.productionRemainders = {};
 
-    // track work cycles per worker type for food consumption pacing
     this.workCycleCounts = {};
 
-    // track last known food status per worker type for UI
     this.lastFoodStatusByWorker = {};
 
-    // track input availability per worker type for UI ('ok' | 'partialInputs' | 'idleNoInputs')
     this.inputStatusByWorker = {};
   }
 
@@ -50,9 +35,6 @@ export class WorkerManager {
     this.gameManager?.showNotification(message, type, duration);
   }
 
-  /**
-   * Hire a new worker
-   */
   hireWorker(workerType) {
     const gameData = this.gameState.getState();
 
@@ -73,7 +55,6 @@ export class WorkerManager {
       return false;
     }
 
-    // check upgrade requirements
     if (
       workerData.requiresUpgrade &&
       !gameData.upgrades[workerData.requiresUpgrade]
@@ -90,7 +71,6 @@ export class WorkerManager {
       return false;
     }
 
-    // calculate cost with configured scaling and prestige discount
     const currentCount = gameData.workers[workerType] || 0;
     const cost = this.calculateWorkerCost(workerData.cost, currentCount);
 
@@ -115,15 +95,10 @@ export class WorkerManager {
     return false;
   }
 
-  /**
-   * Calculate worker cost with config-driven scaling (workerCostScaling, 1.22)
-   * Also applies prestige masterCrafter perk discount
-   */
   calculateWorkerCost(baseCost, workerCount) {
     const scalingBase = config.balance?.workerCostScaling || 1.22;
     const multiplier = Math.pow(scalingBase, workerCount);
 
-    // prestige perk discount
     const perkMult =
       this.gameManager?.systems?.prestigeManager?.getWorkerCostMultiplier() ||
       1;
@@ -131,49 +106,34 @@ export class WorkerManager {
     return scaleCost(baseCost, multiplier * perkMult);
   }
 
-  /**
-   * Get diminishing returns multiplier for a worker type
-   * Each successive worker of same type is 5% less efficient
-   * 1st: 100%, 2nd: 95%, 3rd: 90%, etc.
-   */
   getDiminishingReturnsFactor(workerType) {
     const count = this.gameState.getWorkerCount(workerType);
     if (count <= 1) return 1.0;
 
     const diminish = config.balance?.workerDiminishingReturns || 0.05;
-    // average efficiency across all workers of this type
-    // sum of (1 - i*diminish) for i=0..count-1, divided by count
     let totalEfficiency = 0;
     for (let i = 0; i < count; i++) {
-      totalEfficiency += Math.max(0.2, 1 - i * diminish); // floor at 20%
+      totalEfficiency += Math.max(0.2, 1 - i * diminish);
     }
     return totalEfficiency / count;
   }
 
-  /**
-   * Get effective worker interval, accounting for prestige perks
-   */
   getEffectiveInterval(workerData) {
     let interval = workerData.interval || 10000;
 
-    // prestige perk interval reduction
     const pm = this.gameManager?.systems?.prestigeManager;
     if (pm) {
       interval *= pm.getWorkerIntervalMultiplier();
     }
 
-    // robotic age specialization: -20% intervals
     const specs = this.gameState.data.eraSpecializations;
     if (specs?.industrial === "roboticAge") {
       interval *= 0.8;
     }
 
-    return Math.max(500, Math.round(interval)); // floor at 500ms
+    return Math.max(500, Math.round(interval));
   }
 
-  /**
-   * Start automated worker production
-   */
   startWorkerAutomation(
     workerType,
     workerData,
@@ -192,14 +152,10 @@ export class WorkerManager {
     this.workerTimers.delete(workerType);
   }
 
-  /**
-   * Run every worker cycle that came due in deltaTime ms
-   */
   update(deltaTime) {
     for (const [workerType, timer] of [...this.workerTimers]) {
       timer.elapsed += deltaTime;
       const interval = this.getEffectiveInterval(timer.workerData);
-      // performWorkerWork stops the timer when the last worker is gone
       while (
         timer.elapsed >= interval &&
         this.workerTimers.get(workerType) === timer
@@ -210,12 +166,6 @@ export class WorkerManager {
     }
   }
 
-  /**
-   * Perform work for a specific worker type
-   * - Food consumed every 3 work cycles (not every cycle)
-   * - Diminishing returns applied per worker type
-   * - Specialization bonuses applied to production
-   */
   performWorkerWork(workerType, workerData, elapsed = 0) {
     if (this.gameState.getWorkerCount(workerType) === 0) {
       this.stopWorkerAutomation(workerType);
@@ -480,18 +430,11 @@ export class WorkerManager {
     }
   }
 
-  /**
-   * Soft cap multiplier for a resource. Returns 1 when below cap, capPenalty
-   * (default 0.25) above cap. Cap scales with pop and workers-in-era.
-   */
   getSoftCapMultiplier(resource, getResource = (key) => this.gameState.getResource(key)) {
     const effectiveCap = this.getEffectiveSoftCap(resource, getResource("population"));
     return getSoftCapPenalty(getResource(resource), effectiveCap);
   }
 
-  /**
-   * Current soft-cap threshold for a resource, or null when uncapped.
-   */
   getEffectiveSoftCap(resource, population = this.gameState.getResource("population")) {
     const cfg = config.softCaps;
     if (!cfg?.enabled) return null;

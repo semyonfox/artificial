@@ -8,7 +8,6 @@
   let progress = $derived(getEraProgressPercent(eraData?.advancementCost, $gameStore.resources));
   let unlocked = $derived(($gameStore.achievements || []).filter((ach) => ach.unlocked).length);
 
-  // something in the civilization menu is waiting on a choice or affordable
   let civReady = $derived(
     ($gameStore.civSpecializationChoices.length > 0 && !$gameStore.currentCivSpecialization) ||
       ($gameStore.eraSpecializationChoices.length > 0 && !$gameStore.currentEraSpecialization) ||

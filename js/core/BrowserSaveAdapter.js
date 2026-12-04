@@ -3,10 +3,7 @@ import { config } from "./config.js";
 const LAST_ACTIVE_KEY = "lastActive";
 const IMPORT_BACKUP_KEY = `${config.storage.saveKey}:before-import`;
 
-/**
- * Owns browser APIs used by save persistence. Domain code receives plain data
- * and remains responsible for validating it.
- */
+// ADR-0002
 export class BrowserSaveAdapter {
   constructor({ storage, clipboard, confirmAction } = {}) {
     this.storage = storage;

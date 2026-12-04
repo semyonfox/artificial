@@ -199,8 +199,6 @@ function getSnapshot(gameManager) {
     const hasAvailablePopulation = info.hasAvailablePopulation ?? false;
     const count = info.count ?? data.workers[worker.id] ?? 0;
 
-    // a worker with unmet inputs idles completely (workersAbleToWork hits 0),
-    // so surface which input ran dry
     let inputStarved = false;
     let starvedInput = null;
     if (count > 0 && worker.consumes) {
@@ -343,11 +341,6 @@ function getSnapshot(gameManager) {
   };
 }
 
-/**
- * Presentation adapter for the game. Components consume immutable-ish display
- * snapshots and issue commands here; domain managers remain an implementation
- * detail behind this boundary.
- */
 export function createGameStore() {
   const { subscribe, set, update } = writable(createInitialState());
   let gameManager = null;
@@ -360,7 +353,6 @@ export function createGameStore() {
   const notificationTimers = new Set();
   let idleWorkerFlags = new Map();
 
-  // dedupe bookkeeping for toasts
   const DEDUPE_WINDOW_MS = 1200;
   let stateNotifications = [];
   const recentNotificationKeys = new Map();
@@ -368,8 +360,6 @@ export function createGameStore() {
     stateNotifications = state.notifications || [];
   });
 
-  // one-shot awareness alerts: fire only on the tick a worker transitions
-  // into an input-starved (fully idle) state, never per tick while it stays there
   const detectIdleTransitions = (snapshot) => {
     const alerts = [];
     const nextFlags = new Map();
@@ -484,8 +474,6 @@ export function createGameStore() {
       const now = Date.now();
       const key = `${type}:${message}`;
 
-      // spam guard: never stack a message that is already visible or was
-      // shown within the dedupe window
       const displayed = stateNotifications.some(
         (notification) =>
           notification.type === type && notification.message === message,
@@ -506,7 +494,6 @@ export function createGameStore() {
       const id = ++notificationId;
       update((state) => ({
         ...state,
-        // newest toast renders topmost
         notifications: [{ id, message, type }, ...state.notifications],
       }));
 

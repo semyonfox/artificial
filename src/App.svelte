@@ -29,7 +29,6 @@
   let startupIssue = $state('');
   let recoveryError = $state('');
   let manager;
-  // which menu dialog is open, if any
   let menu = $state(null);
   let achievementCategory = $state('all');
   const menuTitles = {

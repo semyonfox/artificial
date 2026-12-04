@@ -1,4 +1,3 @@
-// Trade routes - unlock based on era and civilization choices
 export const ROUTE_INTERVAL_MS = 10000;
 
 export const tradeRoutes = {

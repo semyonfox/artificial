@@ -151,10 +151,6 @@ function assertNumericInvariants(manager, previousLifetime) {
   return { ...lifetime };
 }
 
-// drives the real game loop greedily: buy everything affordable, work every
-// hired worker, click every eligible action, then grow via update(). advances
-// once a settled pass meets the advancement cost. returns a trace describing
-// how far the run got; every step passes through assertNumericInvariants.
 function drivePlaythrough(
   manager,
   { stopAfterEra = null, onAdvance = null } = {},
@@ -374,9 +370,6 @@ test("no code path drives a resource negative or non-finite during simulated pla
       const manager = await createManager();
       try {
         const result = drivePlaythrough(manager);
-        // every step of the driven horizon already passed through
-        // assertNumericInvariants; reaching this line means no resource ever
-        // went negative or non-finite and lifetime production never decreased.
         assert.ok(
           result.totalSteps > 100,
           "driven horizon too short to be meaningful",
@@ -390,9 +383,6 @@ test("no code path drives a resource negative or non-finite during simulated pla
 });
 
 test("every era can be cleared from its starter pack alone", async () => {
-  // a player who advances the moment they can, or spends their surplus on
-  // wonders and routes, arrives with nothing carried over. wiping all stock
-  // on entry proves no era depends on leftovers to reach its own producers
   await withGameBrowser(async () => {
     await withDeterministicRandom(async () => {
       const manager = await createManager();
@@ -418,7 +408,6 @@ test("every era can be cleared from its starter pack alone", async () => {
   });
 });
 
-// plays paleolithic from scratch until the advancement threshold is met
 function bootstrapToAdvancement(manager, label) {
   for (let step = 0; step < STEP_CAP_PER_ERA; step++) {
     purchasePass(manager);
@@ -439,7 +428,6 @@ test("prestige can never leave a player unable to progress", async () => {
         const state = manager.gameState;
         const pm = manager.systems.prestigeManager;
 
-        // bootstrap paleolithic and enter neolithic so prestige unlocks
         bootstrapToAdvancement(manager, "first run");
         assert.ok(manager.advanceEra(), "entering neolithic failed");
         assert.equal(state.data.currentEra, "neolithic");
@@ -452,7 +440,6 @@ test("prestige can never leave a player unable to progress", async () => {
           "banked EP diverged from the quoted gain",
         );
 
-        // post-prestige shape equals a valid fresh-run state
         assert.equal(state.data.currentEra, config.eraOrder[0]);
         assert.deepEqual(
           Object.keys(state.data.workers),
@@ -476,15 +463,12 @@ test("prestige can never leave a player unable to progress", async () => {
         assert.equal(prestigeData.totalResets, 1);
         assert.ok(prestigeData.completedEras.includes("paleolithic"));
 
-        // replay: the fresh run must be able to progress again
         bootstrapToAdvancement(manager, "post-prestige replay");
 
-        // perk leg: tier-1 perk must not brick subsequent runs either
         const quickStart = config.prestigeTalentTree.find(
           (p) => p.id === "quickStart",
         );
         if (pm.getPrestigeData().evolutionPoints < quickStart.cost) {
-          // test arrangement so the perk leg can run regardless of run yield
           pm.getPrestigeData().evolutionPoints += quickStart.cost;
         }
         assert.ok(pm.purchasePerk("quickStart"), "quickStart purchase failed");
@@ -510,7 +494,6 @@ test("prestige can never leave a player unable to progress", async () => {
         assert.equal(pm.getPrestigeData().totalResets, 2);
         assert.ok(!Object.values(state.data.upgrades).some(Boolean));
 
-        // quickStart evidence: resources a bare reset never ships are present
         for (const resource of ["meat", "cookedMeat", "bones", "fur"]) {
           assert.ok(
             state.getResource(resource) > 0,
@@ -526,7 +509,6 @@ test("prestige can never leave a player unable to progress", async () => {
   });
 });
 
-// asserts every documented transition promise around one advanceEra() call
 function checkedAdvance(manager) {
   const state = manager.gameState;
   const currentEra = state.data.currentEra;
@@ -552,14 +534,12 @@ function checkedAdvance(manager) {
   );
   assert.equal(state.data.currentEra, nextEra);
 
-  // population is a threshold, never spent
   assert.equal(
     state.getResource("population"),
     preResources.population ?? 0,
     `population changed across ${currentEra} -> ${nextEra}`,
   );
 
-  // non-population costs deducted exactly, starter-pack arrivals credited
   for (const [resource, amount] of Object.entries(advancementCost)) {
     if (resource === "population") continue;
     const grant =
@@ -583,12 +563,7 @@ function checkedAdvance(manager) {
       `starter pack for ${nextEra} did not credit ${resource}`,
     );
   }
-  // note: the per-key grant checks above already prove the pack arrived; a
-  // "some resource appeared from nothing" heuristic would be false-failing
-  // where earlier eras legitimately leak pack resources forward (iron
-  // engineers produce cities before classical begins)
 
-  // out-of-era workers released, upgrades persist, capacity clamp engaged
   const allowed = new Set(
     (config.eraData[nextEra].workers || []).map((w) => w.id),
   );
@@ -606,7 +581,6 @@ function checkedAdvance(manager) {
     `population exceeds the ${nextEra} cap immediately after transition`,
   );
 
-  // an unearned immediate repeat is refused cleanly and leaves state untouched
   const snapshot = JSON.stringify(state.data.resources);
   assert.equal(
     manager.advanceEra(),
@@ -622,7 +596,6 @@ function checkedAdvance(manager) {
   return true;
 }
 
-// tops up whatever the current era's advancement cost still needs
 function arrangeAffordability(manager) {
   const state = manager.gameState;
   const cost = config.eraData[state.data.currentEra].advancementCost || {};
@@ -641,7 +614,6 @@ test("era transitions preserve exactly what the design promises", async () => {
     await withDeterministicRandom(async () => {
       const manager = await createManager();
       try {
-        // organic play through five consecutive transitions
         const result = drivePlaythrough(manager, {
           stopAfterEra: "medieval",
           onAdvance: checkedAdvance,
@@ -653,7 +625,6 @@ test("era transitions preserve exactly what the design promises", async () => {
         assert.ok(manager.gameState.getLifetimeProduced("clayTokens") >= 8);
         assert.ok(manager.gameState.getLifetimeProduced("coins") >= 25);
 
-        // arranged affordability carries the same checks into later eras
         for (const target of ["renaissance", "enlightenment", "industrial"]) {
           arrangeAffordability(manager);
           checkedAdvance(manager);
