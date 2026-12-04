@@ -1,20 +1,18 @@
-import { array, fallback, parser, pipe, transform, unknown } from "valibot";
 import { achievements } from "./data/achievements.js";
 import { wonders } from "./data/wonders.js";
 
-/** @param {Set<string>} knownIds */
-function savedUnlocks(knownIds) {
-  return parser(fallback(
-    pipe(
-      array(unknown()),
-      transform((entries) => {
-        const ids = entries.filter((entry) => typeof entry === "string");
-        return [...new Set(ids.filter((id) => knownIds.has(id)))];
-      }),
-    ),
-    () => [],
-  ));
+const achievementIds = new Set(achievements.map(({ id }) => id));
+const wonderIds = new Set(Object.keys(wonders));
+
+function readSavedIds(entries, knownIds) {
+  if (!Array.isArray(entries)) return [];
+  return [...new Set(entries.filter((id) => typeof id === "string" && knownIds.has(id)))];
 }
 
-export const parseAchievements = savedUnlocks(new Set(achievements.map(({ id }) => id)));
-export const parseWonders = savedUnlocks(new Set(Object.keys(wonders)));
+export function parseAchievements(entries) {
+  return readSavedIds(entries, achievementIds);
+}
+
+export function parseWonders(entries) {
+  return readSavedIds(entries, wonderIds);
+}
