@@ -6,6 +6,7 @@
 import { config } from "./config.js";
 import { getEraAdvancementCost, getEraIndex, getMainEra } from "./data/eras.js";
 import { eventRules, getEvent, getEventChoice } from "./data/events.js";
+import { ROUTE_INTERVAL_MS } from "./data/tradeRoutes.js";
 import { BrowserSaveAdapter } from "./BrowserSaveAdapter.js";
 
 const MAX_SAFE_STATE_VALUE = 1_000_000_000_000;
@@ -863,14 +864,7 @@ export class GameState {
       this.data.civSpecializations = { ...parsedData.civSpecializations };
     }
     if (parsedData.tradeRoutes && typeof parsedData.tradeRoutes === "object" && !Array.isArray(parsedData.tradeRoutes)) {
-      this.data.tradeRoutes = {
-        activeRoutes: Array.isArray(parsedData.tradeRoutes.activeRoutes)
-          ? [...parsedData.tradeRoutes.activeRoutes]
-          : [],
-        routeProgress: parsedData.tradeRoutes.routeProgress && typeof parsedData.tradeRoutes.routeProgress === "object" && !Array.isArray(parsedData.tradeRoutes.routeProgress)
-          ? { ...parsedData.tradeRoutes.routeProgress }
-          : {},
-      };
+      this.data.tradeRoutes = this.loadTradeRoutes(parsedData.tradeRoutes);
     }
     if (parsedData.wonders && typeof parsedData.wonders === "object" && !Array.isArray(parsedData.wonders)) {
       this.data.wonders = {
@@ -891,6 +885,21 @@ export class GameState {
     this.notifyListeners("gameLoaded", this.data);
 
     return true;
+  }
+
+  // every established route gets exactly one clock, and a clock never runs
+  // past one payout, so a crafted save cannot double a bonus or bank payouts
+  loadTradeRoutes({ activeRoutes, routeProgress }) {
+    const routes = Array.isArray(activeRoutes)
+      ? [...new Set(activeRoutes)].filter((id) => Object.hasOwn(config.tradeRoutes, id))
+      : [];
+    return {
+      activeRoutes: routes,
+      routeProgress: Object.fromEntries(routes.map((id) => {
+        const elapsed = routeProgress?.[id];
+        return [id, Number.isFinite(elapsed) ? Math.min(Math.max(0, elapsed), ROUTE_INTERVAL_MS) : 0];
+      })),
+    };
   }
 
   loadEventState(saved) {

@@ -497,3 +497,33 @@ test('import result distinguishes repeated validation failure from cancellation'
   assert.equal(manager.importSave(encodeSave(new GameState().getSaveData())), false);
   assert.equal(manager.importFeedback, 'Import cancelled. Your run is unchanged.');
 });
+
+test('trade routes from an imported save pay out, once each, without a reload', async () => {
+  const restores = [
+    replaceGlobal('requestAnimationFrame', () => 1),
+    replaceGlobal('cancelAnimationFrame', () => {}),
+    replaceGlobal('atob', (value) => Buffer.from(value, 'base64').toString('binary')),
+  ];
+  const manager = new GameManager(new BrowserSaveAdapter({ storage: makeStorage(), confirmAction: () => true }));
+  try {
+    await manager.initPromise;
+    const save = new GameState().getSaveData();
+    save.currentEra = 'classical';
+    save.civSpecializations = { classical: 'han' };
+    save.tradeRoutes = {
+      activeRoutes: ['silkRoad', 'silkRoad', 'notARoute'],
+      routeProgress: { silkRoad: 1e12 },
+    };
+
+    assert.equal(manager.importSave(encodeSave(save)), true);
+    assert.deepEqual(manager.gameState.data.tradeRoutes.activeRoutes, ['silkRoad']);
+    assert.equal(manager.systems.tradeRouteManager.getRouteMultiplier('silk'), config.tradeRoutes.silkRoad.bonuses.silk);
+
+    const silk = manager.gameState.getResource('silk');
+    manager.systems.tradeRouteManager.update(20_000);
+    assert.equal(manager.gameState.getResource('silk') - silk, 3 * config.tradeRoutes.silkRoad.produces.silk);
+  } finally {
+    manager.destroy();
+    restores.forEach((restore) => restore());
+  }
+});
