@@ -56,7 +56,7 @@ export function createAnonymousTelemetry({ enabled = false, endpoint, environmen
       return response?.ok === true;
     } catch { return false; }
     finally {
-      try { if (timer !== undefined) environment.clearTimeout(timer); } catch { /* telemetry remains optional */ }
+      try { if (timer !== undefined) environment.clearTimeout(timer); } catch {}
       inFlight = false;
     }
   }

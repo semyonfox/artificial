@@ -1,15 +1,12 @@
 import { getEraIndex } from "./eras.js";
 
-// Resource display icons organized by historical era (fixed invalid/duplicate icons)
 export const resourceIcons = {
-  // Paleolithic Era
   sticks: "🪵",
   stones: "🪨",
   meat: "🥩",
   cookedMeat: "🍖",
   bones: "🦴",
   fur: "🧥",
-  // Neolithic Era
   grain: "🌾",
   clay: "🧱",
   pottery: "⚱️",
@@ -18,40 +15,34 @@ export const resourceIcons = {
   tools: "🧰",
   crucibles: "🏺",
   copperIngots: "🟠",
-  // Bronze Age
   copper: "🔶",
   tin: "🔹",
   bronze: "🔨",
   wheel: "🛞",
   writing: "📜",
   trade: "💰",
-  // Iron Age
   iron: "⛓️",
   steel: "🔩",
   roads: "🛣️",
   cities: "🏛️",
   knowledge: "📚",
-  // Classical Era
   engineering: "🏗️",
   aqueducts: "💧",
   philosophy: "🤔",
   mathematics: "📐",
   medicine: "⚕️",
   art: "🎨",
-  // Medieval Era
   agriculture: "🌱",
   mills: "🌬️",
   guilds: "👥",
   manuscripts: "📖",
   castles: "🏰",
   religion: "⛪",
-  // Renaissance
   printing: "🖨️",
   exploration: "🧭",
   banking: "🏦",
   navigation: "⛵",
   ships: "🚢",
-  // Industrial Age
   coal: "⛏️",
   steam: "💨",
   factories: "🏭",
@@ -59,7 +50,6 @@ export const resourceIcons = {
   electricity: "⚡",
   oil: "🛢️",
   telegraph: "📡",
-  // Information Age
   silicon: "🔌",
   chips: "🔧",
   computers: "💻",
@@ -68,7 +58,6 @@ export const resourceIcons = {
   internet: "🌐",
   satellites: "🛰️",
   software: "🧩",
-  // Space Age
   rockets: "🚀",
   solarPanels: "☀️",
   robotics: "🤖",
@@ -76,7 +65,6 @@ export const resourceIcons = {
   spaceStations: "🛸",
   terraforming: "🌍",
   probes: "📡",
-  // Galactic Era
   antimatter: "⚛️",
   darkMatter: "🌌",
   wormholes: "🕳️",
@@ -84,39 +72,33 @@ export const resourceIcons = {
   quantumComputers: "🧠",
   megastructures: "🏗️",
   timeManipulation: "⏳",
-  // Universal Era
   multiverseAccess: "🌀",
   realityEngines: "🧬",
   consciousnessTransfer: "👁️",
   universalConstants: "🎲",
   existentialEnergy: "✨",
   cosmicStrings: "🌠",
-  // Enlightenment Era
   reason: "💡",
   academies: "🎓",
   clockwork: "⏰",
   colonialGoods: "🌿",
   naturalHistory: "🦋",
   calculus: "∫",
-  // Electric Age
   dynamo: "⚡",
   telephone: "📞",
   automobile: "🚗",
   chemicals: "🧪",
   massProduction: "🏭",
   skyscrapers: "🏙️",
-  // Atomic Age
   uranium: "☢️",
   aircraft: "✈️",
   plastics: "🧴",
   radar: "📡",
   nuclear: "⚛️",
   television: "📺",
-  // Special
   population: "👥",
   defense: "🛡️",
   research: "📚",
-  // Trade route resources
   silk: "🧣",
   spices: "🌶️",
   porcelain: "🏺",
@@ -127,7 +109,6 @@ export const resourceIcons = {
   salt: "🧂",
 };
 
-// Resources grouped by era (for filtering display)
 export const resourcesByEra = {
   chalcolithic: ["crucibles", "copperIngots"],
   paleolithic: [
@@ -236,18 +217,14 @@ export const resourcesByEra = {
   ],
 };
 
-// which era introduced each resource. drives prestige EP weighting:
-// resources from later eras contribute exponentially more EP, so depth
-// (lots of late-era production) beats rushing.
+// ADR-0004
 export const resourceEra = {
-  // paleolithic (0)
   sticks: 0,
   stones: 0,
   meat: 0,
   cookedMeat: 0,
   bones: 0,
   fur: 0,
-  // neolithic (1)
   grain: 1,
   clay: 1,
   pottery: 1,
@@ -256,70 +233,60 @@ export const resourceEra = {
   tools: 1,
   crucibles: getEraIndex("chalcolithic"),
   copperIngots: getEraIndex("chalcolithic"),
-  // bronze (2)
   copper: 2,
   tin: 2,
   bronze: 2,
   wheel: 2,
   writing: 2,
   trade: 2,
-  // iron (3)
   iron: 3,
   steel: 3,
   roads: 3,
   cities: 3,
   knowledge: 3,
   coal: 3,
-  // classical (4)
   engineering: 4,
   aqueducts: 4,
   philosophy: 4,
   mathematics: 4,
   medicine: 4,
   art: 4,
-  // medieval (5)
   agriculture: 5,
   mills: 5,
   guilds: 5,
   manuscripts: 5,
   castles: 5,
   religion: 5,
-  // renaissance (6)
   printing: 6,
   exploration: 6,
   banking: 6,
   navigation: 6,
   ships: 6,
   wood: 6,
-  // enlightenment (7)
   reason: 7,
   academies: 7,
   clockwork: 7,
   colonialGoods: 7,
   naturalHistory: 7,
   calculus: 7,
-  // industrial (8)
   steam: 8,
   factories: 8,
   railways: 8,
   electricity: 8,
   oil: 8,
   telegraph: 8,
-  // electric (9)
   dynamo: 9,
   telephone: 9,
   automobile: 9,
   chemicals: 9,
   massProduction: 9,
   skyscrapers: 9,
-  // atomic (10)
   uranium: 10,
   aircraft: 10,
   plastics: 10,
   radar: 10,
   nuclear: 10,
   television: 10,
-  // information (11)
   silicon: 11,
   chips: 11,
   computers: 11,
@@ -328,7 +295,6 @@ export const resourceEra = {
   internet: 11,
   satellites: 11,
   software: 11,
-  // space (12)
   rockets: 12,
   solarPanels: 12,
   robotics: 12,
@@ -336,7 +302,6 @@ export const resourceEra = {
   spaceStations: 12,
   terraforming: 12,
   probes: 12,
-  // galactic (13)
   antimatter: 13,
   darkMatter: 13,
   wormholes: 13,
@@ -344,14 +309,12 @@ export const resourceEra = {
   quantumComputers: 13,
   megastructures: 13,
   timeManipulation: 13,
-  // universal (14)
   multiverseAccess: 14,
   realityEngines: 14,
   consciousnessTransfer: 14,
   universalConstants: 14,
   existentialEnergy: 14,
   cosmicStrings: 14,
-  // trade route resources (tier based on route unlock era)
   silk: 4,
   spices: 5,
   porcelain: 5,
@@ -360,7 +323,6 @@ export const resourceEra = {
   ivory: 5,
   gold: 2,
   salt: 2,
-  // special (tier 0 — counts but doesn't dominate)
   population: 0,
   defense: 0,
   research: 0,

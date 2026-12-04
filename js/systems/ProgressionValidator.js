@@ -1,14 +1,3 @@
-/**
- * Progression Validator
- *
- * Computes which resources are reachable in each era assuming the player has
- * unlimited time and chooses optimally. If an era's advancement cost demands
- * a resource that is NOT reachable through that era's actions, upgrades, or
- * workers (transitively), the player can softlock.
- *
- * Run at boot. Console-warn on issues. Used during balance development; can
- * also surface a friendly notification in the UI.
- */
 
 import { config } from "../core/config.js";
 import { getEraBranches, isEraUnlocked } from "../core/data/eras.js";
@@ -19,12 +8,8 @@ export class ProgressionValidator {
     this.eraData = config.eraData;
   }
 
-  /**
-   * Validate progression for every era. Returns { ok, issues[] }.
-   */
   validate() {
     const issues = [];
-    // population grows passively in every era — always reachable.
     const reachable = new Set(["population"]);
     const upgrades = new Set();
 
@@ -53,14 +38,12 @@ export class ProgressionValidator {
     const era = this.eraData[eraId];
     if (!era) return;
 
-    // expand reachability within this era to fixed point
     let changed = true;
     let safety = 0;
     while (changed && safety < 100) {
       changed = false;
       safety++;
 
-      // actions: produce their outputs once their gate is unlocked
       for (const action of era.actions || []) {
         if (action.requiresUpgrade && !upgrades.has(action.requiresUpgrade))
           continue;
@@ -84,7 +67,6 @@ export class ProgressionValidator {
         }
       }
 
-      // upgrades: unlock when cost and prereq are met
       for (const upgrade of era.upgrades || []) {
         if (upgrades.has(upgrade.id)) continue;
         if (upgrade.requiresUpgrade && !upgrades.has(upgrade.requiresUpgrade))
@@ -96,7 +78,6 @@ export class ProgressionValidator {
         }
       }
 
-      // workers: their outputs become reachable when cost + prereq are met
       for (const worker of era.workers || []) {
         if (worker.requiresUpgrade && !upgrades.has(worker.requiresUpgrade))
           continue;
@@ -117,7 +98,6 @@ export class ProgressionValidator {
       }
     }
 
-    // check advancement cost for this era is satisfiable
     if (era.advancementCost) {
       const missing = Object.keys(era.advancementCost).filter(
         (r) => !reachable.has(r),
@@ -132,9 +112,6 @@ export class ProgressionValidator {
       }
     }
 
-    // check every remaining upgrade of this era is actually purchasable.
-    // reachability alone is not enough: a cost resource that only exists as
-    // a one-time starter-pack grant can strand an upgrade forever.
     for (const upgrade of era.upgrades || []) {
       if (upgrades.has(upgrade.id)) continue;
       const missing = Object.keys(upgrade.cost || {}).filter(
@@ -151,10 +128,7 @@ export class ProgressionValidator {
       }
     }
 
-    // ongoing-production set: what the era keeps producing while played.
-    // workers whose input resources are absent from it idle forever once
-    // carry-over stockpiles run dry (releaseWorkersOutsideEra deletes the
-    // prior-era producers on advance).
+    // ADR-0003
     const ongoing = new Set(getPopulationSupportResources(eraId));
     for (const action of era.actions || []) {
       if (action.requiresUpgrade && !upgrades.has(action.requiresUpgrade))
@@ -194,9 +168,6 @@ export class ProgressionValidator {
     }
   }
 
-  /**
-   * Run validation and emit warnings to the console.
-   */
   runAndReport() {
     const result = this.validate();
     if (result.ok) {

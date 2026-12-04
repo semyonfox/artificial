@@ -112,8 +112,6 @@ test(
         }
       }
 
-      // stockpiles carry forward across eras so reachability accumulates; each
-      // era must still be able to pay every gate it sells from what it produces
       const problems = [];
       for (const upgrade of eraData.upgrades || []) {
         const missing = Object.keys(upgrade.cost || {}).filter(
@@ -269,9 +267,6 @@ test(
           );
           continue;
         }
-        // earlier eras' workers and actions are gone after advancing, so a
-        // worker input needs a source in its own era or the fleet idles for
-        // good once carried stock runs out
         const inEra = external.filter(
           (p) => p.era === eraId && p.kind !== "route",
         );
@@ -401,14 +396,10 @@ test("soft caps only ever reduce yield, and never to zero", () => {
     "above-cap production would hard-stop",
   );
 
-  // raising population or same-era worker counts never lowers the effective cap
   for (const [resource, tier] of Object.entries(config.resourceEra)) {
     if (!config.softCaps.base[tier]) continue;
     const eraKey = config.eraOrder[tier];
     const eraWorkers = (config.eraData[eraKey]?.workers || []).map((w) => w.id);
-    // baseline cap per same-era worker count, so each axis is checked
-    // independently: more population never lowers the cap at a fixed fleet
-    // size, and more workers never lower it at a fixed population
     const capByWorkerCount = new Map();
     for (const population of [1, 10, 100, 5000]) {
       state.data.resources.population = population;
@@ -436,7 +427,6 @@ test("soft caps only ever reduce yield, and never to zero", () => {
     delete state.data.resources.population;
   }
 
-  // behavioral echo: a worker far above cap keeps producing positive amounts
   const echoState = new GameState();
   echoState.data.workers.gatherer = 1;
   echoState.data.resources.sticks = 1e9;
@@ -458,7 +448,6 @@ test("worker economy bounds hold for any config", () => {
   const state = new GameState();
   const wm = new WorkerManager(state);
 
-  // cost scaling is flat-to-rising, never negative-sloping
   for (const era of config.eraOrder) {
     for (const worker of config.eraData[era].workers || []) {
       let previousCost = {};
@@ -477,7 +466,6 @@ test("worker economy bounds hold for any config", () => {
         previousCost = cost;
       }
 
-      // diminishing returns stay in (0, 1], never increase, and are pure
       state.data.workers = {};
       let previousFactor = Infinity;
       for (let count = 1; count <= 40; count++) {
@@ -502,7 +490,6 @@ test("worker economy bounds hold for any config", () => {
     }
   }
 
-  // intervals stay positive, including every interval-reducing effect at once
   const allIntervalPerks = {
     systems: {
       prestigeManager: { getWorkerIntervalMultiplier: () => 0.85 * 0.7 },
@@ -526,7 +513,6 @@ test("worker economy bounds hold for any config", () => {
     }
   }
 
-  // hiring must refuse rather than desync workers from population
   state.data.resources = {
     population: 5,
     sticks: 1e6,
@@ -567,13 +553,9 @@ test("worker economy bounds hold for any config", () => {
     wm.hireWorker("gatherer");
     assertPopulationInvariant(`post-growth attempt ${attempt}`);
   }
-  // hires schedule real automation timers; release them so the runner can exit
   wm.resetRunState();
 });
 
-// offline harness wiring real WorkerManager + PrestigeManager instances behind
-// a mock game-manager facade, following the pattern proven in
-// tests/progressionLogic.test.js. inputStock is measured in full-cycle counts.
 function offlineHarness(
   eraKey,
   workerId,
@@ -685,7 +667,6 @@ test("offline chain capping holds for every consuming worker in config", () => {
       checked++;
       const label = `${era}/${worker.id}`;
 
-      // zero inputs: nothing produced, nothing consumed
       {
         const { state, offline, gameManager, workerData } = offlineHarness(
           era,
@@ -711,8 +692,6 @@ test("offline chain capping holds for every consuming worker in config", () => {
         }
       }
 
-      // exactly K cycles of inputs: consumption stays within the stockpile and
-      // output stays within what K cycles at configured base rates could yield
       {
         const { state, offline, gameManager, workerData } = offlineHarness(
           era,
@@ -734,8 +713,6 @@ test("offline chain capping holds for every consuming worker in config", () => {
           const initial = perCycle * 3 * cycleBudget;
           const finalAmount = state.getResource(input);
           assert.ok(finalAmount >= 0, `${label}: input ${input} went negative`);
-          // a worker that also produces its own input may only exceed the
-          // stockpile by what it produced; a pure consumer never can
           const selfProduced =
             (workerData.produces?.[input] || 0) > 0
               ? result?.produced[input] || 0

@@ -1,11 +1,3 @@
-// blocks files over 5,000 tokens, counted as bytes / 4
-//
-//   node scripts/check-token-size.js          check staged files (pre-commit)
-//   node scripts/check-token-size.js --all    check every file in HEAD (CI)
-//
-// sizes come from git blobs, so they match across checkouts whatever the line
-// endings. files already over the limit sit in .githooks/token-size-baseline.json
-// and may not grow. --all also fails on stale entries so the list only shrinks.
 
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -66,7 +58,6 @@ function listFiles() {
 }
 
 function attributes(paths) {
-  // linguist-generated and linguist-vendored let anyone opt a path out in .gitattributes
   if (paths.length === 0) return new Map();
   const out = git(
     ["check-attr", "-z", "--stdin", "linguist-generated", "linguist-vendored"],

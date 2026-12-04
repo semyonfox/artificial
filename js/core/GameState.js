@@ -1,7 +1,3 @@
-/**
- * GameState - Centralized state management for the Evolution Clicker game
- * Provides a clean interface for state access, validation, and persistence
- */
 
 import { config } from "./config.js";
 import { getEraAdvancementCost, getEraIndex, getMainEra } from "./data/eras.js";
@@ -20,32 +16,23 @@ export class GameState {
     this.lastSave = Date.now();
   }
 
-  /**
-   * Create the initial game state with all necessary properties
-   */
   createInitialState() {
     return {
-      // Core game properties
       schemaVersion: 2,
       currentEra: "paleolithic",
       completedBranches: [],
       gameStartTime: Date.now(),
       totalPlayTime: 0,
 
-      // Resources - organized by era for better management
       resources: this.createInitialResources(),
 
-      // monotonic counter: total amount of each resource ever produced.
-      // never decremented on consumption. feeds prestige EP calculation.
+      // ADR-0004
       lifetimeProduced: this.createInitialLifetimeProduced(),
 
-      // Workers - all worker types across eras
       workers: this.createInitialWorkers(),
 
-      // Upgrades - organized by era and status
       upgrades: this.createInitialUpgrades(),
 
-      // Progress tracking
       progression: {
         eraProgress: 0,
         totalClicks: 0,
@@ -62,7 +49,6 @@ export class GameState {
         workers: {},
       },
 
-      // Game settings
       settings: {
         autoSave: true,
         notifications: true,
@@ -70,13 +56,10 @@ export class GameState {
         fastMode: false,
       },
 
-      // Era specialization choices (reset on prestige)
       eraSpecializations: {},
 
-      // Civilization specializations (per-run; cleared on prestige reset)
       civSpecializations: {},
 
-      // Trade routes (reset on prestige)
       tradeRoutes: {
         activeRoutes: [],
         routeProgress: {},
@@ -90,25 +73,16 @@ export class GameState {
         checkInMs: eventRules.checkIntervalMs,
       },
 
-      // Wonders (persist through prestige - permanent achievements)
       wonders: {
         built: [],
       },
     };
   }
 
-  /**
-   * Initialize lifetime production counters lazily. Resources appear here only
-   * after they are produced in the current run.
-   */
   createInitialLifetimeProduced() {
     return {};
   }
 
-  /**
-   * Create initial resource state. Keep this sparse so reset/prestige does not
-   * carry old era resources as inert zero-value entries.
-   */
   createInitialResources() {
     return {
       sticks: 10,
@@ -117,17 +91,10 @@ export class GameState {
     };
   }
 
-  /**
-   * Create initial worker state. Workers are added lazily when hired so old
-   * era worker slots do not remain after prestige.
-   */
   createInitialWorkers() {
     return {};
   }
 
-  /**
-   * Create initial upgrade state
-   */
   createInitialUpgrades() {
     const upgrades = Object.values(config.eraData).flatMap((era) => era.upgrades);
     return {
@@ -136,9 +103,6 @@ export class GameState {
     };
   }
 
-  /**
-   * Normalize era keys from legacy saves or corrupted data
-   */
   normalizeEraKey(eraKey) {
     if (typeof eraKey !== "string" || eraKey.length === 0) {
       return "paleolithic";
@@ -166,24 +130,15 @@ export class GameState {
     return Object.hasOwn(config.eraData, mapped) ? mapped : "paleolithic";
   }
 
-  /**
-   * Get a copy of the current state
-   */
   getState() {
     return { ...this.data };
   }
 
-  /**
-   * Get a specific resource value
-   */
   getResource(resourceType) {
     return this.data.resources[resourceType] || 0;
   }
 
-  /**
-   * Maximum settlement population for an era. Active, offline, and prestige
-   * population grants use this same cap.
-   */
+  // active simulation, offline replay and prestige grants use the same population cap
   getPopulationCapacity(eraKey = this.data.currentEra) {
     const caps = config.balance.maxPopulationPerEra;
     let maxPop = caps[eraKey] ?? caps[getMainEra(eraKey)] ?? 50;
@@ -193,10 +148,6 @@ export class GameState {
     return Math.max(1, maxPop);
   }
 
-  /**
-   * Add resources with validation. positive amounts also bump the lifetime
-   * production counter, which is monotonic and used by prestige EP.
-   */
   addResource(resourceType, amount) {
     if (typeof amount !== "number" || isNaN(amount)) {
       console.warn(`Invalid amount for resource ${resourceType}:`, amount);
@@ -261,16 +212,10 @@ export class GameState {
     return true;
   }
 
-  /**
-   * Get lifetime produced amount for a resource (monotonic counter)
-   */
   getLifetimeProduced(resourceType) {
     return this.data.lifetimeProduced?.[resourceType] || 0;
   }
 
-  /**
-   * Check if player can afford a cost
-   */
   canAfford(costs) {
     if (!costs || typeof costs !== "object") return true;
 
@@ -279,9 +224,6 @@ export class GameState {
     });
   }
 
-  /**
-   * Spend resources if possible
-   */
   spendResources(costs) {
     if (!this.canAfford(costs)) return false;
 
@@ -293,16 +235,10 @@ export class GameState {
     return true;
   }
 
-  /**
-   * Get worker count
-   */
   getWorkerCount(workerType) {
     return this.data.workers[workerType] || 0;
   }
 
-  /**
-   * Get total assigned workers across all worker types.
-   */
   getTotalWorkers() {
     return Object.values(this.data.workers).reduce(
       (sum, count) => sum + count,
@@ -310,16 +246,10 @@ export class GameState {
     );
   }
 
-  /**
-   * Population is total settlement size; workers are assigned people within it.
-   */
   getAvailablePopulation() {
     return Math.max(0, Math.floor(this.getResource("population")) - this.getTotalWorkers());
   }
 
-  /**
-   * Keep loaded/perk-granted saves internally consistent.
-   */
   ensurePopulationForWorkers() {
     const totalWorkers = this.getTotalWorkers();
     if (totalWorkers > this.getResource("population")) {
@@ -327,11 +257,7 @@ export class GameState {
     }
   }
 
-  /**
-   * If population falls below assigned workers, remove assignments until the
-   * invariant is restored. Higher-era/later-added worker slots are reduced
-   * first so early survival jobs are the last to be removed.
-   */
+  // ADR-0003
   clampWorkersToPopulation() {
     const oldTotalWorkers = this.getTotalWorkers();
     let overflow = oldTotalWorkers - Math.floor(this.getResource("population"));
@@ -364,9 +290,6 @@ export class GameState {
     return removed;
   }
 
-  /**
-   * Release worker assignments that are not available in the active era.
-   */
   releaseWorkersOutsideEra(eraKey = this.data.currentEra, options = {}) {
     const allowedWorkers = new Set(
       (config.eraData?.[eraKey]?.workers || []).map((worker) => worker.id),
@@ -393,9 +316,6 @@ export class GameState {
     return removed;
   }
 
-  /**
-   * Add workers
-   */
   addWorker(workerType, count = 1, options = {}) {
     const oldCount = this.data.workers[workerType] || 0;
     const assignableLimit = options.allowPopulationGrant
@@ -431,16 +351,10 @@ export class GameState {
     delete this.data.achievementProgress.workers[workerType];
   }
 
-  /**
-   * Check if upgrade is unlocked
-   */
   hasUpgrade(upgradeId) {
     return this.data.upgrades[upgradeId] === true;
   }
 
-  /**
-   * Unlock an upgrade
-   */
   unlockUpgrade(upgradeId) {
     if (Object.hasOwn(this.data.upgrades, upgradeId)) {
       const wasUnlocked = this.data.upgrades[upgradeId];
@@ -455,13 +369,9 @@ export class GameState {
     return false;
   }
 
-  /**
-   * Get efficiency multiplier for a resource type
-   */
   getEfficiencyMultiplier(resourceType, upgrades = this.data.upgrades) {
     let multiplier = 1.0;
 
-    // Apply simple global upgrade bonuses
     if (upgrades.boneTools) {
       multiplier *= 2.0;
     }
@@ -470,7 +380,6 @@ export class GameState {
       multiplier *= 1 + upgrades.efficiency * 0.1;
     }
 
-    // Apply resource-specific multipliers based on unlocked upgrades
     const resourceMults = config.efficiencyMultipliers?.[resourceType];
     if (resourceMults && typeof resourceMults === "object") {
       Object.entries(resourceMults).forEach(([upgradeId, mult]) => {
@@ -492,9 +401,6 @@ export class GameState {
     return multiplier;
   }
 
-  /**
-   * Get worker food consumption rate
-   */
   getWorkerFoodConsumption() {
     const baseConsumption = config.gameVariables?.workerFoodConsumption || 1;
     const totalWorkers = Object.values(this.data.workers).reduce(
@@ -505,17 +411,11 @@ export class GameState {
     return Math.max(0, totalWorkers * baseConsumption);
   }
 
-  /**
-   * Check if the requested era is adjacent and affordable.
-   */
   canAdvanceEra(target) {
     const cost = getEraAdvancementCost(this.data.currentEra, target);
     return cost !== null && this.canAfford(cost);
   }
 
-  /**
-   * Pay for the transition, release old workers and notify listeners.
-   */
   setEra(newEra) {
     const oldEra = this.data.currentEra;
     const cost = getEraAdvancementCost(oldEra, newEra);
@@ -529,9 +429,6 @@ export class GameState {
     return true;
   }
 
-  /**
-   * Record successful manual player actions.
-   */
   recordClickAction(amount = 1) {
     const clickAmount = Number.isFinite(amount) ? amount : 1;
     const oldValue = this.data.progression.totalClicks || 0;
@@ -552,9 +449,6 @@ export class GameState {
     return newValue;
   }
 
-  /**
-   * Get total resource value (for progression tracking)
-   */
   getTotalResourceValue() {
     return Object.values(this.data.resources).reduce(
       (sum, amount) => sum + amount,
@@ -562,9 +456,6 @@ export class GameState {
     );
   }
 
-  /**
-   * Register event listener
-   */
   addListener(event, callback) {
     if (!this.listeners.has(event)) {
       this.listeners.set(event, []);
@@ -572,9 +463,6 @@ export class GameState {
     this.listeners.get(event).push(callback);
   }
 
-  /**
-   * Remove event listener
-   */
   removeListener(event, callback) {
     if (this.listeners.has(event)) {
       const callbacks = this.listeners.get(event);
@@ -585,16 +473,10 @@ export class GameState {
     }
   }
 
-  /**
-   * Remove all event listeners
-   */
   removeAllListeners() {
     this.listeners.clear();
   }
 
-  /**
-   * Notify listeners of state changes
-   */
   notifyListeners(event, data) {
     if (this.listeners.has(event)) {
       this.listeners.get(event).forEach((callback) => {
@@ -607,9 +489,6 @@ export class GameState {
     }
   }
 
-  /**
-   * Validate game state integrity
-   */
   validate() {
     const errors = [];
 
@@ -633,7 +512,6 @@ export class GameState {
     this.data.totalPlayTime = clampSafeNumber(this.data.totalPlayTime, 0, MAX_SAFE_PLAY_TIME_MS);
     this.data.lastSave = clampSafeNumber(this.data.lastSave, 0, Date.now());
 
-    // Validate current era
     const normalizedEra = this.normalizeEraKey(this.data.currentEra);
     if (normalizedEra !== this.data.currentEra) {
       errors.push(
@@ -651,7 +529,6 @@ export class GameState {
         ),
     )];
 
-    // Validate resources
     Object.entries(this.data.resources).forEach(([resource, value]) => {
       const clamped = clampSafeNumber(value, 0);
       if (clamped !== value) {
@@ -665,7 +542,6 @@ export class GameState {
       this.data.resources.population = maxPopulation;
     }
 
-    // Validate workers
     Object.entries(this.data.workers).forEach(([worker, count]) => {
       const clamped = Math.floor(clampSafeNumber(count, 0));
       if (clamped !== count) {
@@ -675,7 +551,6 @@ export class GameState {
     });
     this.clampWorkersToPopulation();
 
-    // Validate lifetimeProduced (must be non-negative numbers, monotonic)
     if (this.data.lifetimeProduced) {
       Object.entries(this.data.lifetimeProduced).forEach(([resource, value]) => {
         const clamped = clampSafeNumber(value, 0);
@@ -686,7 +561,6 @@ export class GameState {
       });
     }
 
-    // Validate progression counters without trusting imported numeric extremes.
     if (!this.data.progression || typeof this.data.progression !== "object" || Array.isArray(this.data.progression)) {
       this.data.progression = initial.progression;
     }
@@ -734,9 +608,6 @@ export class GameState {
     return errors.length === 0;
   }
 
-  /**
-   * Create the sanitized representation shared by browser save and export.
-   */
   getSaveData() {
     this.compactRunState();
     return {
@@ -745,9 +616,6 @@ export class GameState {
     };
   }
 
-  /**
-   * Save game state through the browser persistence boundary.
-   */
   save() {
     try {
       const saveData = this.getSaveData();
@@ -761,9 +629,6 @@ export class GameState {
     }
   }
 
-  /**
-   * Load game state through the browser persistence boundary.
-   */
   load() {
     try {
       const saveData = this.persistence.readSave();
@@ -777,9 +642,6 @@ export class GameState {
     }
   }
 
-  /**
-   * Load an already-parsed save object after migrating and sanitizing it.
-   */
   loadParsedSave(parsedData) {
     if (!parsedData || typeof parsedData !== "object" || Array.isArray(parsedData)) {
       throw new Error("Save data must be an object");
@@ -791,8 +653,6 @@ export class GameState {
       throw new Error(`Unsupported save schema version: ${parsedData.schemaVersion}`);
     }
 
-    // Shallow merge top-level known fields only. Unknown import keys are ignored
-    // so malformed saves cannot persist arbitrary object shapes.
     this.data = {
       ...initial,
       schemaVersion: parsedData.schemaVersion,
@@ -803,9 +663,7 @@ export class GameState {
       lastSave: parsedData.lastSave,
     };
 
-    // Deep-merge critical nested objects to preserve default keys. Resources
-    // are intentionally sparse; absent saved resources should stay absent
-    // instead of resurrecting starter resources after reload.
+    // ADR-0002
     this.data.resources = parsedData.resources && typeof parsedData.resources === "object" && !Array.isArray(parsedData.resources)
       ? { ...parsedData.resources }
       : { ...initial.resources };
@@ -825,9 +683,6 @@ export class GameState {
       ? { ...initial.settings, ...parsedData.settings }
       : { ...initial.settings };
 
-    // lifetimeProduced: merge defaults with saved values. for old saves
-    // that lack it, seed with current resource amounts so prestige math
-    // still works (best-effort migration).
     this.data.lifetimeProduced = parsedData.lifetimeProduced && typeof parsedData.lifetimeProduced === "object" && !Array.isArray(parsedData.lifetimeProduced)
       ? { ...parsedData.lifetimeProduced }
       : {};
@@ -872,11 +727,9 @@ export class GameState {
       };
     }
 
-    // Migrate legacy save structures to current model
     this.migrateLegacySave(parsedData);
     this.releaseWorkersOutsideEra(this.data.currentEra, { notify: false });
 
-    // Validate loaded state
     this.validate();
     this.loadAchievementProgress(parsedData.achievementProgress);
     this.loadEventState(parsedData.events);
@@ -953,33 +806,25 @@ export class GameState {
     }
   }
 
-  /**
-   * Migrate older save formats to current schema, preserving player progress
-   */
   migrateLegacySave(parsedData) {
     if (!parsedData || typeof parsedData !== "object") return;
 
-    // 1) unlockedUpgrades array -> boolean flags in upgrades
     if (Array.isArray(parsedData.unlockedUpgrades)) {
       parsedData.unlockedUpgrades.forEach((upgradeId) => {
         if (typeof upgradeId === "string" && Object.hasOwn(this.data.upgrades, upgradeId)) {
           this.data.upgrades[upgradeId] = true;
         }
       });
-      // Drop legacy field to avoid confusion
       delete this.data.unlockedUpgrades;
     }
 
-    // 2) Workers: legacy 'forager' -> current 'gatherer'
     if (parsedData.workers && typeof parsedData.workers.forager === "number") {
       const count = parsedData.workers.forager;
       this.data.workers.gatherer = (this.data.workers.gatherer || 0) + count;
-      // Remove legacy worker field if present
       if (this.data.workers.forager !== undefined)
         delete this.data.workers.forager;
     }
 
-    // 3) Resources: legacy rawMeat -> meat; hide -> fur
     if (parsedData.resources) {
       const r = parsedData.resources;
       if (typeof r.rawMeat === "number" && r.rawMeat > 0) {
@@ -994,15 +839,10 @@ export class GameState {
       }
     }
 
-    // 4) Eras: map legacy keys to current era ids
     const sourceEra = parsedData.currentEra || this.data.currentEra;
     this.data.currentEra = this.normalizeEraKey(sourceEra);
   }
 
-  /**
-   * Reset game state to initial values (called on prestige)
-   * Wonders persist through prestige as permanent achievements
-   */
   reset(options = {}) {
     const { preserveWonders = true } = options;
     const preservedWonders = preserveWonders && this.data.wonders
@@ -1018,9 +858,6 @@ export class GameState {
     this.notifyListeners("gameReset", this.data);
   }
 
-  /**
-   * Drop inert zero entries from sparse run-state containers.
-   */
   compactRunState() {
     Object.entries(this.data.resources || {}).forEach(([resource, value]) => {
       if (!Number.isFinite(value) || value <= 0) {
@@ -1041,9 +878,6 @@ export class GameState {
     });
   }
 
-  /**
-   * Get game statistics
-   */
   getStatistics() {
     const totalResources = Object.values(this.data.resources).reduce(
       (sum, val) => sum + val,

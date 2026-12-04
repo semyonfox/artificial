@@ -1,8 +1,3 @@
-/**
- * WonderManager - Manages wonder construction and bonuses
- * Wonders are one-time constructions that provide permanent bonuses
- * Only one wonder can be built per era
- */
 
 import { config } from "../core/config.js";
 import { getEraIndex, isEraUnlocked } from "../core/resourceUtils.js";
@@ -17,29 +12,21 @@ export class WonderManager {
     this.gameManager = gm;
   }
 
-  /**
-   * Initialize wonders from saved state
-   */
   initialize() {
     if (!this.gameState.data.wonders) {
       this.gameState.data.wonders = { built: [] };
     }
   }
 
-  /**
-   * Check if a wonder can be built
-   */
   canBuildWonder(wonderId) {
     const wonder = config.wonders[wonderId];
     if (!wonder) return { canBuild: false, reason: "Wonder not found" };
 
-    // check if already built
     const builtWonders = this.gameState.data.wonders?.built || [];
     if (builtWonders.includes(wonderId)) {
       return { canBuild: false, reason: "Already built" };
     }
 
-    // check if another wonder from same era is built
     const eraWonders = builtWonders.filter((wid) => {
       const w = config.wonders[wid];
       return w && w.era === wonder.era;
@@ -48,7 +35,6 @@ export class WonderManager {
       return { canBuild: false, reason: "Already built a wonder this era" };
     }
 
-    // check era requirement
     const { currentEra, completedBranches } = this.gameState.data;
     if (!isEraUnlocked(currentEra, wonder.era, completedBranches)) {
       return {
@@ -57,7 +43,6 @@ export class WonderManager {
       };
     }
 
-    // check civilization requirement (if any)
     if (wonder.civilization) {
       const civSpecs = this.gameState.data.civSpecializations || {};
       const hasCiv = Object.values(civSpecs).includes(wonder.civilization);
@@ -70,7 +55,6 @@ export class WonderManager {
       }
     }
 
-    // check cost
     if (!this.gameState.canAfford(wonder.cost)) {
       return { canBuild: false, reason: "Cannot afford" };
     }
@@ -78,9 +62,6 @@ export class WonderManager {
     return { canBuild: true };
   }
 
-  /**
-   * Get civilization specialization details by id
-   */
   getCivSpecDetails(civId) {
     for (const era of Object.keys(config.civSpecializations || {})) {
       const spec = config.civSpecializations[era].find((s) => s.id === civId);
@@ -89,9 +70,6 @@ export class WonderManager {
     return null;
   }
 
-  /**
-   * Build a wonder
-   */
   buildWonder(wonderId) {
     const { canBuild, reason } = this.canBuildWonder(wonderId);
     if (!canBuild) {
@@ -101,16 +79,13 @@ export class WonderManager {
 
     const wonder = config.wonders[wonderId];
 
-    // spend cost
     this.gameState.spendResources(wonder.cost);
 
-    // add to built wonders
     if (!this.gameState.data.wonders) {
       this.gameState.data.wonders = { built: [] };
     }
     this.gameState.data.wonders.built.push(wonderId);
 
-    // notify
     this.gameManager?.showNotification(
       `Built ${wonder.name}! ${wonder.description}`,
       "success",
@@ -121,15 +96,11 @@ export class WonderManager {
       description: wonder.description,
     });
 
-    // emit event for store sync
     this.gameState.notifyListeners("wonderBuilt", { wonderId, wonder });
 
     return true;
   }
 
-  /**
-   * Get bonus multiplier for a resource from all built wonders
-   */
   getWonderMultiplier(resource) {
     let multiplier = 1.0;
 
@@ -144,33 +115,24 @@ export class WonderManager {
     return multiplier;
   }
 
-  /**
-   * Check if a wonder is built
-   */
   isWonderBuilt(wonderId) {
     return this.gameState.data.wonders?.built?.includes(wonderId) || false;
   }
 
-  /**
-   * Get list of buildable wonders for current era and civilization
-   */
   getAvailableWonders() {
     const available = [];
     const { currentEra, completedBranches } = this.gameState.data;
     const civSpecs = this.gameState.data.civSpecializations || {};
 
     Object.entries(config.wonders).forEach(([wonderId, wonder]) => {
-      // show wonders from current and past eras
       if (isEraUnlocked(currentEra, wonder.era, completedBranches)) {
         const { canBuild, reason } = this.canBuildWonder(wonderId);
 
-        // filter by civilization if required
         let civMatch = true;
         if (wonder.civilization) {
           civMatch = Object.values(civSpecs).includes(wonder.civilization);
         }
 
-        // show if either no civ required, or civ matches, or already built
         if (!wonder.civilization || civMatch || this.isWonderBuilt(wonderId)) {
           available.push({
             ...wonder,
@@ -183,7 +145,6 @@ export class WonderManager {
       }
     });
 
-    // sort by era order
     available.sort((a, b) => {
       return getEraIndex(a.era) - getEraIndex(b.era);
     });
@@ -191,9 +152,6 @@ export class WonderManager {
     return available;
   }
 
-  /**
-   * Get all built wonders with their details
-   */
   getBuiltWonders() {
     const builtWonders = this.gameState.data.wonders?.built || [];
     return builtWonders.map((wonderId) => ({
@@ -202,9 +160,6 @@ export class WonderManager {
     }));
   }
 
-  /**
-   * Get wonders available for a specific era
-   */
   getWondersForEra(era) {
     return Object.entries(config.wonders)
       .filter(([_, wonder]) => wonder.era === era)
@@ -216,9 +171,6 @@ export class WonderManager {
       }));
   }
 
-  /**
-   * Check if any wonder has been built in an era
-   */
   hasWonderInEra(era) {
     const builtWonders = this.gameState.data.wonders?.built || [];
     return builtWonders.some((wid) => {
@@ -227,10 +179,6 @@ export class WonderManager {
     });
   }
 
-  /**
-   * Reset wonders (wonders persist through prestige by default, but can be reset)
-   * Note: Typically wonders should NOT reset on prestige - they're permanent achievements
-   */
   reset(includeWonders = false) {
     if (includeWonders) {
       this.gameState.data.wonders = { built: [] };

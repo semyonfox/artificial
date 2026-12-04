@@ -1,21 +1,11 @@
-// prestige scaling.
-//   points = Σ lifetime[r] × eraMult^era(r)
-//   EP = floor(log10(1 + points)^2 × coefficient)
-// squared log gives meaningful growth at all run lengths without runaway.
-// multBase is the sqrt growth factor on the prestige multiplier curve.
-// tuned target: first clean run to Industrial ≈ 50 EP, Universal ≈ 200 EP
-// when the player does meaningful production instead of pure minimum clears.
+// ADR-0004
 export const prestigeScaling = {
   eraMultBase: 2,
   coefficient: 2.0,
   multBase: 0.1,
 };
 
-// Prestige talent tree. NO era-skip perks: they were the load-bearing
-// cause of the rush meta. depth is rewarded via "mastery" perks that
-// require COMPLETING an era at least once.
 export const prestigeTalentTree = [
-  // tier 1 — early game acceleration
   {
     id: "quickStart",
     name: "Quick Start",
@@ -41,7 +31,6 @@ export const prestigeTalentTree = [
     unlockEra: null,
   },
 
-  // tier 2 — growth multipliers
   {
     id: "populationBoom",
     name: "Population Boom",
@@ -67,7 +56,6 @@ export const prestigeTalentTree = [
     unlockEra: null,
   },
 
-  // tier 3 — cost reductions (unlock at bronze)
   {
     id: "masterCrafter",
     name: "Master Crafter",
@@ -85,7 +73,6 @@ export const prestigeTalentTree = [
     unlockEra: "bronze",
   },
 
-  // tier 4 — advanced
   {
     id: "culturalMemory",
     name: "Cultural Memory",
@@ -103,8 +90,6 @@ export const prestigeTalentTree = [
     unlockEra: "renaissance",
   },
 
-  // tier 5 — era mastery. require having COMPLETED (advanced past) the era.
-  // each gives +50% production to that era's signature resources, every run.
   {
     id: "paleolithicMastery",
     name: "Paleolithic Mastery",
@@ -234,7 +219,6 @@ export const prestigeTalentTree = [
     requiresCompletedEra: "universal",
   },
 
-  // tier 6 — deep production / endgame. gated on lifetime EP earned.
   {
     id: "compoundGrowth",
     name: "Compound Growth",
@@ -261,7 +245,6 @@ export const prestigeTalentTree = [
   },
 ];
 
-// resources buffed by each era-mastery perk
 export const eraMasteryResources = {
   copperAgeMastery: ["crucibles", "copperIngots"],
   paleolithicMastery: [

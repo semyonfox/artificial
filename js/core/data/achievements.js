@@ -54,7 +54,6 @@ function specializationEndings(stateKey, choicesByEra, field, prefix, icon) {
 }
 
 export const achievements = [
-  // actions, population, workers and upgrades
   { category: "milestones", id: "firstClick", name: "First Steps", description: "Perform your first action", icon: "👆", check: (d) => d.progression.totalClicks >= 1 },
   { category: "milestones", id: "click100", name: "Busy Hands", description: "Perform 100 actions", icon: "🖐️", check: (d) => d.progression.totalClicks >= 100 },
   { category: "milestones", id: "click1000", name: "Tireless", description: "Perform 1,000 actions", icon: "💪", check: (d) => d.progression.totalClicks >= 1000 },
@@ -71,7 +70,6 @@ export const achievements = [
   { category: "milestones", id: "upgrades5", name: "Researcher", description: "Purchase 5 upgrades", icon: "🔬", check: (d) => Object.values(d.upgrades).filter(Boolean).length >= 5 },
   { category: "milestones", id: "upgrades15", name: "Polymath", description: "Purchase 15 upgrades", icon: "🎓", check: (d) => Object.values(d.upgrades).filter(Boolean).length >= 15 },
 
-  // reaching each era in the ladder
   { category: "eras", id: "eraNeolithic", name: "Agricultural Revolution", description: "Reach the Neolithic Era", icon: "🌾", era: "neolithic", check: reachedEra },
   { category: "eras", id: "eraBronze", name: "Age of Metal", description: "Reach the Bronze Age", icon: "🔨", era: "bronze", check: reachedEra },
   { category: "eras", id: "eraIron", name: "Iron Will", description: "Reach the Iron Age", icon: "⛓️", era: "iron", check: reachedEra },
@@ -87,11 +85,9 @@ export const achievements = [
   { category: "eras", id: "eraGalactic", name: "Galactic Civilisation", description: "Reach the Galactic Era", icon: "🌌", era: "galactic", check: reachedEra },
   { category: "eras", id: "eraUniversal", name: "Transcendence", description: "Reach the Universal Era", icon: "🌀", era: "universal", check: reachedEra },
 
-  // optional branch eras
   { category: "eras", id: "firstCast", name: "First Cast", description: "Cast your first copper ingot in the Copper Age", icon: "🟠", resource: "copperIngots", check: (d, { resource }) => (d.lifetimeProduced[resource] || 0) >= 1 },
   { category: "eras", id: "intoBronze", name: "Into Bronze", description: "Rejoin the main ladder through the Copper Age", icon: "🏺", era: "chalcolithic", check: (d, { era }) => d.completedBranches.includes(era) || d.prestige?.completedEras.includes(era) },
 
-  // cooking and keeping input-consuming workers supplied
   { category: "production", id: "firstCook", name: "Chef", description: "Cook your first meat", icon: "🍳", resource: "cookedMeat", check: (d, { resource }) => (d.resources[resource] || 0) >= 1 },
   {
     id: "firstFedChain",
@@ -110,7 +106,6 @@ export const achievements = [
     check: (data) => data.achievementProgress.longestFedChainMs >= 600_000,
   },
 
-  // establish trade routes, including all routes in one run
   {
     id: "firstTradeRoute",
     category: "trade",
@@ -137,7 +132,6 @@ export const achievements = [
     check: (_, __, systems) => routes.every(({ id }) => systems?.tradeRouteManager?.isRouteActive(id)),
   },
 
-  // permanent wonders and civilisation-specific construction
   {
     id: "firstWonder",
     category: "wonders",
@@ -155,7 +149,6 @@ export const achievements = [
     check: (data) => data.wonders.built.some((id) => wonders[id]?.civilization),
   },
 
-  // prestige resets, era mastery and lifetime EP
   { category: "prestige", id: "firstPrestige", name: "Time Loop", description: "Prestige for the first time", icon: "🔄", check: (d) => (d.prestige?.totalResets || 0) >= 1 },
   { category: "prestige", id: "prestige5", name: "Eternal Return", description: "Prestige 5 times", icon: "♾️", check: (d) => (d.prestige?.totalResets || 0) >= 5 },
   {
@@ -175,7 +168,6 @@ export const achievements = [
     check: (data) => data.prestige?.lifetimeEP >= points,
   })),
 
-  // reach Bronze by hand and recover a starving worker group
   {
     id: "bronzeByHand",
     category: "challenges",
@@ -195,7 +187,6 @@ export const achievements = [
     check: (data) => data.achievementProgress.starvationRecovered,
   },
 
-  // after Universal, master all eras, fill every wonder slot and keep producing
   {
     id: "masterOfEras",
     category: "lateGame",
@@ -247,7 +238,6 @@ export const achievements = [
       (data.prestige?.achievementProduction?.[resource] || 0) >= lifetimeTarget,
   })),
 
-  // take an existing civilisation or era path through Universal production
   ...specializationEndings("civSpecializations", civSpecializations, "civilization", "endingCiv_", "🏛️"),
   ...specializationEndings("eraSpecializations", eraSpecializations, "specialization", "endingPath_", "🧭"),
 ];

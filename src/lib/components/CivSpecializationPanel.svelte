@@ -17,8 +17,6 @@
   let nextCivSpecialization = $derived($gameStore.nextCivSpecialization);
   let hasCivContent = $derived(civSpecs.length > 0 || Boolean(chosenCiv) || $gameStore.hasCivSpecialization);
 
-  // era specializations moved here from PrestigePanel: they are mid-run
-  // choices, not prestige mechanics
   let eraSpecs = $derived($gameStore.eraSpecializationChoices);
   let chosenSpec = $derived($gameStore.currentEraSpecialization);
 

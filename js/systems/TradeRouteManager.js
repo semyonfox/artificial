@@ -1,17 +1,10 @@
-/**
- * TradeRouteManager - Manages trade route mechanics
- * Trade routes unlock cross-civilization technologies and provide passive bonuses
- */
 
 import { config } from "../core/config.js";
 import { getEventChoice } from "../core/data/events.js";
 import { ROUTE_INTERVAL_MS } from "../core/data/tradeRoutes.js";
 import { hasAnyCivSpecialization, isEraUnlocked } from "../core/resourceUtils.js";
 
-// a route's whole lifecycle lives in gameState.data.tradeRoutes: activeRoutes
-// says it is established and routeProgress[id] is its clock towards the next
-// payout. nothing is held here, so load, import, reset and prestige cannot
-// leave an established route without a clock
+// ADR-0001
 export class TradeRouteManager {
   constructor(gameState) {
     this.gameState = gameState;
@@ -22,20 +15,15 @@ export class TradeRouteManager {
     this.gameManager = gm;
   }
 
-  /**
-   * Check if a trade route can be unlocked
-   */
   canUnlockRoute(routeId) {
     const route = config.tradeRoutes[routeId];
     if (!route) return { canUnlock: false, reason: "Route not found" };
 
-    // check if already active
     const activeRoutes = this.gameState.data.tradeRoutes?.activeRoutes || [];
     if (activeRoutes.includes(routeId)) {
       return { canUnlock: false, reason: "Route already established" };
     }
 
-    // check era requirement
     const { currentEra, completedBranches } = this.gameState.data;
     if (!isEraUnlocked(currentEra, route.unlockEra, completedBranches)) {
       return {
@@ -44,7 +32,6 @@ export class TradeRouteManager {
       };
     }
 
-    // check civilization requirement (if any)
     if (route.unlockCivs && route.unlockCivs.length > 0) {
       const civSpecs = this.gameState.data.civSpecializations || {};
       const hasCiv = hasAnyCivSpecialization(civSpecs, route.unlockCivs);
@@ -56,7 +43,6 @@ export class TradeRouteManager {
       }
     }
 
-    // check cost
     if (!this.gameState.canAfford(route.cost)) {
       return { canUnlock: false, reason: "Cannot afford" };
     }
@@ -64,9 +50,6 @@ export class TradeRouteManager {
     return { canUnlock: true };
   }
 
-  /**
-   * Establish a trade route
-   */
   establishRoute(routeId) {
     const { canUnlock, reason } = this.canUnlockRoute(routeId);
     if (!canUnlock) {
@@ -76,14 +59,12 @@ export class TradeRouteManager {
 
     const route = config.tradeRoutes[routeId];
 
-    // spend cost
     this.gameState.spendResources(route.cost);
 
     const { activeRoutes, routeProgress } = this.gameState.data.tradeRoutes;
     activeRoutes.push(routeId);
     routeProgress[routeId] = 0;
 
-    // notify
     this.gameManager?.showNotification(
       `Established ${route.name}! ${route.description}`,
       "success",
@@ -94,7 +75,6 @@ export class TradeRouteManager {
       description: route.description,
     });
 
-    // emit event for store sync
     this.gameState.notifyListeners("tradeRouteEstablished", { routeId, route });
 
     return true;
@@ -107,9 +87,6 @@ export class TradeRouteManager {
     );
   }
 
-  /**
-   * Pay out every route production that came due in deltaTime ms
-   */
   update(deltaTime) {
     const activeEvent = this.gameState.data.events.active;
     const { activeRoutes, routeProgress } = this.gameState.data.tradeRoutes;
@@ -127,18 +104,12 @@ export class TradeRouteManager {
     }
   }
 
-  /**
-   * Check if a route is active
-   */
   isRouteActive(routeId) {
     return (
       this.gameState.data.tradeRoutes?.activeRoutes?.includes(routeId) || false
     );
   }
 
-  /**
-   * Get bonus multiplier for a resource from all active trade routes
-   */
   getRouteMultiplier(resource) {
     let multiplier = 1.0;
 
@@ -153,9 +124,6 @@ export class TradeRouteManager {
     return multiplier;
   }
 
-  /**
-   * Get list of available (unlockable) routes for current game state
-   */
   getAvailableRoutes() {
     const available = [];
     const { currentEra, completedBranches } = this.gameState.data;
@@ -176,9 +144,6 @@ export class TradeRouteManager {
     return available;
   }
 
-  /**
-   * Get all active routes with their details
-   */
   getActiveRoutes() {
     const activeRoutes = this.gameState.data.tradeRoutes?.activeRoutes || [];
     return activeRoutes.map((routeId) => ({
@@ -187,9 +152,6 @@ export class TradeRouteManager {
     }));
   }
 
-  /**
-   * Reset trade routes (called on prestige)
-   */
   reset() {
     this.gameState.data.tradeRoutes = { activeRoutes: [], routeProgress: {} };
   }

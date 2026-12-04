@@ -1,11 +1,4 @@
-// time-accurate playthrough simulator for balance work
-//
-// drives the real GameManager on a virtual clock so worker intervals, click
-// cooldowns, population growth, events and trade routes all run at their real
-// rates. a scripted player clicks at a human pace, buys what it can afford and
-// advances as soon as the era allows it.
-//
-//   node scripts/simulate-play.js [--seeds 5] [--cps 2] [--hours 6] [--branch chalcolithic] [--verbose]
+// ADR-0003
 
 import { parseArgs } from "node:util";
 
@@ -19,7 +12,6 @@ const { values: args } = parseArgs({
     // worst case: drop every carried-over resource on era entry so each era
     // has to bootstrap from its starter pack alone
     wipe: { type: "boolean", default: false },
-    // prestige after each run, buy affordable perks and play again
     runs: { type: "string", default: "1" },
     branch: { type: "string" },
   },
@@ -32,7 +24,6 @@ const STALL_MINUTES = Number(args.stall);
 const RUNS = Number(args.runs);
 const TICK_MS = 250;
 
-// virtual clock ------------------------------------------------------------
 
 let now = 1_700_000_000_000;
 let nextTimerId = 1;
@@ -113,7 +104,6 @@ function getTargetEra(manager) {
   return branch?.parentEra === era ? branch.id : manager.getNextEra(era);
 }
 
-// scripted player ----------------------------------------------------------
 
 function upgradeCost(manager, upgrade) {
   const mult =
@@ -122,7 +112,6 @@ function upgradeCost(manager, upgrade) {
   return scaleCost(upgrade.cost, mult);
 }
 
-// resources the player is currently short of, weighted towards advancing
 function wantedResources(manager) {
   const state = manager.gameState;
   const era = manager.getCurrentEraData();
@@ -234,7 +223,6 @@ function snapshot(manager) {
   };
 }
 
-// logs the minute each advancement requirement is first met in an era
 const metAt = new Map();
 function traceRequirements(manager, eraStartedAt) {
   const era = manager.gameState.data.currentEra;

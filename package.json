@@ -10,6 +10,7 @@
 		"build": "vite build",
 		"test": "node --test",
 		"check": "pnpm test && pnpm build",
+		"check:comments": "node scripts/check-comments.js",
 		"check:size": "node scripts/check-token-size.js --all",
 		"validate:config": "node --test tests/configIntegrity.test.js",
 		"simulate": "node scripts/simulate-play.js",

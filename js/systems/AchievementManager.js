@@ -1,6 +1,3 @@
-/**
- * Achievement Manager - Tracks milestones and awards achievements
- */
 
 import { config } from '../core/config.js';
 
@@ -15,9 +12,6 @@ export class AchievementManager {
 		this.gameManager = gameManager;
 	}
 
-	/**
-	 * Called from game loop. Checks achievements every 2 seconds.
-	 */
 	update(deltaTime) {
 		this.checkAccum += deltaTime;
 		if (this.checkAccum < 2000) return;
@@ -57,9 +51,6 @@ export class AchievementManager {
 		this.gameState.notifyListeners('achievementUnlocked', achievement);
 	}
 
-	/**
-	 * Get all achievements with their unlock status
-	 */
 	getAllAchievements() {
 		const unlocked = this.gameState.data.progression.achievements;
 		return config.achievements.map(({ id, category, name, description, icon }) => ({

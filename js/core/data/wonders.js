@@ -1,6 +1,4 @@
-// Wonders - one-time constructions with permanent bonuses, one per era
 export const wonders = {
-  // Bronze Age
   greatPyramid: {
     id: "greatPyramid",
     name: "Great Pyramid of Giza",
@@ -31,7 +29,6 @@ export const wonders = {
     bonuses: { bronze: 2.0, art: 1.5 },
     historical: "Discovered 1986, dated to ~1200 BCE",
   },
-  // Classical Era
   parthenon: {
     id: "parthenon",
     name: "Parthenon",
@@ -72,7 +69,6 @@ export const wonders = {
     bonuses: { cities: 2.0, trade: 1.5 },
     historical: "Built 518-465 BCE by Darius and Xerxes",
   },
-  // Medieval Era
   hagiaSophia: {
     id: "hagiaSophia",
     name: "Hagia Sophia",
@@ -123,7 +119,6 @@ export const wonders = {
     bonuses: { mathematics: 2.0, agriculture: 1.5 },
     historical: "Peak construction 600-1000 CE",
   },
-  // Renaissance
   stPeters: {
     id: "stPeters",
     name: "St. Peter's Basilica",
@@ -144,7 +139,6 @@ export const wonders = {
     bonuses: { grain: 1.5, religion: 1.5 },
     historical: "The original altar was completed in 1420 under the Yongle Emperor",
   },
-  // Enlightenment
   versailles: {
     id: "versailles",
     name: "Palace of Versailles",
@@ -155,7 +149,6 @@ export const wonders = {
     bonuses: { art: 2.0, academies: 1.5 },
     historical: "Built 1661-1715 under Louis XIV",
   },
-  // Industrial
   crystalPalace: {
     id: "crystalPalace",
     name: "Crystal Palace",
@@ -166,7 +159,6 @@ export const wonders = {
     bonuses: { factories: 1.5, engineering: 2.0 },
     historical: "Built 1851 for the Great Exhibition",
   },
-  // Electric
   eiffelTower: {
     id: "eiffelTower",
     name: "Eiffel Tower",
@@ -177,7 +169,6 @@ export const wonders = {
     bonuses: { engineering: 2.0, massProduction: 1.5 },
     historical: "Built 1887-1889 for World Fair",
   },
-  // Atomic
   hooverDam: {
     id: "hooverDam",
     name: "Hoover Dam",
@@ -188,7 +179,6 @@ export const wonders = {
     bonuses: { electricity: 2.0, nuclear: 1.3 },
     historical: "Built 1931-1936, powers the American Southwest",
   },
-  // Information
   internetBackbone: {
     id: "internetBackbone",
     name: "Internet Backbone",
@@ -199,7 +189,6 @@ export const wonders = {
     bonuses: { internet: 2.5, data: 2.0 },
     historical: "ARPANET evolved into global internet by 1990s",
   },
-  // Space
   iss: {
     id: "iss",
     name: "International Space Station",
@@ -210,7 +199,6 @@ export const wonders = {
     bonuses: { spaceStations: 2.0, fusion: 1.5 },
     historical: "Launched 1998, continuously inhabited since 2000",
   },
-  // Galactic
   dysonSwarmAlpha: {
     id: "dysonSwarmAlpha",
     name: "Dyson Swarm Alpha",
@@ -221,7 +209,6 @@ export const wonders = {
     bonuses: { dysonSpheres: 2.0, electricity: 3.0 },
     historical: "Theoretical concept by Freeman Dyson (1960)",
   },
-  // Universal
   realityForge: {
     id: "realityForge",
     name: "Reality Forge",

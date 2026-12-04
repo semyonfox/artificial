@@ -13,8 +13,6 @@
       $gameStore.prestige?.completedEras.includes('universal'),
   );
 
-  // one hint at a time: the tutorial early on, then whatever is holding
-  // population back
   let hint = $derived.by(() => {
     const upgrades = $gameStore.upgrades;
     if ($gameStore.currentEra === 'paleolithic') {

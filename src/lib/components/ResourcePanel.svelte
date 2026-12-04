@@ -39,7 +39,6 @@
           if (!needed) return false;
         }
         if (key === 'fire') return false;
-        // only show resources relevant to current or past eras
         return relevantResources.has(key);
       })
       .map(([key, value]) => balanceView(key, value))
