@@ -3,6 +3,7 @@ import { config } from "./config.js";
 import { getEraAdvancementCost, getEraIndex, getMainEra } from "./data/eras.js";
 import { eventRules, getEvent, getEventChoice } from "./data/events.js";
 import { loadTradeRoutes } from "./loadTradeRoutes.js";
+import { parseAchievements, parseWonders } from "./saveUnlocks.js";
 import { BrowserSaveAdapter } from "./BrowserSaveAdapter.js";
 
 const MAX_SAFE_STATE_VALUE = 1_000_000_000_000;
@@ -679,6 +680,7 @@ export class GameState {
     this.data.progression = parsedData.progression && typeof parsedData.progression === "object" && !Array.isArray(parsedData.progression)
       ? { ...initial.progression, ...parsedData.progression }
       : { ...initial.progression };
+    this.data.progression.achievements = parseAchievements(this.data.progression.achievements);
     this.data.settings = parsedData.settings && typeof parsedData.settings === "object" && !Array.isArray(parsedData.settings)
       ? { ...initial.settings, ...parsedData.settings }
       : { ...initial.settings };
@@ -721,11 +723,7 @@ export class GameState {
     if (parsedData.tradeRoutes && typeof parsedData.tradeRoutes === "object" && !Array.isArray(parsedData.tradeRoutes)) {
       this.data.tradeRoutes = loadTradeRoutes(parsedData.tradeRoutes);
     }
-    if (parsedData.wonders && typeof parsedData.wonders === "object" && !Array.isArray(parsedData.wonders)) {
-      this.data.wonders = {
-        built: Array.isArray(parsedData.wonders.built) ? [...parsedData.wonders.built] : [],
-      };
-    }
+    this.data.wonders.built = parseWonders(parsedData.wonders?.built);
 
     this.migrateLegacySave(parsedData);
     this.releaseWorkersOutsideEra(this.data.currentEra, { notify: false });

@@ -3,6 +3,7 @@
   "js/core/GameState.js": 4,
   "js/core/data/achievements.js": 1,
   "js/core/data/specializations.js": 1,
+  "js/core/saveUnlocks.js": 1,
   "js/core/validateConfig.js": 1,
   "js/systems/EventManager.js": 2,
   "js/systems/OfflineManager.js": 4,

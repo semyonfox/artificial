@@ -6,6 +6,7 @@ import { BrowserSaveAdapter } from '../js/core/BrowserSaveAdapter.js';
 import { GameState } from '../js/core/GameState.js';
 import { config } from '../js/core/config.js';
 import { PrestigeManager } from '../js/systems/PrestigeManager.js';
+import { WonderManager } from '../js/systems/WonderManager.js';
 import { makeStorage, replaceGlobal, withMutedConsole } from './helpers/saveTestHelpers.js';
 
 function encodeSave(save) {
@@ -103,6 +104,21 @@ test('importSave migrates old save fields before persistence', () => {
   assert.equal(persisted.workers.gatherer, 1);
   assert.equal(persisted.upgrades.fireControl, true);
   assert.equal(Object.hasOwn(persisted.workers, 'forager'), false);
+});
+
+test('importSave preserves each known unlock once before applying wonder bonuses', () => {
+  const { manager, storage } = makeImportHarness();
+  assert.equal(manager.importSave(encodeSave({
+    schemaVersion: 2,
+    progression: { achievements: ['firstClick', null, 'firstClick', 'oldUnknownId', 'eraUniversal'] },
+    wonders: { built: ['greatPyramid', ['greatPyramid'], 'greatPyramid', 'oldUnknownId', 'parthenon'] },
+  })), true);
+
+  const wonders = new WonderManager(manager.gameState);
+  assert.equal(wonders.getWonderMultiplier('engineering'), 2);
+  const persisted = JSON.parse(storage.getItem(config.storage.saveKey));
+  assert.deepEqual(persisted.wonders.built, ['greatPyramid', 'parthenon']);
+  assert.deepEqual(persisted.progression.achievements, ['firstClick', 'eraUniversal']);
 });
 
 test('older saves keep coins and default to zero clay tokens', () => {
