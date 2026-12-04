@@ -5,36 +5,21 @@
 
 import { config } from "../core/config.js";
 import { getEventChoice } from "../core/data/events.js";
+import { ROUTE_INTERVAL_MS } from "../core/data/tradeRoutes.js";
 import { hasAnyCivSpecialization, isEraUnlocked } from "../core/resourceUtils.js";
 
-export const ROUTE_INTERVAL_MS = 10000;
-
+// a route's whole lifecycle lives in gameState.data.tradeRoutes: activeRoutes
+// says it is established and routeProgress[id] is its clock towards the next
+// payout. nothing is held here, so load, import, reset and prestige cannot
+// leave an established route without a clock
 export class TradeRouteManager {
   constructor(gameState) {
     this.gameState = gameState;
     this.gameManager = null;
-    // elapsed time towards the next payout per producing route, advanced by
-    // GameManager.update rather than a timer of its own
-    this.routeTimers = new Map();
   }
 
   setGameManager(gm) {
     this.gameManager = gm;
-  }
-
-  /**
-   * Initialize trade routes from saved state
-   */
-  initialize() {
-    if (!this.gameState.data.tradeRoutes) {
-      this.gameState.data.tradeRoutes = { activeRoutes: [], routeProgress: {} };
-    }
-
-    // restart production timers for active routes
-    const activeRoutes = this.gameState.data.tradeRoutes.activeRoutes || [];
-    activeRoutes.forEach((routeId) => {
-      this.startRouteProduction(routeId);
-    });
   }
 
   /**
@@ -94,14 +79,9 @@ export class TradeRouteManager {
     // spend cost
     this.gameState.spendResources(route.cost);
 
-    // add to active routes
-    if (!this.gameState.data.tradeRoutes) {
-      this.gameState.data.tradeRoutes = { activeRoutes: [], routeProgress: {} };
-    }
-    this.gameState.data.tradeRoutes.activeRoutes.push(routeId);
-
-    // start production
-    this.startRouteProduction(routeId);
+    const { activeRoutes, routeProgress } = this.gameState.data.tradeRoutes;
+    activeRoutes.push(routeId);
+    routeProgress[routeId] = 0;
 
     // notify
     this.gameManager?.showNotification(
@@ -120,16 +100,6 @@ export class TradeRouteManager {
     return true;
   }
 
-  /**
-   * Start passive production for a trade route
-   */
-  startRouteProduction(routeId) {
-    const route = config.tradeRoutes[routeId];
-    if (!route || !route.produces) return;
-
-    this.routeTimers.set(routeId, 0);
-  }
-
   calculateRouteProduction(routeId, activeEvent = this.gameState.data.events.active) {
     const multiplier = activeEvent ? (getEventChoice(activeEvent).routeMultiplier ?? 1) : 1;
     return Object.entries(config.tradeRoutes[routeId]?.produces || {}).map(
@@ -142,12 +112,9 @@ export class TradeRouteManager {
    */
   update(deltaTime) {
     const activeEvent = this.gameState.data.events.active;
-    for (const [routeId, elapsed] of [...this.routeTimers]) {
-      if (!this.isRouteActive(routeId)) {
-        this.routeTimers.delete(routeId);
-        continue;
-      }
-      let remaining = elapsed + deltaTime;
+    const { activeRoutes, routeProgress } = this.gameState.data.tradeRoutes;
+    for (const routeId of activeRoutes) {
+      let remaining = (routeProgress[routeId] ?? 0) + deltaTime;
       if (remaining >= ROUTE_INTERVAL_MS) {
         const production = this.calculateRouteProduction(routeId, activeEvent);
         for (; remaining >= ROUTE_INTERVAL_MS; remaining -= ROUTE_INTERVAL_MS) {
@@ -156,7 +123,7 @@ export class TradeRouteManager {
           }
         }
       }
-      this.routeTimers.set(routeId, remaining);
+      routeProgress[routeId] = remaining;
     }
   }
 
@@ -224,16 +191,6 @@ export class TradeRouteManager {
    * Reset trade routes (called on prestige)
    */
   reset() {
-    this.routeTimers.clear();
-
-    // reset state
     this.gameState.data.tradeRoutes = { activeRoutes: [], routeProgress: {} };
-  }
-
-  /**
-   * Stop all route production
-   */
-  destroy() {
-    this.routeTimers.clear();
   }
 }

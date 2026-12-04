@@ -1,7 +1,7 @@
 import { config } from "../../../js/core/config.js";
 import { getEraAdvancementCost, getNextEra, isEraUnlocked } from "../../../js/core/data/eras.js";
 import { getPopulationSupportResources } from "../../../js/core/resourceUtils.js";
-import { ROUTE_INTERVAL_MS } from "../../../js/systems/TradeRouteManager.js";
+import { ROUTE_INTERVAL_MS } from "../../../js/core/data/tradeRoutes.js";
 import { formatCivName, formatResourceName, getRelevantResources } from "./gameFormatting.js";
 
 function getSuggestions(manager, resource, workers) {

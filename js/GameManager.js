@@ -271,8 +271,6 @@ export class GameManager {
     this.systems.tradeRouteManager.setGameManager(this);
     this.systems.wonderManager.setGameManager(this);
 
-    // Initialize new systems
-    this.systems.tradeRouteManager.initialize();
     this.systems.wonderManager.initialize();
   }
 
@@ -1236,11 +1234,6 @@ export class GameManager {
     // Stop worker automation
     if (this.systems.workerManager) {
       this.systems.workerManager.stopAllWorkers();
-    }
-
-    // Stop trade route timers
-    if (this.systems.tradeRouteManager) {
-      this.systems.tradeRouteManager.destroy();
     }
 
     this.systems.offlineManager?.destroy();
