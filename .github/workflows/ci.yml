@@ -32,5 +32,11 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Verify
         run: pnpm run check
+      - name: Simulate play
+        run: pnpm simulate
+      - name: Simulate play from starter packs only
+        run: pnpm simulate --wipe
+      - name: Simulate play across prestige runs
+        run: pnpm simulate --runs 4
       - name: Validate deploy contract
         run: bash scripts/validate-deploy-contract.sh
