@@ -6,56 +6,10 @@ import { BrowserSaveAdapter } from '../js/core/BrowserSaveAdapter.js';
 import { GameState } from '../js/core/GameState.js';
 import { config } from '../js/core/config.js';
 import { PrestigeManager } from '../js/systems/PrestigeManager.js';
+import { makeStorage, replaceGlobal, withMutedConsole } from './helpers/saveTestHelpers.js';
 
 function encodeSave(save) {
   return Buffer.from(JSON.stringify(save), 'utf8').toString('base64');
-}
-
-function makeStorage() {
-  const values = new Map();
-  return {
-    getItem(key) {
-      return values.has(key) ? values.get(key) : null;
-    },
-    setItem(key, value) {
-      values.set(key, String(value));
-    },
-    removeItem(key) {
-      values.delete(key);
-    },
-    clear() {
-      values.clear();
-    }
-  };
-}
-
-function replaceGlobal(key, value) {
-  const descriptor = Object.getOwnPropertyDescriptor(globalThis, key);
-  Object.defineProperty(globalThis, key, {
-    configurable: true,
-    writable: true,
-    value,
-  });
-  return () => {
-    if (descriptor) {
-      Object.defineProperty(globalThis, key, descriptor);
-    } else {
-      delete globalThis[key];
-    }
-  };
-}
-
-async function withMutedConsole(run) {
-  const originalError = console.error;
-  const originalWarn = console.warn;
-  console.error = () => {};
-  console.warn = () => {};
-  try {
-    return await run();
-  } finally {
-    console.error = originalError;
-    console.warn = originalWarn;
-  }
 }
 
 function makeImportHarness({ confirmAction = () => true } = {}) {
@@ -361,79 +315,6 @@ test('restoreImportBackup validates and restores the prior run and offline times
   assert.equal(manager.restoreImportBackup(), false);
 });
 
-test('local saves reject future schemas before changing the active run', () =>
-  withMutedConsole(() => {
-    const storage = makeStorage();
-    const restoreLocalStorage = replaceGlobal('localStorage', storage);
-    try {
-    storage.setItem(config.storage.saveKey, JSON.stringify({
-      schemaVersion: 999,
-      currentEra: 'neolithic',
-      resources: { sticks: 999 },
-    }));
-
-    const state = new GameState();
-    assert.equal(state.load(), false);
-    assert.equal(state.data.currentEra, 'paleolithic');
-    assert.equal(state.getResource('sticks'), 10);
-    } finally {
-      restoreLocalStorage();
-    }
-  }));
-
-test('exportSave serializes the current in-memory state', async () => {
-  const manager = Object.create(GameManager.prototype);
-  manager.gameState = new GameState();
-  manager.persistence = manager.gameState.persistence;
-  manager.gameState.data.resources.sticks = 999;
-  const notifications = [];
-  manager.showNotification = (message, type) => notifications.push({ message, type });
-
-  let exported = null;
-  const restoreNavigator = replaceGlobal('navigator', {
-    clipboard: { writeText: async (value) => { exported = value; } },
-  });
-  const restoreBtoa = replaceGlobal(
-    'btoa',
-    (value) => Buffer.from(value, 'utf8').toString('base64'),
-  );
-
-  try {
-    await manager.exportSave();
-
-    const exportedSave = JSON.parse(Buffer.from(exported, 'base64').toString('utf8'));
-    assert.equal(exportedSave.resources.sticks, 999);
-    assert.deepEqual(notifications.at(-1), {
-      message: 'Save copied. A selectable copy is also available in Export.',
-      type: 'success',
-    });
-  } finally {
-    restoreBtoa();
-    restoreNavigator();
-  }
-});
-
-test('exportSave returns a usable export when clipboard writes are rejected', async () => {
-  const manager = Object.create(GameManager.prototype);
-  manager.gameState = new GameState();
-  manager.persistence = manager.gameState.persistence;
-  const notifications = [];
-  manager.showNotification = (message, type) => notifications.push({ message, type });
-
-  const restoreNavigator = replaceGlobal('navigator', {
-    clipboard: { writeText: () => Promise.reject(new Error('blocked')) },
-  });
-  await withMutedConsole(async () => {
-    try {
-      const fallback = await manager.exportSave();
-      assert.deepEqual(JSON.parse(atob(fallback)).resources, manager.gameState.data.resources);
-      assert.deepEqual(notifications.at(-1), { message: 'Clipboard unavailable. Select and copy the export below, or download it.', type: 'warning' });
-    } finally {
-      restoreNavigator();
-    }
-  });
-});
-
 test('click action cooldowns are enforced outside the UI', () => {
   const manager = Object.create(GameManager.prototype);
   manager.actionCooldowns = new Map();
@@ -453,39 +334,6 @@ test('click action cooldowns are enforced outside the UI', () => {
   assert.equal(manualActions, 1);
 
   manager.clearActionCooldowns();
-});
-
-
-test('startup preserves corrupt and future-version saves before starting any timers', async () => {
-  await withMutedConsole(async () => {
-    for (const raw of ['{invalid', '', JSON.stringify({ schemaVersion: 9999, privateFixture: 'never transmit' })]) {
-      const storage = makeStorage();
-      storage.setItem(config.storage.saveKey, raw);
-      const manager = new GameManager(new BrowserSaveAdapter({ storage }));
-      await assert.rejects(manager.initPromise, /Stored save could not be loaded/);
-      assert.equal(manager.startupIssue, 'save');
-      assert.equal(manager.rejectedSave, raw);
-      assert.equal(storage.getItem(config.storage.saveKey), raw);
-      assert.equal(manager.initialized, false);
-      assert.deepEqual(manager.systems, {});
-      assert.equal(manager.autoSaveInterval, undefined);
-      assert.equal(manager.gameLoopId, null);
-      manager.destroy();
-    }
-  });
-});
-
-test('unreadable storage stops startup without writes or game timers', async () => {
-  await withMutedConsole(async () => {
-    let writes = 0;
-    const storage = { getItem() { throw new Error('blocked'); }, setItem() { writes++; } };
-    const manager = new GameManager(new BrowserSaveAdapter({ storage }));
-    await assert.rejects(manager.initPromise, /Save storage is unavailable/);
-    assert.equal(manager.startupIssue, 'storage');
-    assert.equal(writes, 0);
-    assert.deepEqual(manager.systems, {});
-    manager.destroy();
-  });
 });
 
 test('import result distinguishes repeated validation failure from cancellation', () => {
