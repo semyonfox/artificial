@@ -50,6 +50,18 @@ test('resource tiers match the first era where each displayed resource appears',
   for (const [resource, firstEra] of firstEraByResource) {
     assert.equal(config.resourceEra[resource], firstEra, `${resource} has the wrong era tier`);
   }
+
+  // ADR-0004
+  const currencies = new Set(Object.values(config.currenciesByEra).map(({ id }) => id));
+  for (const route of Object.values(config.tradeRoutes)) {
+    for (const resource of Object.keys(route.produces)) {
+      if (firstEraByResource.has(resource) || currencies.has(resource)) continue;
+      const routeEras = Object.values(config.tradeRoutes)
+        .filter(({ produces }) => resource in produces)
+        .map(({ unlockEra }) => config.eraOrder.indexOf(unlockEra));
+      assert.ok(routeEras.includes(config.resourceEra[resource]), `${resource} should use the era of a route that produces it`);
+    }
+  }
 });
 
 test('each playable era has one canonical definition', () => {
