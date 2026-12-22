@@ -36,9 +36,7 @@ export class AchievementManager {
 		}
 
 		if (changed) {
-			this.gameState.notifyListeners('achievementChange', {
-				achievements: this.getAllAchievements(),
-			});
+			this.gameState.notifyListeners('achievementChange');
 		}
 	}
 
@@ -61,13 +59,5 @@ export class AchievementManager {
 			icon,
 			unlocked: unlocked.includes(id),
 		}));
-	}
-
-	getUnlockedCount() {
-		return this.gameState.data.progression.achievements.length;
-	}
-
-	getTotalCount() {
-		return config.achievements.length;
 	}
 }

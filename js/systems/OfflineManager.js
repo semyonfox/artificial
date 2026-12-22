@@ -1,7 +1,3 @@
-
-import { config } from "../core/config.js";
-import { getEraIndex } from "../core/data/eras.js";
-
 export class OfflineManager {
   constructor(gameState, persistence = gameState.persistence) {
     this.gameState = gameState;
@@ -80,7 +76,8 @@ export class OfflineManager {
       if (effectiveMs <= 0) return;
       workerElapsedMs += effectiveMs * rateMult;
       this.produce(workerManager, timers, workerElapsedMs, produced);
-      this.applyOfflinePopulation(gameManager, effectiveMs / 1000);
+      gameManager.systems.tradeRouteManager?.update(effectiveMs * rateMult, produced);
+      gameManager.updatePopulationGrowth(effectiveMs);
     };
     if (eventManager && (this.gameState.data.events.pending || this.gameState.data.events.active)) {
       eventManager.advanceTime(fullMs, produce);
@@ -187,58 +184,6 @@ export class OfflineManager {
       }
       this.gameState.applyOfflineResourceTotal(resource, amount, lifetime);
     }
-  }
-
-  applyOfflinePopulation(gameManager, seconds) {
-    const data = this.gameState.data;
-    const currentEra = data.currentEra;
-    const eraIdx = getEraIndex(currentEra);
-    const maxPop =
-      gameManager.getPopulationCapacity?.(currentEra) ||
-      config.balance?.maxPopulationPerEra?.[currentEra] ||
-      50;
-    const currentPop = this.gameState.getResource("population");
-    if (currentPop <= 0) {
-      this.gameState.addResource("population", 1);
-      return;
-    }
-    if (currentPop >= maxPop) return;
-
-    const growthCfg = config.balance.populationGrowth;
-    const baseRate = growthCfg.baseRate || 0.025;
-    const perCapitaRate = growthCfg.perCapitaRate || 0.003;
-    const eraScaling = growthCfg.eraScaling || 0.18;
-    const perSec =
-      (baseRate + currentPop * perCapitaRate) * (1 + eraIdx * eraScaling);
-
-    let mult = 1.0;
-    if (this.gameState.hasUpgrade("clothing")) mult *= growthCfg.clothingBonus;
-    if (this.gameState.hasUpgrade("shelterBuilding"))
-      mult *= growthCfg.shelterBonus;
-    if (this.gameState.hasUpgrade("civilEngineering") && eraIdx >= 4)
-      mult *= growthCfg.aqueductBonus;
-    if (this.gameState.hasUpgrade("classicalMedicine") && eraIdx >= 4)
-      mult *= growthCfg.medicineBonus;
-    const pm = gameManager.systems?.prestigeManager;
-    if (pm) mult *= pm.getPopulationGrowthMultiplier();
-
-    const capacityPressure = Math.max(0, 1 - currentPop / maxPop);
-    const foodFactor =
-      gameManager.getPopulationFoodFactor?.(currentPop, eraIdx) ?? 1;
-    const workerLoadFactor =
-      gameManager.getPopulationWorkerLoadFactor?.(currentPop) ?? 1;
-    const growth =
-      perSec *
-      capacityPressure *
-      foodFactor *
-      workerLoadFactor *
-      mult *
-      this.gameState.getEventProductionMultiplier("population") *
-      seconds;
-    const newPop = Math.min(currentPop + growth, maxPop);
-    const actualGrowth = newPop - currentPop;
-    if (actualGrowth > 0)
-      this.gameState.addResource("population", actualGrowth);
   }
 
   destroy() {

@@ -10,7 +10,7 @@
 
   let availableWonders = $derived($gameStore.availableWonders);
   let builtWonders = $derived($gameStore.wonders?.built || []);
-  let builtWonderViews = $derived(availableWonders.filter((wonder) => builtWonders.includes(wonder.id)));
+  let builtWonderViews = $derived($gameStore.builtWonders);
   let isBronzeOrLater = $derived($gameStore.isBronzeOrLater);
   let hasChosenCiv = $derived($gameStore.hasCivSpecialization);
   let hasContent = $derived(availableWonders.length > 0 || builtWonders.length > 0);
