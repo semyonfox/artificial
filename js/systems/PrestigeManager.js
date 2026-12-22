@@ -23,7 +23,6 @@ export class PrestigeManager {
 		}
 		const p = this.gameState.data.prestige;
 		if (!p.purchasedPerks) p.purchasedPerks = [];
-		if (p.lifetimeEP === undefined) p.lifetimeEP = p.evolutionPoints || 0;
 		if (!p.completedEras) p.completedEras = [];
 
 		// strip any obsolete era-skip perks from old saves. refund their cost.
@@ -66,7 +65,7 @@ export class PrestigeManager {
 
 	getMultiplier() {
 		const prestige = this.gameState.data.prestige;
-		const lifetimeEP = prestige?.lifetimeEP ?? prestige?.evolutionPoints ?? 0;
+		const lifetimeEP = prestige?.lifetimeEP ?? 0;
 		let multBase = config.prestigeScaling?.multBase || 0.1;
 		if (this.hasPerk('compoundGrowth')) multBase *= 4 / 3;
 		return 1 + Math.sqrt(Math.max(0, lifetimeEP)) * multBase;
@@ -75,10 +74,6 @@ export class PrestigeManager {
 	canPrestige() {
 		const eraIdx = getEraIndex(this.gameState.data.currentEra);
 		return eraIdx >= 1;
-	}
-
-	getStartingEra() {
-		return 'paleolithic';
 	}
 
 	isPerkVisible(perkId) {

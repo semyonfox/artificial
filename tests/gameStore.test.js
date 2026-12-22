@@ -44,6 +44,7 @@ function createGameManager(route) {
     getCurrentActionViews: () => [],
     getAvailableTradeRoutes: () => [route.current],
     getAvailableWonders: () => [],
+    getBuiltWonders: () => [],
   };
 }
 

@@ -46,13 +46,9 @@ function createInitialState() {
     eraNumber: 1,
     eraCount: config.eraOrder.length,
     nextEra: null,
-    eraTimeline: [],
-    timelineMinWidth: "320px",
     advancementRequirements: [],
     resources: {},
-    lifetimeProduced: {},
     resourceSoftCapMultipliers: {},
-    workers: {},
     availablePopulation: 0,
     workerViews: [],
     populationView: {
@@ -66,14 +62,6 @@ function createInitialState() {
     upgrades: {},
     upgradeViews: [],
     actions: [],
-    progression: {
-      eraProgress: 0,
-      totalClicks: 0,
-      totalResources: 0,
-      totalWorkers: 0,
-      totalUpgrades: 0,
-      achievements: [],
-    },
     achievements: [],
     prestige: null,
     prestigeView: {
@@ -82,10 +70,8 @@ function createInitialState() {
       multiplier: 1,
       talentTree: [],
     },
-    eraSpecializations: {},
     currentEraSpecialization: null,
     eraSpecializationChoices: [],
-    civSpecializations: {},
     currentCivSpecialization: null,
     civSpecializationChoices: [],
     nextCivSpecialization: null,
@@ -93,6 +79,7 @@ function createInitialState() {
     availableRoutes: [],
     nextTradeRoute: null,
     wonders: { built: [] },
+    builtWonders: [],
     availableWonders: [],
     hasCivSpecialization: false,
     isBronzeOrLater: false,
@@ -111,41 +98,6 @@ function copyPrestige(prestige) {
     purchasedPerks: [...(prestige.purchasedPerks || [])],
     completedEras: [...(prestige.completedEras || [])],
   };
-}
-
-function getEraTimeline(currentEra, highestEra) {
-  const currentIndex = getEraIndex(currentEra);
-  const savedHighestIndex = getEraIndex(highestEra);
-  const highestIndex = Math.max(
-    currentIndex,
-    savedHighestIndex >= 0 ? savedHighestIndex : 0,
-  );
-  const revealThrough = Math.min(
-    config.eraOrder.length - 1,
-    Math.max(currentIndex, highestIndex) + 1,
-  );
-
-  return config.eraOrder.slice(0, revealThrough + 1).map((key, index) => {
-    const era = config.eraData?.[key] || {};
-    const unlocked = index <= highestIndex;
-    const name = era.name || key;
-    return {
-      key,
-      index,
-      unlocked,
-      current: index === currentIndex,
-      best: index === highestIndex && highestIndex !== currentIndex,
-      name: unlocked ? name : "?",
-      shortName: unlocked
-        ? name
-            .replace("Age of ", "")
-            .replace(" Era", "")
-            .replace("Age", "")
-            .trim()
-        : "?",
-      timespan: unlocked ? era.timespan || "" : "",
-    };
-  });
 }
 
 function getNextCivSpecialization(currentEra) {
@@ -260,8 +212,6 @@ function getSnapshot(gameManager) {
       hasRequiredUpgrade,
       canAfford,
       canBuy: !isUnlocked && hasRequiredUpgrade && canAfford,
-      hasPrestigeDiscount:
-        (prestigeManager?.getUpgradeCostMultiplier?.() || 1) < 1,
     };
   });
 
@@ -273,10 +223,6 @@ function getSnapshot(gameManager) {
   });
   const currentEraIndex = getEraIndex(currentEra);
   const nextEraKey = getNextEra(currentEra);
-  const eraTimeline = getEraTimeline(
-    currentEra,
-    prestige?.highestEra || currentEra,
-  );
 
   return {
     currentEra,
@@ -296,33 +242,26 @@ function getSnapshot(gameManager) {
     nextEra: nextEraKey
       ? config.eraData?.[nextEraKey] || { name: nextEraKey }
       : null,
-    eraTimeline,
-    timelineMinWidth: `${Math.max(320, eraTimeline.length * 88)}px`,
     advancementRequirements: getRequirements(nextEraKey),
     resources,
-    lifetimeProduced: { ...data.lifetimeProduced },
     resourceSoftCapMultipliers: Object.fromEntries(
       Object.keys(resources).map((resource) => [
         resource,
         workerManager?.getSoftCapMultiplier?.(resource) ?? 1,
       ]),
     ),
-    workers: { ...data.workers },
     availablePopulation: gameState.getAvailablePopulation(),
     workerViews,
     populationView,
     upgrades: { ...data.upgrades },
     upgradeViews,
     actions: gameManager.getCurrentActionViews(),
-    progression: { ...data.progression },
     achievements:
       gameManager.systems.achievementManager?.getAllAchievements() || [],
     prestige,
     prestigeView: prestigeViewData,
-    eraSpecializations: { ...data.eraSpecializations },
     currentEraSpecialization: data.eraSpecializations?.[currentEra] || null,
     eraSpecializationChoices: config.eraSpecializations?.[currentEra] || [],
-    civSpecializations: { ...data.civSpecializations },
     currentCivSpecialization: data.civSpecializations?.[currentEra] || null,
     civSpecializationChoices: config.civSpecializations?.[currentEra] || [],
     nextCivSpecialization: getNextCivSpecialization(currentEra),
@@ -333,6 +272,7 @@ function getSnapshot(gameManager) {
     availableRoutes: gameManager.getAvailableTradeRoutes(),
     nextTradeRoute: getNextTradeRoute(currentEra),
     wonders: { ...data.wonders, built: [...(data.wonders?.built || [])] },
+    builtWonders: gameManager.getBuiltWonders(),
     availableWonders: gameManager.getAvailableWonders(),
     hasCivSpecialization: Object.keys(data.civSpecializations || {}).length > 0,
     isBronzeOrLater: currentEraIndex >= config.eraOrder.indexOf("bronze"),
@@ -498,20 +438,18 @@ export function createGameStore() {
       }));
 
       if (type === "error") return;
-      const timer = setTimeout(() => {
-        if (globalThis.document?.activeElement?.closest?.(`[data-notification-id="${id}"]`)) {
+      const scheduleDismissal = () => {
+        const timer = setTimeout(() => {
           notificationTimers.delete(timer);
-          return;
-        }
-        notificationTimers.delete(timer);
-        update((state) => ({
-          ...state,
-          notifications: state.notifications.filter(
-            (notification) => notification.id !== id,
-          ),
-        }));
-      }, duration);
-      notificationTimers.add(timer);
+          if (globalThis.document?.activeElement?.closest?.(`[data-notification-id="${id}"]`)) {
+            scheduleDismissal();
+            return;
+          }
+          api.dismissNotification(id);
+        }, duration);
+        notificationTimers.add(timer);
+      };
+      scheduleDismissal();
     },
 
     dismissNotification(id) {

@@ -190,12 +190,10 @@ export class GameManager {
 
       this.startGameLoop();
 
-      this.startPerformanceMonitoring();
-
       const offlineResult =
         this.systems.offlineManager.applyOfflineProduction(this);
       if (offlineResult) {
-        const resourceText = formatResourceList(offlineResult.produced);
+        const resourceText = formatResourceList(offlineResult.produced, undefined, Math.round);
         this.logGameEvent({ name: 'Offline production', description: `Away ${offlineResult.offlineMinutes} minutes. Workers produced: ${resourceText || 'nothing; check support and inputs'}.` });
         this.showNotification(
           `Welcome back! (${offlineResult.offlineMinutes}m away) Workers produced: ${resourceText}`,
@@ -236,8 +234,6 @@ export class GameManager {
     this.systems.achievementManager.setGameManager(this);
     this.systems.tradeRouteManager.setGameManager(this);
     this.systems.wonderManager.setGameManager(this);
-
-    this.systems.wonderManager.initialize();
   }
 
   setStore(store) {
@@ -322,11 +318,6 @@ export class GameManager {
 
   update(deltaTime) {
     if (!this.initialized) return;
-
-    if (this.performanceStats) {
-      this.performanceStats.frameCount++;
-      this.performanceStats.totalFrameTime += deltaTime;
-    }
 
     this.gameState.data.totalPlayTime += deltaTime;
 
@@ -616,6 +607,10 @@ export class GameManager {
     return this.systems.wonderManager?.getAvailableWonders() || [];
   }
 
+  getBuiltWonders() {
+    return this.systems.wonderManager.getBuiltWonders();
+  }
+
   applyUpgradeEffect(upgrade) {
     switch (upgrade.id) {
       case "stoneKnapping":
@@ -654,10 +649,6 @@ export class GameManager {
         );
         break;
     }
-  }
-
-  canAfford(cost) {
-    return this.gameState.canAfford(cost);
   }
 
   recordManualAction(amount = 1) {
@@ -787,6 +778,7 @@ export class GameManager {
       const success = this.gameState.load();
       if (success) {
         this.clearActionCooldowns();
+        this.systems.workerManager.resetRunState();
         this.showNotification("Game loaded successfully!", "success");
         this.restartWorkerAutomation();
       } else {
@@ -808,7 +800,6 @@ export class GameManager {
     ) {
       try {
         this.systems.workerManager?.resetRunState();
-        this.systems.tradeRouteManager?.reset();
         this.clearActionCooldowns();
 
         this.gameState.reset({ preserveWonders: false });
@@ -816,6 +807,7 @@ export class GameManager {
         this.persistence.removeSave();
         this.persistence.removeLastActive();
         this.persistence.removeImportBackup();
+        this.importBackupAvailable = false;
 
         this.restartWorkerAutomation();
 
@@ -853,10 +845,6 @@ export class GameManager {
     this.systems.achievementManager?.checkAchievements();
 
     this.systems.workerManager.resetRunState();
-
-    if (this.systems.tradeRouteManager) {
-      this.systems.tradeRouteManager.reset();
-    }
 
     const earned = pm.prestige();
     this.clearActionCooldowns();
@@ -1001,6 +989,7 @@ export class GameManager {
       if (!this.loadGame()) {
         throw new Error("Imported save could not be loaded");
       }
+      this.importBackupAvailable = true;
       this.gameState.notifyListeners("importBackupChange", { available: true });
       this.showNotification(
         "Save imported. Your previous run can be restored.",
@@ -1015,8 +1004,10 @@ export class GameManager {
     }
   }
 
+  // the store reads this on every sync, so storage is only parsed when the backup changes
   hasImportBackup() {
-    return Boolean(this.persistence.readImportBackup()?.saveData);
+    this.importBackupAvailable ??= Boolean(this.persistence.readImportBackup()?.saveData);
+    return this.importBackupAvailable;
   }
 
   // ADR-0002
@@ -1052,6 +1043,7 @@ export class GameManager {
       }
 
       this.persistence.removeImportBackup();
+      this.importBackupAvailable = false;
       this.gameState.notifyListeners("importBackupChange", {
         available: false,
       });
@@ -1087,10 +1079,6 @@ export class GameManager {
   getCurrentEraData() {
     const currentEra = this.gameState.data.currentEra;
     return config.eraData[currentEra] || config.eraData.paleolithic;
-  }
-
-  getAllEraData() {
-    return config.eraData;
   }
 
   checkEraAdvancement() {
@@ -1172,8 +1160,6 @@ export class GameManager {
     try {
       this.stopAllSystems();
 
-      this.stopPerformanceMonitoring();
-
       this.gameState?.removeAllListeners();
 
       if (this.autoSaveInterval) {
@@ -1190,64 +1176,5 @@ export class GameManager {
     } catch (error) {
       console.error("Error destroying GameManager:", error);
     }
-  }
-
-  getGameStats() {
-    if (!this.gameState) return null;
-
-    const data = this.gameState.data;
-    const totalResources = Object.values(data.resources).reduce(
-      (sum, val) => sum + val,
-      0,
-    );
-    const totalWorkers = Object.values(data.workers).reduce(
-      (sum, val) => sum + val,
-      0,
-    );
-    const totalUpgrades = Object.values(data.upgrades).filter(Boolean).length;
-
-    return {
-      era: data.currentEra,
-      playTime: data.totalPlayTime,
-      totalResources,
-      totalWorkers,
-      totalUpgrades,
-      population: data.resources.population || 0,
-      progression: data.progression,
-    };
-  }
-
-  startPerformanceMonitoring() {
-    this.performanceStats = {
-      frameCount: 0,
-      totalFrameTime: 0,
-      averageFPS: 0,
-      lastFPSUpdate: performance.now(),
-    };
-
-    this.fpsUpdateInterval = setInterval(() => {
-      const now = performance.now();
-      const deltaTime = now - this.performanceStats.lastFPSUpdate;
-
-      if (deltaTime >= 1000) {
-        this.performanceStats.averageFPS = Math.round(
-          (this.performanceStats.frameCount * 1000) / deltaTime,
-        );
-        this.performanceStats.frameCount = 0;
-        this.performanceStats.lastFPSUpdate = now;
-      }
-    }, 1000);
-  }
-
-  stopPerformanceMonitoring() {
-    if (this.fpsUpdateInterval) {
-      clearInterval(this.fpsUpdateInterval);
-      this.fpsUpdateInterval = null;
-    }
-    this.performanceStats = null;
-  }
-
-  getPerformanceStats() {
-    return this.performanceStats ? { ...this.performanceStats } : null;
   }
 }

@@ -1,6 +1,6 @@
 {
-  "js/GameManager.js": 5,
-  "js/core/GameState.js": 4,
+  "js/GameManager.js": 6,
+  "js/core/GameState.js": 5,
   "js/core/data/achievements.js": 1,
   "js/core/data/specializations.js": 1,
   "js/core/validateConfig.js": 1,

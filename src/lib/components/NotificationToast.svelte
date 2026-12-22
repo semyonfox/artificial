@@ -17,7 +17,7 @@
       focusedId = null;
       await tick();
       if (returnFocus?.isConnected) returnFocus.focus();
-      else document.getElementById('actions')?.focus();
+      else document.querySelector('.action-tile')?.focus();
     }
   }
 

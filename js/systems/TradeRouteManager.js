@@ -87,7 +87,7 @@ export class TradeRouteManager {
     );
   }
 
-  update(deltaTime) {
+  update(deltaTime, produced = {}) {
     const activeEvent = this.gameState.data.events.active;
     const { activeRoutes, routeProgress } = this.gameState.data.tradeRoutes;
     for (const routeId of activeRoutes) {
@@ -97,11 +97,13 @@ export class TradeRouteManager {
         for (; remaining >= ROUTE_INTERVAL_MS; remaining -= ROUTE_INTERVAL_MS) {
           for (const [resource, amount] of production) {
             this.gameState.addResource(resource, amount);
+            produced[resource] = (produced[resource] || 0) + amount;
           }
         }
       }
       routeProgress[routeId] = remaining;
     }
+    return produced;
   }
 
   isRouteActive(routeId) {
@@ -142,17 +144,5 @@ export class TradeRouteManager {
     });
 
     return available;
-  }
-
-  getActiveRoutes() {
-    const activeRoutes = this.gameState.data.tradeRoutes?.activeRoutes || [];
-    return activeRoutes.map((routeId) => ({
-      id: routeId,
-      ...config.tradeRoutes[routeId],
-    }));
-  }
-
-  reset() {
-    this.gameState.data.tradeRoutes = { activeRoutes: [], routeProgress: {} };
   }
 }

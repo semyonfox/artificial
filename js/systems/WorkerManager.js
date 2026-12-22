@@ -467,19 +467,6 @@ export class WorkerManager {
     return this.lastFoodStatusByWorker[workerType] || "wellFed";
   }
 
-  startAllWorkerAutomations() {
-    const gameData = this.gameState.getState();
-    const currentEraData = this.getCurrentEraData();
-    if (!currentEraData || !currentEraData.workers) return;
-
-    currentEraData.workers.forEach((workerData) => {
-      const workerCount = gameData.workers[workerData.id] || 0;
-      if (workerCount > 0) {
-        this.startWorkerAutomation(workerData.id, workerData);
-      }
-    });
-  }
-
   stopAllWorkers() {
     this.workerTimers.clear();
   }
@@ -489,6 +476,7 @@ export class WorkerManager {
     this.productionRemainders = {};
     this.workCycleCounts = {};
     this.lastFoodStatusByWorker = {};
+    this.inputStatusByWorker = {};
   }
 
   restartAllWorkers() {

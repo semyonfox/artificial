@@ -12,12 +12,6 @@ export class WonderManager {
     this.gameManager = gm;
   }
 
-  initialize() {
-    if (!this.gameState.data.wonders) {
-      this.gameState.data.wonders = { built: [] };
-    }
-  }
-
   canBuildWonder(wonderId) {
     const wonder = config.wonders[wonderId];
     if (!wonder) return { canBuild: false, reason: "Wonder not found" };
@@ -81,9 +75,6 @@ export class WonderManager {
 
     this.gameState.spendResources(wonder.cost);
 
-    if (!this.gameState.data.wonders) {
-      this.gameState.data.wonders = { built: [] };
-    }
     this.gameState.data.wonders.built.push(wonderId);
 
     this.gameManager?.showNotification(
@@ -160,28 +151,11 @@ export class WonderManager {
     }));
   }
 
-  getWondersForEra(era) {
-    return Object.entries(config.wonders)
-      .filter(([_, wonder]) => wonder.era === era)
-      .map(([id, wonder]) => ({
-        ...wonder,
-        id,
-        isBuilt: this.isWonderBuilt(id),
-        canBuild: this.canBuildWonder(id).canBuild,
-      }));
-  }
-
   hasWonderInEra(era) {
     const builtWonders = this.gameState.data.wonders?.built || [];
     return builtWonders.some((wid) => {
       const wonder = config.wonders[wid];
       return wonder && wonder.era === era;
     });
-  }
-
-  reset(includeWonders = false) {
-    if (includeWonders) {
-      this.gameState.data.wonders = { built: [] };
-    }
   }
 }

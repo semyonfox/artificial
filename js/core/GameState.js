@@ -402,16 +402,6 @@ export class GameState {
     return multiplier;
   }
 
-  getWorkerFoodConsumption() {
-    const baseConsumption = config.gameVariables?.workerFoodConsumption || 1;
-    const totalWorkers = Object.values(this.data.workers).reduce(
-      (sum, count) => sum + count,
-      0,
-    );
-
-    return Math.max(0, totalWorkers * baseConsumption);
-  }
-
   canAdvanceEra(target) {
     const cost = getEraAdvancementCost(this.data.currentEra, target);
     return cost !== null && this.canAfford(cost);
@@ -448,13 +438,6 @@ export class GameState {
     });
 
     return newValue;
-  }
-
-  getTotalResourceValue() {
-    return Object.values(this.data.resources).reduce(
-      (sum, amount) => sum + amount,
-      0,
-    );
   }
 
   addListener(event, callback) {
@@ -698,6 +681,10 @@ export class GameState {
     if (parsedData.prestige && typeof parsedData.prestige === "object" && !Array.isArray(parsedData.prestige)) {
       this.data.prestige = {
         ...parsedData.prestige,
+        // saves from before lifetime EP was tracked only have the spendable balance
+        lifetimeEP: Number.isFinite(parsedData.prestige.lifetimeEP)
+          ? parsedData.prestige.lifetimeEP
+          : parsedData.prestige.evolutionPoints,
         purchasedPerks: Array.isArray(parsedData.prestige.purchasedPerks)
           ? parsedData.prestige.purchasedPerks.filter((id) => typeof id === "string")
           : [],
@@ -874,27 +861,5 @@ export class GameState {
         delete this.data.lifetimeProduced[resource];
       }
     });
-  }
-
-  getStatistics() {
-    const totalResources = Object.values(this.data.resources).reduce(
-      (sum, val) => sum + val,
-      0,
-    );
-    const totalWorkers = Object.values(this.data.workers).reduce(
-      (sum, val) => sum + val,
-      0,
-    );
-    const totalUpgrades = Object.values(this.data.upgrades).filter(
-      Boolean,
-    ).length;
-
-    return {
-      totalResources,
-      totalWorkers,
-      totalUpgrades,
-      currentEra: this.data.currentEra,
-      playTime: this.data.totalPlayTime,
-    };
   }
 }

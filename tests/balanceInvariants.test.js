@@ -585,9 +585,7 @@ function offlineHarness(
   const gameManager = {
     systems: { prestigeManager: prestige, workerManager: workers },
     getCurrentEraData: () => config.eraData[eraKey],
-    getPopulationCapacity: (era) => state.getPopulationCapacity(era),
-    getPopulationFoodFactor: () => 1,
-    getPopulationWorkerLoadFactor: () => 1,
+    updatePopulationGrowth: () => {},
     getSpecializationMultiplier: () => 1,
     getWorkerSpecializationMultiplier: () => 1,
   };

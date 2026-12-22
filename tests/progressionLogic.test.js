@@ -228,6 +228,7 @@ test('offline production applies a saved choice only after its deadline and awar
       getCurrentEraData: () => ({
         workers: [{ id: 'hunter', interval: 1000, produces: { meat: 20, fur: 20 } }],
       }),
+      updatePopulationGrowth: () => {},
       getSpecializationMultiplier: () => 1,
       getWorkerSpecializationMultiplier: () => 1,
     };
@@ -355,9 +356,7 @@ test('offline chain workers cannot produce without their required inputs', () =>
     const gameManager = {
       systems: { workerManager },
       getCurrentEraData: () => ({ workers: [workerData] }),
-      getPopulationCapacity: () => 50,
-      getPopulationFoodFactor: () => 1,
-      getPopulationWorkerLoadFactor: () => 1,
+      updatePopulationGrowth: () => {},
       getSpecializationMultiplier: () => 1,
       getWorkerSpecializationMultiplier: () => 1,
     };
@@ -406,9 +405,7 @@ test('offline rate boosts accelerate both chain output and input use', () =>
       getCurrentEraData: () => ({
         workers: [{ id: 'smelter', interval: 1000, consumes: { iron: 1 }, produces: { steel: 1 } }],
       }),
-      getPopulationCapacity: () => 50,
-      getPopulationFoodFactor: () => 1,
-      getPopulationWorkerLoadFactor: () => 1,
+      updatePopulationGrowth: () => {},
       getSpecializationMultiplier: () => 1,
       getWorkerSpecializationMultiplier: () => 1,
     };
@@ -434,9 +431,7 @@ test('offline production applies the reduced rate after crossing a soft cap', ()
       getCurrentEraData: () => ({
         workers: [{ id: 'gatherer', interval: 1000, produces: { sticks: 4 } }],
       }),
-      getPopulationCapacity: () => 50,
-      getPopulationFoodFactor: () => 1,
-      getPopulationWorkerLoadFactor: () => 1,
+      updatePopulationGrowth: () => {},
       getSpecializationMultiplier: () => 1,
       getWorkerSpecializationMultiplier: () => 1,
     };

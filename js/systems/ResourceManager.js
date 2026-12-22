@@ -81,19 +81,4 @@ export class ResourceManager {
 		const capMult = wm?.getSoftCapMultiplier(resource) ?? 1;
 		return Math.max(1, Math.floor(baseAmount * efficiency * prestigeMult * specMult * masteryMult * capMult));
 	}
-
-	showGatheringResult(action, results) {
-		if (!this.gameManager) return;
-
-		if (!this.gatheringNotificationCount) this.gatheringNotificationCount = 0;
-		this.gatheringNotificationCount++;
-
-		if (this.gatheringNotificationCount < 3) return;
-		this.gatheringNotificationCount = 0;
-
-		const resultText = formatResourceList(results);
-
-		this.gameManager.showNotification(`${action}: +${resultText}`, 'success', 2000);
-	}
-
 }
