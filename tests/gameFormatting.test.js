@@ -14,7 +14,9 @@ import {
 test('formatNumber abbreviates thousands and millions', () => {
   assert.equal(formatNumber(999.9), '999');
   assert.equal(formatNumber(1_234), '1.2K');
-  assert.equal(formatNumber(1_250_000), '1.3M');
+  assert.equal(formatNumber(1_250_000), '1.2M');
+  assert.equal(formatNumber(4_960), '4.9K');
+  assert.equal(formatNumber(999_999), '999.9K');
 });
 
 test('formatResourceName converts camel-case resource keys into labels', () => {

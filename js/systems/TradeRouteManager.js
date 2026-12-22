@@ -83,7 +83,7 @@ export class TradeRouteManager {
   calculateRouteProduction(routeId, activeEvent = this.gameState.data.events.active) {
     const multiplier = activeEvent ? (getEventChoice(activeEvent).routeMultiplier ?? 1) : 1;
     return Object.entries(config.tradeRoutes[routeId]?.produces || {}).map(
-      ([resource, amount]) => [resource, amount * multiplier],
+      ([resource, amount]) => [resource, amount * multiplier * this.getRouteMultiplier(resource)],
     );
   }
 

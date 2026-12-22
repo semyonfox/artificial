@@ -17,6 +17,7 @@
   "src/lib/components/ActionButtons.svelte": 3,
   "src/lib/components/Modal.svelte": 1,
   "src/lib/components/NotificationToast.svelte": 1,
+  "src/lib/components/PrivacySettings.svelte": 1,
   "src/lib/components/UpgradeGrid.svelte": 1,
   "src/lib/stores/gameStore.js": 4,
   "src/lib/utils/productionPlanner.js": 1,

@@ -2,8 +2,9 @@ import { config } from "../../../js/core/config.js";
 import { getEraIndex } from "../../../js/core/data/eras.js";
 
 export function formatNumber(value = 0) {
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
-  if (value >= 1_000) return `${(value / 1_000).toFixed(1)}K`;
+  const magnitude = Math.abs(value);
+  if (magnitude >= 1_000_000) return `${(Math.floor(value / 100_000) / 10).toFixed(1)}M`;
+  if (magnitude >= 1_000) return `${(Math.floor(value / 100) / 10).toFixed(1)}K`;
   return Math.floor(value).toString();
 }
 

@@ -19,7 +19,7 @@ export const tradeRoutes = {
       "Maritime route connecting Africa, India, and Southeast Asia",
     unlockEra: "medieval",
     unlockCivs: ["islamic", "mali", "maurya"],
-    cost: { trade: 250, navigation: 30 },
+    cost: { trade: 250, guilds: 30 },
     bonuses: { trade: 1.4, spices: 2.0, medicine: 1.2 },
     produces: { spices: 0.5, porcelain: 0.3, ivory: 0.2 },
     historical: "Monsoon winds enabled regular voyages by 1st century CE",

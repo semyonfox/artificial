@@ -128,6 +128,20 @@ export class ProgressionValidator {
       }
     }
 
+    for (const [routeId, route] of Object.entries(config.tradeRoutes || {})) {
+      if (route.unlockEra !== eraId) continue;
+      const missing = Object.keys(route.cost || {}).filter((r) => !reachable.has(r));
+      if (missing.length > 0) {
+        issues.push({
+          era: eraId,
+          kind: "unaffordable_trade_route",
+          route: routeId,
+          resources: missing,
+          message: `era '${eraId}' route '${routeId}' can never be established: ${missing.join(", ")} has no producer reachable in this era`,
+        });
+      }
+    }
+
     // ADR-0003
     const ongoing = new Set(getPopulationSupportResources(eraId));
     for (const action of era.actions || []) {

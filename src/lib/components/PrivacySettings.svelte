@@ -5,6 +5,8 @@
   function change(event) {
     const saved = setTelemetryPreference(event.currentTarget.checked);
     enabled = saved && event.currentTarget.checked;
+    // a failed save leaves enabled unchanged, so svelte would not untick the box
+    event.currentTarget.checked = enabled;
     message = saved ? (enabled ? 'Anonymous reporting enabled.' : 'Anonymous reporting disabled.') : 'Preference could not be saved. Reporting stays off.';
   }
 </script>

@@ -385,7 +385,8 @@ test('trade routes from an imported save pay out, once each, without a reload', 
 
     const silk = manager.gameState.getResource('silk');
     manager.systems.tradeRouteManager.update(20_000);
-    assert.equal(manager.gameState.getResource('silk') - silk, 3 * config.tradeRoutes.silkRoad.produces.silk);
+    const { produces, bonuses } = config.tradeRoutes.silkRoad;
+    assert.equal(manager.gameState.getResource('silk') - silk, 3 * produces.silk * bonuses.silk);
   } finally {
     manager.destroy();
     restores.forEach((restore) => restore());
