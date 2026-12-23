@@ -99,3 +99,10 @@ export const balance = {
     starving: 0.2,
   },
 };
+
+export const offlineProduction = {
+  fullHours: 8,
+  reducedHours: 24,
+  reducedRate: 0.5,
+  rateMult: 1.0,
+};

@@ -1,6 +1,5 @@
+import { balance } from "./data/balance.js";
 import { getMainEra } from "./data/eras.js";
-
-export { getEraIndex, isEraUnlocked } from "./data/eras.js";
 
 // ADR-0003
 const POPULATION_SUPPORT_RESOURCES = {
@@ -33,6 +32,11 @@ export function scaleCost(baseCost = {}, multiplier = 1) {
     cost[resource] = Math.ceil(amount * multiplier);
   }
   return cost;
+}
+
+export function getUpgradeCost(upgrade, prestigeManager) {
+  const perkMultiplier = prestigeManager?.getUpgradeCostMultiplier() ?? 1;
+  return scaleCost(upgrade.cost, perkMultiplier * balance.upgradeCostMultiplier);
 }
 
 export function formatResourceList(

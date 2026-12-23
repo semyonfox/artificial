@@ -11,12 +11,12 @@ import { ProgressionValidator } from "./systems/ProgressionValidator.js";
 import { TradeRouteManager } from "./systems/TradeRouteManager.js";
 import { WonderManager } from "./systems/WonderManager.js";
 import { config } from "./core/config.js";
-import { getNextEra } from "./core/data/eras.js";
+import { getEraIndex, getNextEra } from "./core/data/eras.js";
+import { isRecord } from "./core/isRecord.js";
 import {
   formatResourceList,
-  getEraIndex,
   getPopulationSupportResources,
-  scaleCost,
+  getUpgradeCost,
 } from "./core/resourceUtils.js";
 
 // ADR-0003
@@ -465,10 +465,7 @@ export class GameManager {
       return false;
     }
 
-    const costMult =
-      (this.systems.prestigeManager?.getUpgradeCostMultiplier() || 1) *
-      (config.balance?.upgradeCostMultiplier || 1);
-    const adjustedCost = scaleCost(upgrade.cost, costMult);
+    const adjustedCost = getUpgradeCost(upgrade, this.systems.prestigeManager);
 
     if (!this.gameState.canAfford(adjustedCost)) {
       this.showNotification("Cannot afford upgrade", "error");
@@ -486,25 +483,9 @@ export class GameManager {
   }
 
   chooseSpecialization(eraKey, specId) {
-    const specs = config.eraSpecializations[eraKey];
-    if (!specs) return false;
-
-    const spec = specs.find((s) => s.id === specId);
+    const spec = this.#chooseOnce("eraSpecializations", eraKey, specId, "specialization");
     if (!spec) return false;
 
-    if (!this.gameState.data.eraSpecializations) {
-      this.gameState.data.eraSpecializations = {};
-    }
-
-    if (this.gameState.data.eraSpecializations[eraKey]) {
-      this.showNotification(
-        "Already chose a specialization for this era",
-        "warning",
-      );
-      return false;
-    }
-
-    this.gameState.data.eraSpecializations[eraKey] = specId;
     this.showNotification(`Chose ${spec.name}!`, "success", 5000);
     this.gameState.notifyListeners("eraSpecializationChosen", {
       era: eraKey,
@@ -514,25 +495,9 @@ export class GameManager {
   }
 
   chooseCivSpecialization(eraKey, civId) {
-    const civSpecs = config.civSpecializations[eraKey];
-    if (!civSpecs) return false;
-
-    const spec = civSpecs.find((s) => s.id === civId);
+    const spec = this.#chooseOnce("civSpecializations", eraKey, civId, "civilization");
     if (!spec) return false;
 
-    if (!this.gameState.data.civSpecializations) {
-      this.gameState.data.civSpecializations = {};
-    }
-
-    if (this.gameState.data.civSpecializations[eraKey]) {
-      this.showNotification(
-        "Already chose a civilization for this era",
-        "warning",
-      );
-      return false;
-    }
-
-    this.gameState.data.civSpecializations[eraKey] = civId;
     this.showNotification(
       `Chose ${spec.name}! ${spec.description}`,
       "success",
@@ -543,6 +508,21 @@ export class GameManager {
       civId,
     });
     return true;
+  }
+
+  // the config section and the saved choices share a key
+  #chooseOnce(key, eraKey, id, label) {
+    const spec = config[key][eraKey]?.find((option) => option.id === id);
+    if (!spec) return null;
+
+    const chosen = this.gameState.data[key];
+    if (chosen[eraKey]) {
+      this.showNotification(`Already chose a ${label} for this era`, "warning");
+      return null;
+    }
+
+    chosen[eraKey] = id;
+    return spec;
   }
 
   getSpecializationMultiplier(resource) {
@@ -658,46 +638,31 @@ export class GameManager {
     return 0;
   }
 
-  getPopulationCapacity(currentEra) {
-    return (
-      this.gameState.getPopulationCapacity?.(currentEra) ||
-      config.balance?.maxPopulationPerEra?.[currentEra] ||
-      50
-    );
+  getPopulationSupportResources() {
+    return getPopulationSupportResources(this.gameState.data.currentEra);
   }
 
-  getPopulationSupportResources(eraIdx) {
-    const currentEra = this.gameState.data.currentEra;
-    const era = eraIdx === getEraIndex(currentEra) ? currentEra : config.eraOrder[eraIdx];
-    return getPopulationSupportResources(era);
-  }
-
-  getPopulationFoodFactor(currentPop, eraIdx) {
+  getPopulationFoodFactor(currentPop) {
     const growthCfg = config.balance.populationGrowth;
-    const supportResources = this.getPopulationSupportResources(eraIdx);
-    const availableFood = supportResources.reduce(
+    const availableFood = this.getPopulationSupportResources().reduce(
       (total, resource) => total + this.gameState.getResource(resource),
       0,
     );
-    const targetBuffer = Math.max(
-      1,
-      currentPop * (growthCfg.foodBufferPerCapita || 0.6),
-    );
+    const targetBuffer = Math.max(1, currentPop * growthCfg.foodBufferPerCapita);
     const foodRatio = availableFood / targetBuffer;
-    return Math.max(growthCfg.minFoodFactor || 0.2, Math.min(1, foodRatio));
+    return Math.max(growthCfg.minFoodFactor, Math.min(1, foodRatio));
   }
 
   getPopulationWorkerLoadFactor(currentPop) {
     const growthCfg = config.balance.populationGrowth;
-    const totalWorkers = this.gameState.getTotalWorkers?.() || 0;
+    const totalWorkers = this.gameState.getTotalWorkers();
     if (currentPop <= 0 || totalWorkers <= 0) return 1;
 
     const load = totalWorkers / currentPop;
-    const softCap = growthCfg.workerLoadSoftCap || 0.65;
-    if (load <= softCap) return 1;
+    if (load <= growthCfg.workerLoadSoftCap) return 1;
 
-    const penalty = (load - softCap) * (growthCfg.workerLoadPenalty || 0.6);
-    return Math.max(growthCfg.minWorkerLoadFactor || 0.45, 1 - penalty);
+    const penalty = (load - growthCfg.workerLoadSoftCap) * growthCfg.workerLoadPenalty;
+    return Math.max(growthCfg.minWorkerLoadFactor, 1 - penalty);
   }
 
   updatePopulationGrowth(deltaTime) {
@@ -709,7 +674,7 @@ export class GameManager {
     const currentPop = this.gameState.getResource("population");
     const currentEra = this.gameState.data.currentEra;
     const eraIdx = getEraIndex(currentEra);
-    const maxPop = this.getPopulationCapacity(currentEra);
+    const maxPop = this.gameState.getPopulationCapacity();
 
     if (currentPop <= 0) return 1;
 
@@ -717,25 +682,23 @@ export class GameManager {
     if (capacityPressure <= 0) return 0;
 
     const growthCfg = config.balance.populationGrowth;
-    const baseRate = growthCfg.baseRate || 0.025;
-    const perCapitaRate = growthCfg.perCapitaRate || 0.003;
-    const eraScaling = growthCfg.eraScaling || 0.18;
     const baseGrowthPerSecond =
-      (baseRate + currentPop * perCapitaRate) * (1 + eraIdx * eraScaling);
+      (growthCfg.baseRate + currentPop * growthCfg.perCapitaRate) *
+      (1 + eraIdx * growthCfg.eraScaling);
 
     let growthMultiplier = 1.0;
 
     if (upgrades.clothing === true) {
-      growthMultiplier *= config.balance.populationGrowth.clothingBonus;
+      growthMultiplier *= growthCfg.clothingBonus;
     }
     if (upgrades.shelterBuilding === true) {
-      growthMultiplier *= config.balance.populationGrowth.shelterBonus;
+      growthMultiplier *= growthCfg.shelterBonus;
     }
     if (upgrades.civilEngineering === true && eraIdx >= 4) {
-      growthMultiplier *= config.balance.populationGrowth.aqueductBonus;
+      growthMultiplier *= growthCfg.aqueductBonus;
     }
     if (upgrades.classicalMedicine === true && eraIdx >= 4) {
-      growthMultiplier *= config.balance.populationGrowth.medicineBonus;
+      growthMultiplier *= growthCfg.medicineBonus;
     }
 
     const pm = this.systems.prestigeManager;
@@ -743,7 +706,7 @@ export class GameManager {
       growthMultiplier *= pm.getPopulationGrowthMultiplier();
     }
 
-    const foodFactor = this.getPopulationFoodFactor(currentPop, eraIdx);
+    const foodFactor = this.getPopulationFoodFactor(currentPop);
     const workerLoadFactor = this.getPopulationWorkerLoadFactor(currentPop);
     const growth =
       baseGrowthPerSecond *
@@ -849,25 +812,14 @@ export class GameManager {
     const earned = pm.prestige();
     this.clearActionCooldowns();
 
-
     if (pm.hasPerk("firstWorkers")) {
-      const eraData = this.getCurrentEraData();
-      if (eraData?.workers) {
-        const gathererData = eraData.workers.find((w) => w.id === "gatherer");
-        const cookData = eraData.workers.find((w) => w.id === "cook");
-        if (gathererData) {
-          this.gameState.addWorker("gatherer", 2, {
-            allowPopulationGrant: true,
-          });
-          this.systems.workerManager.startWorkerAutomation(
-            "gatherer",
-            gathererData,
-          );
-        }
-        if (cookData) {
-          this.gameState.addWorker("cook", 1, { allowPopulationGrant: true });
-          this.systems.workerManager.startWorkerAutomation("cook", cookData);
-        }
+      const { workers } = this.getCurrentEraData();
+      for (const [id, count] of [["gatherer", 2], ["cook", 1]]) {
+        this.gameState.addWorker(id, count, { allowPopulationGrant: true });
+        this.systems.workerManager.startWorkerAutomation(
+          id,
+          workers.find((worker) => worker.id === id),
+        );
       }
     }
 
@@ -959,7 +911,7 @@ export class GameManager {
       }
 
       const parsed = JSON.parse(decoded);
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      if (!isRecord(parsed)) {
         throw new Error("Save import must be a JSON object");
       }
 
@@ -1147,7 +1099,7 @@ export class GameManager {
     const starterPack = ERA_STARTER_PACKS[toEra];
     if (!starterPack) return;
 
-    const starterPackMult = config.balance?.eraStarterPackMultiplier ?? 1;
+    const starterPackMult = config.balance.eraStarterPackMultiplier;
     Object.entries(starterPack).forEach(([resource, amount]) => {
       this.gameState.addResource(
         resource,

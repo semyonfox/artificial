@@ -12,10 +12,6 @@ export function formatResourceName(key) {
   return key.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase());
 }
 
-export function formatId(id) {
-  return formatResourceName(id);
-}
-
 export function formatEraName(key) {
   return config.eraData?.[key]?.name || formatResourceName(key);
 }

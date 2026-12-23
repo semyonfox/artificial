@@ -1,8 +1,9 @@
 
 import { config } from "../core/config.js";
-import { getEraIndex, scaleCost } from "../core/resourceUtils.js";
+import { getEraIndex } from "../core/data/eras.js";
+import { scaleCost } from "../core/resourceUtils.js";
 
-function getSoftCapPenalty(amount, cap, penalty = config.softCaps?.capPenalty || 0.25) {
+function getSoftCapPenalty(amount, cap, penalty = config.softCaps.capPenalty) {
   return cap !== null && amount >= cap ? penalty : 1;
 }
 
@@ -96,8 +97,7 @@ export class WorkerManager {
   }
 
   calculateWorkerCost(baseCost, workerCount) {
-    const scalingBase = config.balance?.workerCostScaling || 1.22;
-    const multiplier = Math.pow(scalingBase, workerCount);
+    const multiplier = Math.pow(config.balance.workerCostScaling, workerCount);
 
     const perkMult =
       this.gameManager?.systems?.prestigeManager?.getWorkerCostMultiplier() ||
@@ -110,7 +110,7 @@ export class WorkerManager {
     const count = this.gameState.getWorkerCount(workerType);
     if (count <= 1) return 1.0;
 
-    const diminish = config.balance?.workerDiminishingReturns || 0.05;
+    const diminish = config.balance.workerDiminishingReturns;
     let totalEfficiency = 0;
     for (let i = 0; i < count; i++) {
       totalEfficiency += Math.max(0.2, 1 - i * diminish);
@@ -191,7 +191,7 @@ export class WorkerManager {
   }
 
   getFoodCycleInterval() {
-    return config.gameVariables?.workerFoodCycleInterval || 3;
+    return config.gameVariables.workerFoodCycleInterval;
   }
 
   getCyclesUntilFeeding(workerType) {
@@ -259,7 +259,7 @@ export class WorkerManager {
   prepareWorkerCycle(workerType, workerData, getStock) {
     const workerCount = this.gameState.getWorkerCount(workerType);
     const eraIdx = getEraIndex(this.gameState.data.currentEra);
-    const pool = this.gameManager?.getPopulationSupportResources?.(eraIdx) || [
+    const pool = this.gameManager?.getPopulationSupportResources?.() || [
       eraIdx >= 1 ? "grain" : "cookedMeat",
     ];
     // keep the advancement cost in reserve when paying food upkeep
@@ -271,7 +271,7 @@ export class WorkerManager {
       amount: 0,
       remaining: 0,
     }));
-    const requiredFood = workerCount * (config.gameVariables?.workerFoodConsumption || 1);
+    const requiredFood = workerCount * config.gameVariables.workerFoodConsumption;
     const inputs = Object.entries(workerData.consumes || {}).map(([resource, perWorkerAmount]) => ({
       stock: getStock(resource),
       foodSource: food.find(({ stock }) => stock.resource === resource),
@@ -319,7 +319,7 @@ export class WorkerManager {
       inputs,
       outputs,
       population: prepareBalance("population"),
-      capPenalty: config.softCaps?.capPenalty || 0.25,
+      capPenalty: config.softCaps.capPenalty,
       foodStatus: this.getFoodStatus(workerType),
       inputStatus: "ok",
       workersAbleToWork: workerCount,
@@ -436,28 +436,24 @@ export class WorkerManager {
 
   getEffectiveSoftCap(resource, population = this.gameState.getResource("population")) {
     const cfg = config.softCaps;
-    if (!cfg?.enabled) return null;
+    if (!cfg.enabled) return null;
 
-    const eraIdx = config.resourceEra?.[resource];
+    const eraIdx = config.resourceEra[resource];
     if (eraIdx === undefined) return null;
 
-    const baseCap = cfg.base?.[eraIdx];
+    const baseCap = cfg.base[eraIdx];
     if (!baseCap) return null;
 
     const pop = population || 1;
-    const popMult = 1 + Math.log10(1 + pop) * (cfg.popFactor || 0);
+    const popMult = 1 + Math.log10(1 + pop) * cfg.popFactor;
 
     // count workers in the era of THIS resource (so resources scale with
     // their own era's labor force)
     let workersInEra = 0;
-    const eraKey = config.eraOrder[eraIdx];
-    const eraData = config.eraData?.[eraKey];
-    if (eraData?.workers) {
-      for (const w of eraData.workers) {
-        workersInEra += this.gameState.getWorkerCount(w.id) || 0;
-      }
+    for (const { id } of config.eraData[config.eraOrder[eraIdx]].workers) {
+      workersInEra += this.gameState.getWorkerCount(id);
     }
-    const workerMult = 1 + workersInEra * (cfg.workerFactor || 0);
+    const workerMult = 1 + workersInEra * cfg.workerFactor;
 
     return baseCap * popMult * workerMult;
   }
@@ -509,15 +505,11 @@ export class WorkerManager {
     if (this.gameManager && this.gameManager.getCurrentEraData) {
       return this.gameManager.getCurrentEraData();
     }
-    const gameData = this.gameState.getState();
-    const currentEra = gameData.currentEra;
-    return config.eraData?.[currentEra] || config.eraData?.paleolithic || null;
+    return config.eraData[this.gameState.data.currentEra] || config.eraData.paleolithic;
   }
 
   getWorkerEfficiency(foodStatus = "wellFed") {
-    const efficiencyRates = config.balance?.workerEfficiency;
-    if (!efficiencyRates) return 1.0;
-    return efficiencyRates[foodStatus] || 1.0;
+    return config.balance.workerEfficiency[foodStatus] || 1.0;
   }
 
   getWorkerInfo(workerType) {
@@ -532,15 +524,14 @@ export class WorkerManager {
 
     if (!workerData) return null;
 
+    const cost = this.calculateWorkerCost(workerData.cost, count);
+    const hasAvailablePopulation = this.gameState.getAvailablePopulation() >= 1;
     return {
       ...workerData,
       count,
-      cost: this.calculateWorkerCost(workerData.cost, count),
-      canHire:
-        this.gameState.canAfford(
-          this.calculateWorkerCost(workerData.cost, count),
-        ) && this.gameState.getAvailablePopulation() >= 1,
-      hasAvailablePopulation: this.gameState.getAvailablePopulation() >= 1,
+      cost,
+      canHire: this.gameState.canAfford(cost) && hasAvailablePopulation,
+      hasAvailablePopulation,
       requirementMet:
         !workerData.requiresUpgrade ||
         gameData.upgrades[workerData.requiresUpgrade],

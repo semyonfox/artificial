@@ -12,10 +12,6 @@ export class ResourceManager {
 		this.gameManager = gameManager;
 	}
 
-	getPrestigeMultiplier() {
-		return this.gameManager?.systems?.prestigeManager?.getMultiplier() || 1;
-	}
-
 	performClickAction(action) {
 		if (action.requiresUpgrade && !this.gameState.hasUpgrade(action.requiresUpgrade)) {
 			this.gameManager?.showNotification(`Requires ${action.requiresUpgrade}`, 'warning');
@@ -38,43 +34,26 @@ export class ResourceManager {
 			return { failed: true };
 		}
 
-		const prestigeMult = this.getPrestigeMultiplier();
-		const pm = this.gameManager?.systems?.prestigeManager;
-		const wm = this.gameManager?.systems?.workerManager;
 		const results = {};
+		const grant = (resource, baseAmount) => {
+			const amount = this.calculateProductionAmount(resource, baseAmount);
+			this.gameState.addResource(resource, amount);
+			results[resource] = (results[resource] || 0) + amount;
+		};
 
-		if (action.produces) {
-			for (const [resource, baseAmount] of Object.entries(action.produces)) {
-				const amount = this.calculateProductionAmount(resource, baseAmount, {
-					prestigeMult,
-					pm,
-					wm,
-				});
-				this.gameState.addResource(resource, amount);
-				results[resource] = amount;
-			}
+		for (const [resource, amount] of Object.entries(action.produces || {})) {
+			grant(resource, amount);
 		}
-
-		if (action.bonusChance) {
-			for (const [resource, info] of Object.entries(action.bonusChance)) {
-				if (Math.random() < info.probability) {
-					const baseAmount = info.amount || 1;
-					const amount = this.calculateProductionAmount(resource, baseAmount, {
-						prestigeMult,
-						pm,
-						wm,
-					});
-					this.gameState.addResource(resource, amount);
-					results[resource] = (results[resource] || 0) + amount;
-				}
-			}
+		for (const [resource, { probability, amount }] of Object.entries(action.bonusChance || {})) {
+			if (Math.random() < probability) grant(resource, amount);
 		}
-
 
 		return results;
 	}
 
-	calculateProductionAmount(resource, baseAmount, { prestigeMult, pm, wm } = {}) {
+	calculateProductionAmount(resource, baseAmount) {
+		const { prestigeManager: pm, workerManager: wm } = this.gameManager?.systems ?? {};
+		const prestigeMult = pm?.getMultiplier() || 1;
 		const efficiency = this.gameState.getEfficiencyMultiplier(resource);
 		const specMult = this.gameManager?.getSpecializationMultiplier(resource) || 1;
 		const masteryMult = pm?.getMasteryMultiplier(resource) || 1;

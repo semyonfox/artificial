@@ -2,6 +2,7 @@
 import { config } from "./config.js";
 import { getEraAdvancementCost, getEraIndex, getMainEra } from "./data/eras.js";
 import { eventRules, getEvent, getEventChoice } from "./data/events.js";
+import { isRecord } from "./isRecord.js";
 import { loadTradeRoutes } from "./loadTradeRoutes.js";
 import { parseAchievements, parseWonders } from "./saveUnlocks.js";
 import { BrowserSaveAdapter } from "./BrowserSaveAdapter.js";
@@ -504,13 +505,16 @@ export class GameState {
         ),
     )];
 
-    Object.entries(this.data.resources).forEach(([resource, value]) => {
-      const clamped = clampSafeNumber(value, 0);
-      if (clamped !== value) {
-        errors.push(`Invalid resource value: ${resource} = ${value}`);
-        this.data.resources[resource] = clamped;
+    const clampFields = (record, keys, label) => {
+      for (const key of keys) {
+        const clamped = clampSafeNumber(record[key]);
+        if (clamped === record[key]) continue;
+        errors.push(`Invalid ${label}: ${key} = ${record[key]}`);
+        record[key] = clamped;
       }
-    });
+    };
+
+    clampFields(this.data.resources, Object.keys(this.data.resources), "resource value");
     const maxPopulation = this.getPopulationCapacity();
     if (this.getResource("population") > maxPopulation) {
       errors.push(`Population exceeds ${this.data.currentEra} cap; clamped to ${maxPopulation}`);
@@ -527,30 +531,22 @@ export class GameState {
     this.clampWorkersToPopulation();
 
     if (this.data.lifetimeProduced) {
-      Object.entries(this.data.lifetimeProduced).forEach(([resource, value]) => {
-        const clamped = clampSafeNumber(value, 0);
-        if (clamped !== value) {
-          errors.push(`Invalid lifetimeProduced: ${resource} = ${value}`);
-          this.data.lifetimeProduced[resource] = clamped;
-        }
-      });
+      clampFields(this.data.lifetimeProduced, Object.keys(this.data.lifetimeProduced), "lifetimeProduced");
     }
 
-    if (!this.data.progression || typeof this.data.progression !== "object" || Array.isArray(this.data.progression)) {
+    if (!isRecord(this.data.progression)) {
       this.data.progression = initial.progression;
     }
-    ["eraProgress", "totalClicks", "totalResources", "totalWorkers", "totalUpgrades"].forEach((key) => {
-      const clamped = clampSafeNumber(this.data.progression[key], 0);
-      if (clamped !== this.data.progression[key]) {
-        errors.push(`Invalid progression value: ${key} = ${this.data.progression[key]}`);
-        this.data.progression[key] = clamped;
-      }
-    });
+    clampFields(
+      this.data.progression,
+      ["eraProgress", "totalClicks", "totalResources", "totalWorkers", "totalUpgrades"],
+      "progression value",
+    );
     if (!Array.isArray(this.data.progression.achievements)) {
       this.data.progression.achievements = [];
     }
 
-    if (!this.data.settings || typeof this.data.settings !== "object" || Array.isArray(this.data.settings)) {
+    if (!isRecord(this.data.settings)) {
       this.data.settings = { ...initial.settings };
     }
     ["autoSave", "notifications", "soundEnabled", "fastMode"].forEach((key) => {
@@ -560,13 +556,7 @@ export class GameState {
     });
 
     if (this.data.prestige) {
-      ["evolutionPoints", "lifetimeEP", "totalResets"].forEach((key) => {
-        const clamped = clampSafeNumber(this.data.prestige[key], 0);
-        if (clamped !== this.data.prestige[key]) {
-          errors.push(`Invalid prestige value: ${key} = ${this.data.prestige[key]}`);
-          this.data.prestige[key] = clamped;
-        }
-      });
+      clampFields(this.data.prestige, ["evolutionPoints", "lifetimeEP", "totalResets"], "prestige value");
       this.data.prestige.highestEra = getMainEra(this.normalizeEraKey(this.data.prestige.highestEra));
       if (!Array.isArray(this.data.prestige.purchasedPerks)) {
         this.data.prestige.purchasedPerks = [];
@@ -617,7 +607,7 @@ export class GameState {
   }
 
   loadParsedSave(parsedData) {
-    if (!parsedData || typeof parsedData !== "object" || Array.isArray(parsedData)) {
+    if (!isRecord(parsedData)) {
       throw new Error("Save data must be an object");
     }
 
@@ -638,27 +628,27 @@ export class GameState {
     };
 
     // ADR-0002
-    this.data.resources = parsedData.resources && typeof parsedData.resources === "object" && !Array.isArray(parsedData.resources)
+    this.data.resources = isRecord(parsedData.resources)
       ? { ...parsedData.resources }
       : { ...initial.resources };
-    this.data.workers = parsedData.workers && typeof parsedData.workers === "object" && !Array.isArray(parsedData.workers)
+    this.data.workers = isRecord(parsedData.workers)
       ? { ...initial.workers, ...parsedData.workers }
       : { ...initial.workers };
     this.data.upgrades = { ...initial.upgrades };
-    if (parsedData.upgrades && typeof parsedData.upgrades === "object" && !Array.isArray(parsedData.upgrades)) {
+    if (isRecord(parsedData.upgrades)) {
       for (const upgradeId of Object.keys(initial.upgrades)) {
         this.data.upgrades[upgradeId] = parsedData.upgrades[upgradeId] === true;
       }
     }
-    this.data.progression = parsedData.progression && typeof parsedData.progression === "object" && !Array.isArray(parsedData.progression)
+    this.data.progression = isRecord(parsedData.progression)
       ? { ...initial.progression, ...parsedData.progression }
       : { ...initial.progression };
     this.data.progression.achievements = parseAchievements(this.data.progression.achievements);
-    this.data.settings = parsedData.settings && typeof parsedData.settings === "object" && !Array.isArray(parsedData.settings)
+    this.data.settings = isRecord(parsedData.settings)
       ? { ...initial.settings, ...parsedData.settings }
       : { ...initial.settings };
 
-    this.data.lifetimeProduced = parsedData.lifetimeProduced && typeof parsedData.lifetimeProduced === "object" && !Array.isArray(parsedData.lifetimeProduced)
+    this.data.lifetimeProduced = isRecord(parsedData.lifetimeProduced)
       ? { ...parsedData.lifetimeProduced }
       : {};
     if (!parsedData.lifetimeProduced) {
@@ -668,7 +658,7 @@ export class GameState {
         }
       });
     }
-    if (parsedData.prestige && typeof parsedData.prestige === "object" && !Array.isArray(parsedData.prestige)) {
+    if (isRecord(parsedData.prestige)) {
       this.data.prestige = {
         ...parsedData.prestige,
         // saves from before lifetime EP was tracked only have the spendable balance
@@ -691,13 +681,13 @@ export class GameState {
         }
       }
     }
-    if (parsedData.eraSpecializations && typeof parsedData.eraSpecializations === "object" && !Array.isArray(parsedData.eraSpecializations)) {
+    if (isRecord(parsedData.eraSpecializations)) {
       this.data.eraSpecializations = { ...parsedData.eraSpecializations };
     }
-    if (parsedData.civSpecializations && typeof parsedData.civSpecializations === "object" && !Array.isArray(parsedData.civSpecializations)) {
+    if (isRecord(parsedData.civSpecializations)) {
       this.data.civSpecializations = { ...parsedData.civSpecializations };
     }
-    if (parsedData.tradeRoutes && typeof parsedData.tradeRoutes === "object" && !Array.isArray(parsedData.tradeRoutes)) {
+    if (isRecord(parsedData.tradeRoutes)) {
       this.data.tradeRoutes = loadTradeRoutes(parsedData.tradeRoutes);
     }
     this.data.wonders.built = parseWonders(parsedData.wonders?.built);

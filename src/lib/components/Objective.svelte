@@ -1,7 +1,7 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
   import { config } from '../../../js/core/config.js';
-  import { isEraUnlocked } from '../../../js/core/resourceUtils.js';
+  import { isEraUnlocked } from '../../../js/core/data/eras.js';
   import { formatNumber, formatResourceName, getResourceIcon } from '../utils/gameFormatting.js';
 
   let { onObjectives } = $props();
@@ -21,11 +21,11 @@
     }
     const popReq = requirements.find((req) => req.resource === 'population');
     if (!popReq || popReq.complete) return null;
-    const growth = config.balance?.populationGrowth || {};
+    const growth = config.balance.populationGrowth;
     const { pop, cap, loadRatio, supportAvailable, supportResources } = $gameStore.populationView;
     if (pop >= cap) return 'Population is at this era’s cap.';
-    if (loadRatio > (growth.workerLoadSoftCap || 0.65)) return 'Most people are working, so growth is slow. Hold off hiring.';
-    if (supportAvailable < Math.max(1, pop * (growth.foodBufferPerCapita || 0.6))) {
+    if (loadRatio > growth.workerLoadSoftCap) return 'Most people are working, so growth is slow. Hold off hiring.';
+    if (supportAvailable < Math.max(1, pop * growth.foodBufferPerCapita)) {
       return `Growth is slow. Stock up on ${supportResources.map(formatResourceName).join(' or ')}.`;
     }
     return null;

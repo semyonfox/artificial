@@ -1,8 +1,9 @@
 
 import { config } from "../core/config.js";
+import { isEraUnlocked } from "../core/data/eras.js";
 import { getEventChoice } from "../core/data/events.js";
 import { ROUTE_INTERVAL_MS } from "../core/data/tradeRoutes.js";
-import { hasAnyCivSpecialization, isEraUnlocked } from "../core/resourceUtils.js";
+import { hasAnyCivSpecialization } from "../core/resourceUtils.js";
 
 // ADR-0001
 export class TradeRouteManager {
