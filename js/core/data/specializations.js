@@ -67,7 +67,6 @@ export const eraSpecializations = {
       description: "Automation x2, worker intervals -20%. Pop cap -30%",
       bonuses: { robotics: 2.0 },
       penalties: {},
-      special: "roboticAge",
     },
   ],
   information: [

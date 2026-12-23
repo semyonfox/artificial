@@ -1,3 +1,5 @@
+import { offlineProduction } from "../core/data/balance.js";
+
 export class OfflineManager {
   constructor(gameState, persistence = gameState.persistence) {
     this.gameState = gameState;
@@ -51,12 +53,7 @@ export class OfflineManager {
     }
 
     const pm = gameManager.systems?.prestigeManager;
-    const offlineCfg = pm?.getOfflineConfig() || {
-      fullHours: 8,
-      reducedHours: 24,
-      reducedRate: 0.5,
-      rateMult: 1.0,
-    };
+    const offlineCfg = pm?.getOfflineConfig() ?? offlineProduction;
 
     const { fullMs, reducedMs } = this.splitOfflineDuration(
       offlineMs,
@@ -70,13 +67,12 @@ export class OfflineManager {
         const interval = workerManager.getEffectiveInterval(worker);
         return { worker, interval, nextCycleAt: interval };
       });
-    const rateMult = offlineCfg.rateMult || 1;
     let workerElapsedMs = 0;
     const produce = (effectiveMs) => {
       if (effectiveMs <= 0) return;
-      workerElapsedMs += effectiveMs * rateMult;
+      workerElapsedMs += effectiveMs * offlineCfg.rateMult;
       this.produce(workerManager, timers, workerElapsedMs, produced);
-      gameManager.systems.tradeRouteManager?.update(effectiveMs * rateMult, produced);
+      gameManager.systems.tradeRouteManager?.update(effectiveMs * offlineCfg.rateMult, produced);
       gameManager.updatePopulationGrowth(effectiveMs);
     };
     if (eventManager && (this.gameState.data.events.pending || this.gameState.data.events.active)) {

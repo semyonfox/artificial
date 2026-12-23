@@ -1,6 +1,7 @@
 
 import { config } from "../core/config.js";
-import { getEraIndex, isEraUnlocked } from "../core/resourceUtils.js";
+import { getEraIndex, isEraUnlocked } from "../core/data/eras.js";
+import { hasAnyCivSpecialization } from "../core/resourceUtils.js";
 
 export class WonderManager {
   constructor(gameState) {
@@ -16,16 +17,11 @@ export class WonderManager {
     const wonder = config.wonders[wonderId];
     if (!wonder) return { canBuild: false, reason: "Wonder not found" };
 
-    const builtWonders = this.gameState.data.wonders?.built || [];
-    if (builtWonders.includes(wonderId)) {
+    if (this.isWonderBuilt(wonderId)) {
       return { canBuild: false, reason: "Already built" };
     }
 
-    const eraWonders = builtWonders.filter((wid) => {
-      const w = config.wonders[wid];
-      return w && w.era === wonder.era;
-    });
-    if (eraWonders.length > 0) {
+    if (this.hasWonderInEra(wonder.era)) {
       return { canBuild: false, reason: "Already built a wonder this era" };
     }
 
@@ -37,16 +33,12 @@ export class WonderManager {
       };
     }
 
-    if (wonder.civilization) {
-      const civSpecs = this.gameState.data.civSpecializations || {};
-      const hasCiv = Object.values(civSpecs).includes(wonder.civilization);
-      if (!hasCiv) {
-        const civSpec = this.getCivSpecDetails(wonder.civilization);
-        return {
-          canBuild: false,
-          reason: `Requires ${civSpec?.name || wonder.civilization} civilization`,
-        };
-      }
+    if (!this.hasCivilizationFor(wonder)) {
+      const civSpec = this.getCivSpecDetails(wonder.civilization);
+      return {
+        canBuild: false,
+        reason: `Requires ${civSpec?.name || wonder.civilization} civilization`,
+      };
     }
 
     if (!this.gameState.canAfford(wonder.cost)) {
@@ -54,6 +46,11 @@ export class WonderManager {
     }
 
     return { canBuild: true };
+  }
+
+  hasCivilizationFor({ civilization }) {
+    return !civilization ||
+      hasAnyCivSpecialization(this.gameState.data.civSpecializations, [civilization]);
   }
 
   getCivSpecDetails(civId) {
@@ -113,24 +110,19 @@ export class WonderManager {
   getAvailableWonders() {
     const available = [];
     const { currentEra, completedBranches } = this.gameState.data;
-    const civSpecs = this.gameState.data.civSpecializations || {};
 
     Object.entries(config.wonders).forEach(([wonderId, wonder]) => {
       if (isEraUnlocked(currentEra, wonder.era, completedBranches)) {
         const { canBuild, reason } = this.canBuildWonder(wonderId);
+        const isBuilt = this.isWonderBuilt(wonderId);
 
-        let civMatch = true;
-        if (wonder.civilization) {
-          civMatch = Object.values(civSpecs).includes(wonder.civilization);
-        }
-
-        if (!wonder.civilization || civMatch || this.isWonderBuilt(wonderId)) {
+        if (isBuilt || this.hasCivilizationFor(wonder)) {
           available.push({
             ...wonder,
             id: wonderId,
             canBuild,
             reason: canBuild ? null : reason,
-            isBuilt: this.isWonderBuilt(wonderId),
+            isBuilt,
           });
         }
       }

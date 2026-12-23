@@ -1,6 +1,6 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
-  import { formatCost, formatId, formatNamedCost, formatResourceName, getResourceIcon } from '../utils/gameFormatting.js';
+  import { formatCost, formatNamedCost, formatResourceName, getResourceIcon } from '../utils/gameFormatting.js';
 
   let workers = $derived($gameStore.workerViews);
   let supportLabel = $derived($gameStore.populationView.supportResources.map(formatResourceName).join(' or '));
@@ -15,7 +15,7 @@
   }
 
   function blocker(worker) {
-    if (!worker.requirementMet) return `Needs ${formatId(worker.requiresUpgrade)}`;
+    if (!worker.requirementMet) return `Needs ${formatResourceName(worker.requiresUpgrade)}`;
     if (!worker.hasAvailablePopulation) return 'No free people';
     return null;
   }

@@ -1,5 +1,4 @@
-import { getEraIndex, isEraUnlocked } from "../resourceUtils.js";
-import { eraData } from "./eras.js";
+import { eraData, getEraIndex, isEraUnlocked } from "./eras.js";
 import { prestigeTalentTree } from "./prestige.js";
 import { resourcesByEra, resourceEra } from "./resources.js";
 import { civSpecializations, eraSpecializations } from "./specializations.js";

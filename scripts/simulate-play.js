@@ -91,7 +91,7 @@ const { GameManager } = await import("../js/GameManager.js");
 const { config } = await import("../js/core/config.js");
 const { getEraAdvancementCost } = await import("../js/core/data/eras.js");
 const { getEvent } = await import("../js/core/data/events.js");
-const { scaleCost } = await import("../js/core/resourceUtils.js");
+const { getUpgradeCost } = await import("../js/core/resourceUtils.js");
 const currencyIds = new Set(Object.values(config.currenciesByEra).map(({ id }) => id));
 
 const branch = args.branch && config.eraData[args.branch];
@@ -106,10 +106,7 @@ function getTargetEra(manager) {
 
 
 function upgradeCost(manager, upgrade) {
-  const mult =
-    (manager.systems.prestigeManager?.getUpgradeCostMultiplier() || 1) *
-    (config.balance?.upgradeCostMultiplier || 1);
-  return scaleCost(upgrade.cost, mult);
+  return getUpgradeCost(upgrade, manager.systems.prestigeManager);
 }
 
 function wantedResources(manager) {

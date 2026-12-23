@@ -1,20 +1,20 @@
 
 import { config } from "./config.js";
-import { getEraAdvancementCost, getEraIndex, getMainEra } from "./data/eras.js";
-import { eventRules, getEvent, getEventChoice } from "./data/events.js";
+import { getEraAdvancementCost, getMainEra } from "./data/eras.js";
+import { eventRules, getEventChoice } from "./data/events.js";
+import { isRecord } from "./isRecord.js";
+import { migrateLegacySave } from "./legacySave.js";
+import { loadAchievementProgress, loadEventState } from "./loadRunProgress.js";
 import { loadTradeRoutes } from "./loadTradeRoutes.js";
 import { parseAchievements, parseWonders } from "./saveUnlocks.js";
+import { validateState } from "./validateState.js";
 import { BrowserSaveAdapter } from "./BrowserSaveAdapter.js";
-
-const MAX_SAFE_STATE_VALUE = 1_000_000_000_000;
-const MAX_SAFE_PLAY_TIME_MS = 1000 * 60 * 60 * 24 * 365 * 25;
 
 export class GameState {
   constructor(persistence = new BrowserSaveAdapter()) {
     this.persistence = persistence;
     this.data = this.createInitialState();
     this.listeners = new Map();
-    this.lastSave = Date.now();
   }
 
   createInitialState() {
@@ -28,9 +28,9 @@ export class GameState {
       resources: this.createInitialResources(),
 
       // ADR-0004
-      lifetimeProduced: this.createInitialLifetimeProduced(),
+      lifetimeProduced: {},
 
-      workers: this.createInitialWorkers(),
+      workers: {},
 
       upgrades: this.createInitialUpgrades(),
 
@@ -80,10 +80,6 @@ export class GameState {
     };
   }
 
-  createInitialLifetimeProduced() {
-    return {};
-  }
-
   createInitialResources() {
     return {
       sticks: 10,
@@ -92,43 +88,12 @@ export class GameState {
     };
   }
 
-  createInitialWorkers() {
-    return {};
-  }
-
   createInitialUpgrades() {
     const upgrades = Object.values(config.eraData).flatMap((era) => era.upgrades);
     return {
       settlement: false, // retained for older saves
       ...Object.fromEntries(upgrades.map(({ id }) => [id, false])),
     };
-  }
-
-  normalizeEraKey(eraKey) {
-    if (typeof eraKey !== "string" || eraKey.length === 0) {
-      return "paleolithic";
-    }
-
-    const normalized = eraKey.trim().toLowerCase();
-    const legacyEraMap = {
-      mesolithic: "neolithic",
-      bronzeage: "bronze",
-      ironage: "iron",
-      classicalera: "classical",
-      medievalera: "medieval",
-      renaissanceera: "renaissance",
-      enlightenmentera: "enlightenment",
-      industrialage: "industrial",
-      electricage: "electric",
-      atomicage: "atomic",
-      informationage: "information",
-      spaceage: "space",
-      galacticage: "galactic",
-      universalage: "universal",
-    };
-
-    const mapped = legacyEraMap[normalized] || normalized;
-    return Object.hasOwn(config.eraData, mapped) ? mapped : "paleolithic";
   }
 
   getState() {
@@ -474,122 +439,7 @@ export class GameState {
   }
 
   validate() {
-    const errors = [];
-
-    const clampSafeNumber = (value, fallback = 0, max = MAX_SAFE_STATE_VALUE) => {
-      if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
-        return fallback;
-      }
-      return Math.min(value, max);
-    };
-
-    const initial = this.createInitialState();
-    if (!Number.isInteger(this.data.schemaVersion) || this.data.schemaVersion < 1) {
-      errors.push(`Invalid schema version: ${this.data.schemaVersion}`);
-      this.data.schemaVersion = initial.schemaVersion;
-    } else if (this.data.schemaVersion > initial.schemaVersion) {
-      errors.push(`Unsupported future schema version: ${this.data.schemaVersion}`);
-      this.data.schemaVersion = initial.schemaVersion;
-    }
-
-    this.data.gameStartTime = clampSafeNumber(this.data.gameStartTime, Date.now(), Date.now());
-    this.data.totalPlayTime = clampSafeNumber(this.data.totalPlayTime, 0, MAX_SAFE_PLAY_TIME_MS);
-    this.data.lastSave = clampSafeNumber(this.data.lastSave, 0, Date.now());
-
-    const normalizedEra = this.normalizeEraKey(this.data.currentEra);
-    if (normalizedEra !== this.data.currentEra) {
-      errors.push(
-        `Invalid current era: ${this.data.currentEra}, reset to ${normalizedEra}`,
-      );
-      this.data.currentEra = normalizedEra;
-    }
-    this.data.completedBranches = [...new Set(
-      (Array.isArray(this.data.completedBranches) ? this.data.completedBranches : [])
-        .filter((era) =>
-          typeof era === "string" &&
-          Object.hasOwn(config.eraData, era) &&
-          config.eraData[era].parentEra &&
-          getEraIndex(era) < getEraIndex(this.data.currentEra),
-        ),
-    )];
-
-    Object.entries(this.data.resources).forEach(([resource, value]) => {
-      const clamped = clampSafeNumber(value, 0);
-      if (clamped !== value) {
-        errors.push(`Invalid resource value: ${resource} = ${value}`);
-        this.data.resources[resource] = clamped;
-      }
-    });
-    const maxPopulation = this.getPopulationCapacity();
-    if (this.getResource("population") > maxPopulation) {
-      errors.push(`Population exceeds ${this.data.currentEra} cap; clamped to ${maxPopulation}`);
-      this.data.resources.population = maxPopulation;
-    }
-
-    Object.entries(this.data.workers).forEach(([worker, count]) => {
-      const clamped = Math.floor(clampSafeNumber(count, 0));
-      if (clamped !== count) {
-        errors.push(`Invalid worker count: ${worker} = ${count}`);
-        this.data.workers[worker] = clamped;
-      }
-    });
-    this.clampWorkersToPopulation();
-
-    if (this.data.lifetimeProduced) {
-      Object.entries(this.data.lifetimeProduced).forEach(([resource, value]) => {
-        const clamped = clampSafeNumber(value, 0);
-        if (clamped !== value) {
-          errors.push(`Invalid lifetimeProduced: ${resource} = ${value}`);
-          this.data.lifetimeProduced[resource] = clamped;
-        }
-      });
-    }
-
-    if (!this.data.progression || typeof this.data.progression !== "object" || Array.isArray(this.data.progression)) {
-      this.data.progression = initial.progression;
-    }
-    ["eraProgress", "totalClicks", "totalResources", "totalWorkers", "totalUpgrades"].forEach((key) => {
-      const clamped = clampSafeNumber(this.data.progression[key], 0);
-      if (clamped !== this.data.progression[key]) {
-        errors.push(`Invalid progression value: ${key} = ${this.data.progression[key]}`);
-        this.data.progression[key] = clamped;
-      }
-    });
-    if (!Array.isArray(this.data.progression.achievements)) {
-      this.data.progression.achievements = [];
-    }
-
-    if (!this.data.settings || typeof this.data.settings !== "object" || Array.isArray(this.data.settings)) {
-      this.data.settings = { ...initial.settings };
-    }
-    ["autoSave", "notifications", "soundEnabled", "fastMode"].forEach((key) => {
-      if (typeof this.data.settings[key] !== "boolean") {
-        this.data.settings[key] = initial.settings[key];
-      }
-    });
-
-    if (this.data.prestige) {
-      ["evolutionPoints", "lifetimeEP", "totalResets"].forEach((key) => {
-        const clamped = clampSafeNumber(this.data.prestige[key], 0);
-        if (clamped !== this.data.prestige[key]) {
-          errors.push(`Invalid prestige value: ${key} = ${this.data.prestige[key]}`);
-          this.data.prestige[key] = clamped;
-        }
-      });
-      this.data.prestige.highestEra = getMainEra(this.normalizeEraKey(this.data.prestige.highestEra));
-      if (!Array.isArray(this.data.prestige.purchasedPerks)) {
-        this.data.prestige.purchasedPerks = [];
-      }
-      if (!Array.isArray(this.data.prestige.completedEras)) {
-        this.data.prestige.completedEras = [];
-      }
-    }
-
-    if (errors.length > 0) {
-      console.warn("Game state validation errors:", errors);
-    }
-
-    return errors.length === 0;
+    return validateState(this);
   }
 
   getSaveData() {
@@ -605,7 +455,6 @@ export class GameState {
       const saveData = this.getSaveData();
 
       this.persistence.writeSave(saveData);
-      this.lastSave = Date.now();
       return true;
     } catch (error) {
       console.error("Failed to save game:", error);
@@ -627,7 +476,7 @@ export class GameState {
   }
 
   loadParsedSave(parsedData) {
-    if (!parsedData || typeof parsedData !== "object" || Array.isArray(parsedData)) {
+    if (!isRecord(parsedData)) {
       throw new Error("Save data must be an object");
     }
 
@@ -648,27 +497,27 @@ export class GameState {
     };
 
     // ADR-0002
-    this.data.resources = parsedData.resources && typeof parsedData.resources === "object" && !Array.isArray(parsedData.resources)
+    this.data.resources = isRecord(parsedData.resources)
       ? { ...parsedData.resources }
       : { ...initial.resources };
-    this.data.workers = parsedData.workers && typeof parsedData.workers === "object" && !Array.isArray(parsedData.workers)
+    this.data.workers = isRecord(parsedData.workers)
       ? { ...initial.workers, ...parsedData.workers }
       : { ...initial.workers };
     this.data.upgrades = { ...initial.upgrades };
-    if (parsedData.upgrades && typeof parsedData.upgrades === "object" && !Array.isArray(parsedData.upgrades)) {
+    if (isRecord(parsedData.upgrades)) {
       for (const upgradeId of Object.keys(initial.upgrades)) {
         this.data.upgrades[upgradeId] = parsedData.upgrades[upgradeId] === true;
       }
     }
-    this.data.progression = parsedData.progression && typeof parsedData.progression === "object" && !Array.isArray(parsedData.progression)
+    this.data.progression = isRecord(parsedData.progression)
       ? { ...initial.progression, ...parsedData.progression }
       : { ...initial.progression };
     this.data.progression.achievements = parseAchievements(this.data.progression.achievements);
-    this.data.settings = parsedData.settings && typeof parsedData.settings === "object" && !Array.isArray(parsedData.settings)
+    this.data.settings = isRecord(parsedData.settings)
       ? { ...initial.settings, ...parsedData.settings }
       : { ...initial.settings };
 
-    this.data.lifetimeProduced = parsedData.lifetimeProduced && typeof parsedData.lifetimeProduced === "object" && !Array.isArray(parsedData.lifetimeProduced)
+    this.data.lifetimeProduced = isRecord(parsedData.lifetimeProduced)
       ? { ...parsedData.lifetimeProduced }
       : {};
     if (!parsedData.lifetimeProduced) {
@@ -678,7 +527,7 @@ export class GameState {
         }
       });
     }
-    if (parsedData.prestige && typeof parsedData.prestige === "object" && !Array.isArray(parsedData.prestige)) {
+    if (isRecord(parsedData.prestige)) {
       this.data.prestige = {
         ...parsedData.prestige,
         // saves from before lifetime EP was tracked only have the spendable balance
@@ -701,131 +550,28 @@ export class GameState {
         }
       }
     }
-    if (parsedData.eraSpecializations && typeof parsedData.eraSpecializations === "object" && !Array.isArray(parsedData.eraSpecializations)) {
+    if (isRecord(parsedData.eraSpecializations)) {
       this.data.eraSpecializations = { ...parsedData.eraSpecializations };
     }
-    if (parsedData.civSpecializations && typeof parsedData.civSpecializations === "object" && !Array.isArray(parsedData.civSpecializations)) {
+    if (isRecord(parsedData.civSpecializations)) {
       this.data.civSpecializations = { ...parsedData.civSpecializations };
     }
-    if (parsedData.tradeRoutes && typeof parsedData.tradeRoutes === "object" && !Array.isArray(parsedData.tradeRoutes)) {
+    if (isRecord(parsedData.tradeRoutes)) {
       this.data.tradeRoutes = loadTradeRoutes(parsedData.tradeRoutes);
     }
     this.data.wonders.built = parseWonders(parsedData.wonders?.built);
 
-    this.migrateLegacySave(parsedData);
+    migrateLegacySave(this.data, parsedData);
     this.releaseWorkersOutsideEra(this.data.currentEra, { notify: false });
 
     this.validate();
-    this.loadAchievementProgress(parsedData.achievementProgress);
-    this.loadEventState(parsedData.events);
+    loadAchievementProgress(this, parsedData.achievementProgress);
+    loadEventState(this.data.events, parsedData.events);
     this.compactRunState();
 
     this.notifyListeners("gameLoaded", this.data);
 
     return true;
-  }
-
-  loadEventState(saved) {
-    const events = this.data.events;
-    const { active, pending } = saved ?? {};
-    const activeChoice = active && getEventChoice(active);
-    if (activeChoice && Number.isFinite(active.remainingMs) && active.remainingMs > 0) {
-      events.active = {
-        eventId: active.eventId,
-        choiceId: active.choiceId,
-        remainingMs: Math.min(active.remainingMs, activeChoice.durationMs),
-      };
-    } else if (getEvent(pending?.eventId) && Number.isFinite(pending.remainingMs) && pending.remainingMs > 0) {
-      events.pending = {
-        eventId: pending.eventId,
-        remainingMs: Math.min(pending.remainingMs, eventRules.decisionMs),
-      };
-    }
-
-    if (Number.isFinite(saved?.checkInMs)) {
-      events.checkInMs = Math.max(0, Math.min(saved.checkInMs, eventRules.cooldownMs));
-    }
-    if (Array.isArray(saved?.boons)) {
-      const seen = new Set();
-      for (const boon of saved.boons) {
-        if (!boon || !getEventChoice(boon)?.boon || seen.has(boon.eventId)) continue;
-        const { eventId, choiceId } = boon;
-        seen.add(eventId);
-        events.boons.push({ eventId, choiceId });
-      }
-    }
-    if (Array.isArray(saved?.history)) {
-      for (const outcome of saved.history) {
-        const choice = outcome && getEventChoice(outcome);
-        if (!choice) continue;
-        const { eventId, choiceId, automatic, populationLost } = outcome;
-        events.history.push({
-          eventId,
-          choiceId,
-          automatic: automatic === true,
-          populationLost: choice.populationLoss && Number.isFinite(populationLost)
-            ? Math.max(0, Math.floor(populationLost))
-            : 0,
-        });
-        if (events.history.length === eventRules.historyLimit) break;
-      }
-    }
-  }
-
-  loadAchievementProgress(saved) {
-    const progress = this.data.achievementProgress;
-    const savedTime = (time) =>
-      Number.isFinite(time) && time >= 0 ? Math.min(time, MAX_SAFE_PLAY_TIME_MS) : null;
-
-    // older saves cannot prove the run started without workers
-    progress.workersUsed = saved?.workersUsed !== false || this.getTotalWorkers() > 0;
-    progress.longestFedChainMs = savedTime(saved?.longestFedChainMs);
-    progress.starvationRecovered = saved?.starvationRecovered === true;
-    for (const { id, consumes } of config.eraData[this.data.currentEra].workers) {
-      const tracked = saved?.workers?.[id];
-      if (!tracked || !this.data.workers[id]) continue;
-      progress.workers[id] = {
-        fedChainMs: consumes ? savedTime(tracked.fedChainMs) : null,
-        starved: tracked.starved === true,
-      };
-    }
-  }
-
-  migrateLegacySave(parsedData) {
-    if (!parsedData || typeof parsedData !== "object") return;
-
-    if (Array.isArray(parsedData.unlockedUpgrades)) {
-      parsedData.unlockedUpgrades.forEach((upgradeId) => {
-        if (typeof upgradeId === "string" && Object.hasOwn(this.data.upgrades, upgradeId)) {
-          this.data.upgrades[upgradeId] = true;
-        }
-      });
-      delete this.data.unlockedUpgrades;
-    }
-
-    if (parsedData.workers && typeof parsedData.workers.forager === "number") {
-      const count = parsedData.workers.forager;
-      this.data.workers.gatherer = (this.data.workers.gatherer || 0) + count;
-      if (this.data.workers.forager !== undefined)
-        delete this.data.workers.forager;
-    }
-
-    if (parsedData.resources) {
-      const r = parsedData.resources;
-      if (typeof r.rawMeat === "number" && r.rawMeat > 0) {
-        this.data.resources.meat = (this.data.resources.meat || 0) + r.rawMeat;
-        if (this.data.resources.rawMeat !== undefined)
-          delete this.data.resources.rawMeat;
-      }
-      if (typeof r.hide === "number" && r.hide > 0) {
-        this.data.resources.fur = (this.data.resources.fur || 0) + r.hide;
-        if (this.data.resources.hide !== undefined)
-          delete this.data.resources.hide;
-      }
-    }
-
-    const sourceEra = parsedData.currentEra || this.data.currentEra;
-    this.data.currentEra = this.normalizeEraKey(sourceEra);
   }
 
   reset(options = {}) {
@@ -835,9 +581,6 @@ export class GameState {
       : { built: [] };
 
     this.data = this.createInitialState();
-    this.data.eraSpecializations = {};
-    this.data.civSpecializations = {};
-    this.data.tradeRoutes = { activeRoutes: [], routeProgress: {} };
     this.data.wonders = preservedWonders;
 
     this.notifyListeners("gameReset", this.data);

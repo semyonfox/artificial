@@ -225,9 +225,5 @@ export function getEventChoice({ eventId, choiceId }) {
 }
 
 export const probabilities = {
-  burnChance: 0.3,
-  stoneChanceFromSticks: 0.35,
-  furDropChance: 0.6,
   eventChance: 0.1,
-  disasterChance: 0.05,
 };

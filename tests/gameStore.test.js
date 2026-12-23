@@ -7,6 +7,7 @@ import { GameManager } from '../js/GameManager.js';
 import { GameState } from '../js/core/GameState.js';
 import { config } from '../js/core/config.js';
 import { createGameStore } from '../src/lib/stores/gameStore.js';
+import { withGameBrowser } from './helpers/gameBrowser.js';
 
 function createGameManager(route) {
   const gameState = new GameState();
@@ -46,38 +47,6 @@ function createGameManager(route) {
     getAvailableWonders: () => [],
     getBuiltWonders: () => [],
   };
-}
-
-async function withGameBrowser(run) {
-  const originalWindow = globalThis.window;
-  const originalDocument = globalThis.document;
-  const originalLocalStorage = globalThis.localStorage;
-  const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
-  const originalCancelAnimationFrame = globalThis.cancelAnimationFrame;
-  const storage = new Map();
-
-  globalThis.window = {
-    addEventListener() {},
-    removeEventListener() {},
-  };
-  globalThis.document = { getElementById: () => null };
-  globalThis.localStorage = {
-    getItem: (key) => storage.get(key) ?? null,
-    setItem: (key, value) => storage.set(key, String(value)),
-    removeItem: (key) => storage.delete(key),
-  };
-  globalThis.requestAnimationFrame = () => 1;
-  globalThis.cancelAnimationFrame = () => {};
-
-  try {
-    return await run(storage);
-  } finally {
-    globalThis.window = originalWindow;
-    globalThis.document = originalDocument;
-    globalThis.localStorage = originalLocalStorage;
-    globalThis.requestAnimationFrame = originalRequestAnimationFrame;
-    globalThis.cancelAnimationFrame = originalCancelAnimationFrame;
-  }
 }
 
 test('the game store refreshes manager-backed feature views from domain events', async () => {

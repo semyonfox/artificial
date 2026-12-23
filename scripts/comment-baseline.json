@@ -1,15 +1,19 @@
 {
-  "js/GameManager.js": 6,
-  "js/core/GameState.js": 5,
+  "js/GameManager.js": 4,
+  "js/core/GameState.js": 4,
   "js/core/data/achievements.js": 1,
   "js/core/data/specializations.js": 1,
+  "js/core/data/starterPacks.js": 1,
+  "js/core/loadRunProgress.js": 1,
   "js/core/validateConfig.js": 1,
   "js/systems/EventManager.js": 2,
   "js/systems/OfflineManager.js": 4,
   "js/systems/PrestigeManager.js": 2,
-  "js/systems/ProgressionValidator.js": 1,
+  "js/systems/ProgressionValidator.js": 2,
   "js/systems/ResourceManager.js": 1,
-  "js/systems/WorkerManager.js": 8,
+  "js/systems/WorkerManager.js": 7,
+  "js/systems/performPrestige.js": 1,
+  "js/systems/specializations.js": 1,
   "scripts/check-comments.js": 1,
   "scripts/check-token-size.js": 2,
   "scripts/simulate-play.js": 4,
@@ -22,6 +26,8 @@
   "src/lib/stores/gameStore.js": 4,
   "src/lib/utils/productionPlanner.js": 1,
   "tests/balanceInvariants.test.js": 4,
+  "tests/helpers/gameBrowser.js": 1,
+  "tests/offlineSimulation.test.js": 1,
   "tests/progressionLogic.test.js": 5,
-  "tests/simulatedPlay.test.js": 6
+  "tests/simulatedPlay.test.js": 4
 }
