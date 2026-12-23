@@ -35,7 +35,7 @@ export function getResourceIcon(resource, fallback = resource) {
   return config.resourceIcons[resource] || fallback;
 }
 
-export function formatAmount(amount) {
+function formatAmount(amount) {
   return Math.abs(amount) >= 1_000 ? formatNumber(amount) : `${amount}`;
 }
 
@@ -83,18 +83,6 @@ export function getEraProgressPercent(advancementCost, resources = {}) {
   }, 0);
 
   return (totalFulfilled / entries.length) * 100;
-}
-
-export function formatAdvancementProgress(advancementCost, resources = {}) {
-  const entries = Object.entries(advancementCost || {});
-  if (entries.length === 0) return "Final era reached";
-
-  return entries
-    .map(
-      ([resource, amount]) =>
-        `${Math.floor(resources[resource] || 0)}/${amount} ${resource}`,
-    )
-    .join(", ");
 }
 
 export function getPurchaseButtonClasses(isPurchased, isAvailable) {

@@ -7,20 +7,13 @@
   function formatTime(timestamp) {
     return new Date(timestamp).toLocaleTimeString();
   }
-
-  function formatEffect(effect) {
-    if (!effect) return '';
-    return Object.entries(effect)
-      .map(([resource, change]) => `${change > 0 ? '+' : ''}${(change * 100).toFixed(0)}% ${resource}`)
-      .join(', ');
-  }
 </script>
 
 <div class="space-y-3">
   {#if !hasEvents && !hasDisasters}
     <p class="text-sm text-ink-muted">Nothing has happened yet.</p>
   {:else}
-    <div id="game-log-content" class={`grid grid-cols-1 gap-4 ${hasEvents && hasDisasters ? 'md:grid-cols-2' : ''}`}>
+    <div class={`grid grid-cols-1 gap-4 ${hasEvents && hasDisasters ? 'md:grid-cols-2' : ''}`}>
       {#if hasEvents}
         <div>
           <h3 class="section-label mb-2">Events</h3>
@@ -29,9 +22,6 @@
               <div class="pb-2 border-b border-ink/10 last:border-0 last:pb-0">
                 <h4 class="text-sm font-semibold text-paper">{event.name}</h4>
                 <p class="text-xs text-ink-muted mt-0.5">{event.description}</p>
-                {#if event.effect}
-                  <p class="text-[0.65rem] text-ink-soft mt-1">Effect: {formatEffect(event.effect)}</p>
-                {/if}
                 <span class="text-xs text-ink-muted">{formatTime(event.timestamp)}</span>
               </div>
             {/each}
@@ -47,9 +37,6 @@
               <div class="pb-2 border-b border-ink/10 last:border-0 last:pb-0">
                 <h4 class="text-sm font-semibold text-danger">{disaster.name}</h4>
                 <p class="text-xs text-ink-muted mt-0.5">{disaster.description}</p>
-                {#if disaster.effect}
-                  <p class="text-[0.65rem] text-ink-soft mt-1">Effect: {formatEffect(disaster.effect)}</p>
-                {/if}
                 <span class="text-xs text-ink-muted">{formatTime(disaster.timestamp)}</span>
               </div>
             {/each}

@@ -14,7 +14,6 @@ export class GameState {
     this.persistence = persistence;
     this.data = this.createInitialState();
     this.listeners = new Map();
-    this.lastSave = Date.now();
   }
 
   createInitialState() {
@@ -28,9 +27,9 @@ export class GameState {
       resources: this.createInitialResources(),
 
       // ADR-0004
-      lifetimeProduced: this.createInitialLifetimeProduced(),
+      lifetimeProduced: {},
 
-      workers: this.createInitialWorkers(),
+      workers: {},
 
       upgrades: this.createInitialUpgrades(),
 
@@ -80,20 +79,12 @@ export class GameState {
     };
   }
 
-  createInitialLifetimeProduced() {
-    return {};
-  }
-
   createInitialResources() {
     return {
       sticks: 10,
       stones: 5,
       population: 1,
     };
-  }
-
-  createInitialWorkers() {
-    return {};
   }
 
   createInitialUpgrades() {
@@ -605,7 +596,6 @@ export class GameState {
       const saveData = this.getSaveData();
 
       this.persistence.writeSave(saveData);
-      this.lastSave = Date.now();
       return true;
     } catch (error) {
       console.error("Failed to save game:", error);
@@ -800,7 +790,6 @@ export class GameState {
           this.data.upgrades[upgradeId] = true;
         }
       });
-      delete this.data.unlockedUpgrades;
     }
 
     if (parsedData.workers && typeof parsedData.workers.forager === "number") {
@@ -835,9 +824,6 @@ export class GameState {
       : { built: [] };
 
     this.data = this.createInitialState();
-    this.data.eraSpecializations = {};
-    this.data.civSpecializations = {};
-    this.data.tradeRoutes = { activeRoutes: [], routeProgress: {} };
     this.data.wonders = preservedWonders;
 
     this.notifyListeners("gameReset", this.data);

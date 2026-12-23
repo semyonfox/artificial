@@ -3,7 +3,7 @@ import { getMainEra } from "./data/eras.js";
 export { getEraIndex, isEraUnlocked } from "./data/eras.js";
 
 // ADR-0003
-export const POPULATION_SUPPORT_RESOURCES = {
+const POPULATION_SUPPORT_RESOURCES = {
   paleolithic: ["cookedMeat", "meat"],
   neolithic: ["grain", "livestock", "cookedMeat"],
   bronze: ["grain", "livestock", "trade"],

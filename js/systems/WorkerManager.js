@@ -430,9 +430,8 @@ export class WorkerManager {
     }
   }
 
-  getSoftCapMultiplier(resource, getResource = (key) => this.gameState.getResource(key)) {
-    const effectiveCap = this.getEffectiveSoftCap(resource, getResource("population"));
-    return getSoftCapPenalty(getResource(resource), effectiveCap);
+  getSoftCapMultiplier(resource) {
+    return getSoftCapPenalty(this.gameState.getResource(resource), this.getEffectiveSoftCap(resource));
   }
 
   getEffectiveSoftCap(resource, population = this.gameState.getResource("population")) {
@@ -533,10 +532,6 @@ export class WorkerManager {
 
     if (!workerData) return null;
 
-    const diminishPct = Math.round(
-      this.getDiminishingReturnsFactor(workerType) * 100,
-    );
-
     return {
       ...workerData,
       count,
@@ -545,18 +540,12 @@ export class WorkerManager {
         this.gameState.canAfford(
           this.calculateWorkerCost(workerData.cost, count),
         ) && this.gameState.getAvailablePopulation() >= 1,
-      availablePopulation: this.gameState.getAvailablePopulation(),
       hasAvailablePopulation: this.gameState.getAvailablePopulation() >= 1,
       requirementMet:
         !workerData.requiresUpgrade ||
         gameData.upgrades[workerData.requiresUpgrade],
-      efficiencyPct: diminishPct,
       foodStatus: this.getFoodStatus(workerType),
       inputStatus: this.inputStatusByWorker[workerType] || "ok",
     };
-  }
-
-  destroy() {
-    this.resetRunState();
   }
 }

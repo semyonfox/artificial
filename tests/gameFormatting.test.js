@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  formatAdvancementProgress,
   formatCost,
   formatNumber,
   formatResourceName,
@@ -51,12 +50,4 @@ test('getRelevantResources accumulates resources through the current era', () =>
 test('getEraProgressPercent averages clamped resource completion', () => {
   assert.equal(getEraProgressPercent({}, { food: 10 }), 100);
   assert.equal(getEraProgressPercent({ food: 10, wood: 20 }, { food: 5, wood: 30 }), 75);
-});
-
-test('formatAdvancementProgress reports current and required resources', () => {
-  assert.equal(formatAdvancementProgress({}, { food: 1 }), 'Final era reached');
-  assert.equal(
-    formatAdvancementProgress({ food: 10, wood: 20 }, { food: 5.9, wood: 30 }),
-    '5/10 food, 30/20 wood',
-  );
 });

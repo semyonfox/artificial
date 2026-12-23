@@ -38,7 +38,6 @@
             || $gameStore.actions.some(action => resourceIn(action.consumes, key));
           if (!needed) return false;
         }
-        if (key === 'fire') return false;
         return relevantResources.has(key);
       })
       .map(([key, value]) => balanceView(key, value))
