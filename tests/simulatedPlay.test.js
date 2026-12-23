@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { GameManager, ERA_STARTER_PACKS } from "../js/GameManager.js";
+import { GameManager } from "../js/GameManager.js";
 import { config } from "../js/core/config.js";
+import { ERA_STARTER_PACKS } from "../js/core/data/starterPacks.js";
 import { getProductionPlan } from "../src/lib/utils/productionPlanner.js";
 import { withGameBrowser } from "./helpers/gameBrowser.js";
 

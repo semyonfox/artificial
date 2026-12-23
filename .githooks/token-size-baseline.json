@@ -1,6 +1,5 @@
 {
   ".idea/copilotDiffState.xml": 57068,
-  "js/GameManager.js": 33086,
   "tests/balanceInvariants.test.js": 24818,
-  "tests/simulatedPlay.test.js": 21350
+  "tests/simulatedPlay.test.js": 21400
 }
