@@ -1,4 +1,5 @@
 import { config } from "./config.js";
+import { isRecord } from "./isRecord.js";
 
 const LAST_ACTIVE_KEY = "lastActive";
 const IMPORT_BACKUP_KEY = `${config.storage.saveKey}:before-import`;
@@ -79,9 +80,7 @@ export class BrowserSaveAdapter {
 
     try {
       const backup = JSON.parse(rawBackup);
-      return backup && typeof backup === "object" && !Array.isArray(backup)
-        ? backup
-        : null;
+      return isRecord(backup) ? backup : null;
     } catch {
       return null;
     }

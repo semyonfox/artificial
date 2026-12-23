@@ -1,6 +1,7 @@
 import { achievementCategories } from "./data/achievements.js";
 import { eventRules } from "./data/events.js";
 import { resourceIcons as physicalResourceIcons } from "./data/resources.js";
+import { isRecord } from "./isRecord.js";
 
 const RESOURCE_MAP_FIELDS = new Set([
   "cost",
@@ -83,7 +84,7 @@ export function validateConfig(config) {
       ]) {
         const cost = data[field];
         const path = `eraData.${era}.${field}`;
-        if (!cost || typeof cost !== "object" || Array.isArray(cost) || Object.keys(cost).length === 0) {
+        if (!isRecord(cost) || Object.keys(cost).length === 0) {
           errors.push(`${path} must specify a resource cost`);
         } else if (cost.population > cap) {
           errors.push(`${path}.population exceeds the era's population cap`);
@@ -188,7 +189,7 @@ export function validateConfig(config) {
         for (const field of ["cost", "modifiers", "boon"]) {
           const map = choice[field];
           if (field === "boon" && map === undefined) continue;
-          if (!map || typeof map !== "object" || Array.isArray(map)) {
+          if (!isRecord(map)) {
             errors.push(`${choicePath}.${field} must be a resource map`);
             continue;
           }

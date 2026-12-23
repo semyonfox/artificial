@@ -1,10 +1,6 @@
 export const gameVariables = {
-  meatProduction: 1,
-  foodProduction: 1,
   workerFoodConsumption: 1,
   workerFoodCycleInterval: 3,
-  researchSpeed: 1,
-  populationGrowth: 1,
 };
 
 export const efficiencyMultipliers = {
@@ -62,7 +58,6 @@ export const softCaps = {
 };
 
 export const balance = {
-  basePopulationGrowth: 0.05,
   populationGrowth: {
     baseRate: 0.025,
     perCapitaRate: 0.003,
@@ -103,4 +98,11 @@ export const balance = {
     hungry: 0.6,
     starving: 0.2,
   },
+};
+
+export const offlineProduction = {
+  fullHours: 8,
+  reducedHours: 24,
+  reducedRate: 0.5,
+  rateMult: 1.0,
 };

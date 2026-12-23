@@ -134,7 +134,7 @@ export function getProductionPlan(manager) {
   const visible = new Set([
     "population",
     ...currencies,
-    ...Object.keys(state.data.resources).filter((resource) => resource !== "fire" && relevant.has(resource)),
+    ...Object.keys(state.data.resources).filter((resource) => relevant.has(resource)),
     ...Object.keys(cost),
     ...era.actions.filter((action) => !action.requiresUpgrade || state.hasUpgrade(action.requiresUpgrade))
       .flatMap((action) => Object.keys(action.consumes || {})),

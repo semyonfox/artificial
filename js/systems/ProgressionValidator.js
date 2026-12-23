@@ -3,6 +3,16 @@ import { config } from "../core/config.js";
 import { getEraBranches, isEraUnlocked } from "../core/data/eras.js";
 import { getPopulationSupportResources } from "../core/resourceUtils.js";
 
+function getMissing(cost, available) {
+  return Object.keys(cost || {}).filter((resource) => !available.has(resource));
+}
+
+function addKeys(set, ...records) {
+  for (const record of records) {
+    for (const key of Object.keys(record || {})) set.add(key);
+  }
+}
+
 export class ProgressionValidator {
   constructor() {
     this.eraData = config.eraData;
@@ -17,7 +27,7 @@ export class ProgressionValidator {
       this.#validateEra(eraId, reachable, upgrades, issues);
       for (const { id } of getEraBranches(eraId)) {
         const branch = this.eraData[id];
-        const missing = Object.keys(branch.entryCost || {}).filter((r) => !reachable.has(r));
+        const missing = getMissing(branch.entryCost, reachable);
         if (missing.length > 0) {
           issues.push({
             era: id,
@@ -38,85 +48,38 @@ export class ProgressionValidator {
     const era = this.eraData[eraId];
     if (!era) return;
 
-    let changed = true;
-    let safety = 0;
-    while (changed && safety < 100) {
-      changed = false;
-      safety++;
+    const isUnlocked = ({ requiresUpgrade }) => !requiresUpgrade || upgrades.has(requiresUpgrade);
+    const canPay = (cost) => getMissing(cost, reachable).length === 0;
+
+    // each pass can unlock producers for the next, so repeat until nothing new turns up
+    let known;
+    do {
+      known = reachable.size + upgrades.size;
 
       for (const action of era.actions || []) {
-        if (action.requiresUpgrade && !upgrades.has(action.requiresUpgrade))
-          continue;
-        if (action.consumes) {
-          const canConsume = Object.keys(action.consumes).every((r) =>
-            reachable.has(r),
-          );
-          if (!canConsume) continue;
-        }
-        for (const r of Object.keys(action.produces || {})) {
-          if (!reachable.has(r)) {
-            reachable.add(r);
-            changed = true;
-          }
-        }
-        for (const r of Object.keys(action.bonusChance || {})) {
-          if (!reachable.has(r)) {
-            reachable.add(r);
-            changed = true;
-          }
-        }
+        if (isUnlocked(action) && canPay(action.consumes)) addKeys(reachable, action.produces, action.bonusChance);
       }
-
       for (const upgrade of era.upgrades || []) {
-        if (upgrades.has(upgrade.id)) continue;
-        if (upgrade.requiresUpgrade && !upgrades.has(upgrade.requiresUpgrade))
-          continue;
-        const cost = upgrade.cost || {};
-        if (Object.keys(cost).every((r) => reachable.has(r))) {
-          upgrades.add(upgrade.id);
-          changed = true;
-        }
+        if (isUnlocked(upgrade) && canPay(upgrade.cost)) upgrades.add(upgrade.id);
       }
-
       for (const worker of era.workers || []) {
-        if (worker.requiresUpgrade && !upgrades.has(worker.requiresUpgrade))
-          continue;
-        const cost = worker.cost || {};
-        if (!Object.keys(cost).every((r) => reachable.has(r))) continue;
-        if (worker.consumes) {
-          const canConsume = Object.keys(worker.consumes).every((r) =>
-            reachable.has(r),
-          );
-          if (!canConsume) continue;
-        }
-        for (const r of Object.keys(worker.produces || {})) {
-          if (!reachable.has(r)) {
-            reachable.add(r);
-            changed = true;
-          }
-        }
+        if (isUnlocked(worker) && canPay(worker.cost) && canPay(worker.consumes)) addKeys(reachable, worker.produces);
       }
-    }
+    } while (reachable.size + upgrades.size > known);
 
-    if (era.advancementCost) {
-      const missing = Object.keys(era.advancementCost).filter(
-        (r) => !reachable.has(r),
-      );
-      if (missing.length > 0) {
-        issues.push({
-          era: eraId,
-          kind: "unreachable_advancement_resources",
-          resources: missing,
-          message: `era '${eraId}' cannot advance: ${missing.join(", ")} not reachable from any action, upgrade, or worker`,
-        });
-      }
+    const missingAdvancement = getMissing(era.advancementCost, reachable);
+    if (missingAdvancement.length > 0) {
+      issues.push({
+        era: eraId,
+        kind: "unreachable_advancement_resources",
+        resources: missingAdvancement,
+        message: `era '${eraId}' cannot advance: ${missingAdvancement.join(", ")} not reachable from any action, upgrade, or worker`,
+      });
     }
 
     for (const upgrade of era.upgrades || []) {
       if (upgrades.has(upgrade.id)) continue;
-      const missing = Object.keys(upgrade.cost || {}).filter(
-        (r) => !reachable.has(r),
-      );
+      const missing = getMissing(upgrade.cost, reachable);
       if (missing.length > 0) {
         issues.push({
           era: eraId,
@@ -128,9 +91,9 @@ export class ProgressionValidator {
       }
     }
 
-    for (const [routeId, route] of Object.entries(config.tradeRoutes || {})) {
+    for (const [routeId, route] of Object.entries(config.tradeRoutes)) {
       if (route.unlockEra !== eraId) continue;
-      const missing = Object.keys(route.cost || {}).filter((r) => !reachable.has(r));
+      const missing = getMissing(route.cost, reachable);
       if (missing.length > 0) {
         issues.push({
           era: eraId,
@@ -144,32 +107,16 @@ export class ProgressionValidator {
 
     // ADR-0003
     const ongoing = new Set(getPopulationSupportResources(eraId));
+    const hireable = (era.workers || []).filter((worker) => isUnlocked(worker) && canPay(worker.cost));
     for (const action of era.actions || []) {
-      if (action.requiresUpgrade && !upgrades.has(action.requiresUpgrade))
-        continue;
-      for (const r of Object.keys(action.produces || {})) ongoing.add(r);
-      for (const r of Object.keys(action.bonusChance || {})) ongoing.add(r);
+      if (isUnlocked(action)) addKeys(ongoing, action.produces, action.bonusChance);
     }
-    for (const worker of era.workers || []) {
-      if (worker.requiresUpgrade && !upgrades.has(worker.requiresUpgrade))
-        continue;
-      if (!Object.keys(worker.cost || {}).every((r) => reachable.has(r)))
-        continue;
-      for (const r of Object.keys(worker.produces || {})) ongoing.add(r);
+    for (const worker of hireable) addKeys(ongoing, worker.produces);
+    for (const route of Object.values(config.tradeRoutes)) {
+      if (isEraUnlocked(eraId, route.unlockEra)) addKeys(ongoing, route.produces);
     }
-    for (const route of Object.values(config.tradeRoutes || {})) {
-      if (!isEraUnlocked(eraId, route.unlockEra)) continue;
-      for (const r of Object.keys(route.produces || {})) ongoing.add(r);
-    }
-    for (const worker of era.workers || []) {
-      if (!worker.consumes) continue;
-      if (worker.requiresUpgrade && !upgrades.has(worker.requiresUpgrade))
-        continue;
-      if (!Object.keys(worker.cost || {}).every((r) => reachable.has(r)))
-        continue;
-      const missing = Object.keys(worker.consumes).filter(
-        (r) => !ongoing.has(r),
-      );
+    for (const worker of hireable) {
+      const missing = getMissing(worker.consumes, ongoing);
       if (missing.length > 0) {
         issues.push({
           era: eraId,

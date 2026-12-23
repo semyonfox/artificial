@@ -1,5 +1,6 @@
 
 import { config } from '../core/config.js';
+import { offlineProduction } from '../core/data/balance.js';
 import { getEraIndex, getMainEra, isEraUnlocked } from '../core/data/eras.js';
 
 const ERA_ORDER = config.eraOrder;
@@ -41,32 +42,25 @@ export class PrestigeManager {
 		return p;
 	}
 
-	getResourceEraIndex(resource) {
-		return config.resourceEra?.[resource] ?? 0;
-	}
-
 	calculateEPGain() {
 		const lifetime = this.gameState.data.lifetimeProduced || {};
-		const scaling = config.prestigeScaling || { eraMultBase: 2, coefficient: 0.8 };
-		const base = scaling.eraMultBase || 2;
-		const coef = scaling.coefficient || 0.8;
+		const { eraMultBase, coefficient } = config.prestigeScaling;
 
 		let points = 0;
 		for (const [resource, amount] of Object.entries(lifetime)) {
 			if (!amount || amount <= 0) continue;
-			const era = this.getResourceEraIndex(resource);
-			points += amount * Math.pow(base, era);
+			points += amount * Math.pow(eraMultBase, config.resourceEra[resource] ?? 0);
 		}
 
 		if (points <= 0) return 0;
 		const logged = Math.log10(1 + points);
-		return Math.floor(logged * logged * coef);
+		return Math.floor(logged * logged * coefficient);
 	}
 
 	getMultiplier() {
 		const prestige = this.gameState.data.prestige;
 		const lifetimeEP = prestige?.lifetimeEP ?? 0;
-		let multBase = config.prestigeScaling?.multBase || 0.1;
+		let multBase = config.prestigeScaling.multBase;
 		if (this.hasPerk('compoundGrowth')) multBase *= 4 / 3;
 		return 1 + Math.sqrt(Math.max(0, lifetimeEP)) * multBase;
 	}
@@ -141,9 +135,8 @@ export class PrestigeManager {
 	}
 
 	getMasteryMultiplier(resource) {
-		const masteryMap = config.eraMasteryResources || {};
 		let mult = 1.0;
-		for (const [perkId, resources] of Object.entries(masteryMap)) {
+		for (const [perkId, resources] of Object.entries(config.eraMasteryResources)) {
 			if (!this.hasPerk(perkId)) continue;
 			if (resources.includes(resource)) mult *= 1.5;
 		}
@@ -160,7 +153,7 @@ export class PrestigeManager {
 		if (this.hasPerk('offlineMaster')) {
 			return { fullHours: 16, reducedHours: 48, reducedRate: 0.75, rateMult: 1.5 };
 		}
-		return { fullHours: 8, reducedHours: 24, reducedRate: 0.5, rateMult: 1.0 };
+		return offlineProduction;
 	}
 
 	getTalentTree() {
@@ -237,12 +230,12 @@ export class PrestigeManager {
 		}
 		if (this.hasPerk('ancestralMemory')) {
 			const highestEra = prestige.highestEra;
-			const maxPop = config.balance.maxPopulationPerEra[highestEra] || 50;
+			const maxPop = config.balance.maxPopulationPerEra[highestEra];
 			const startPop = Math.floor(maxPop * 0.25);
 			if (startPop > this.gameState.getResource('population')) {
 				this.gameState.addResource('population', startPop - this.gameState.getResource('population'));
 			}
 		}
-		// firstWorkers handled by GameManager (needs automation hooks)
+		// performPrestige grants firstWorkers because it needs to start their automation
 	}
 }

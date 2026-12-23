@@ -8,7 +8,6 @@
   let resultNumber = $state(0);
   let floaters = $state([]);
   let floaterId = 0;
-  let actionGroup;
 
   function performAction(action) {
     if (!action.canAfford || action.isOnCooldown) return;
@@ -46,7 +45,7 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<section aria-labelledby="actions-title" bind:this={actionGroup}>
+<section aria-labelledby="actions-title">
   <h2 id="actions-title" class="sr-only">Actions</h2>
   <div class="action-grid">
     {#each actions as action, index (action.id)}

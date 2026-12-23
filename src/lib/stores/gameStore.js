@@ -11,9 +11,9 @@ import {
 } from "../../../js/core/data/eras.js";
 import {
   getPopulationSupportResources,
-  scaleCost,
+  getUpgradeCost,
 } from "../../../js/core/resourceUtils.js";
-import { formatResourceName } from "../utils/gameFormatting.js";
+import { formatEraName, formatResourceName } from "../utils/gameFormatting.js";
 
 const GAME_STATE_EVENTS = [
   "resourceChange",
@@ -101,17 +101,11 @@ function copyPrestige(prestige) {
 }
 
 function getNextCivSpecialization(currentEra) {
-  const currentIndex = getEraIndex(currentEra);
-  const key = config.eraOrder.find((eraKey) => {
-    const eraIndex = config.eraOrder.indexOf(eraKey);
-    return (
-      eraIndex > currentIndex &&
-      (config.civSpecializations?.[eraKey] || []).length > 0
-    );
-  });
+  const key = config.eraOrder
+    .slice(getEraIndex(currentEra) + 1)
+    .find((era) => config.civSpecializations[era]?.length > 0);
 
-  if (!key) return null;
-  return { key, name: config.eraData?.[key]?.name || key };
+  return key ? { key, name: formatEraName(key) } : null;
 }
 
 function getNextTradeRoute(currentEra) {
@@ -126,7 +120,7 @@ function getNextTradeRoute(currentEra) {
   if (!route) return null;
   return {
     era: route.unlockEra,
-    eraName: config.eraData?.[route.unlockEra]?.name || route.unlockEra,
+    eraName: formatEraName(route.unlockEra),
   };
 }
 
@@ -139,9 +133,6 @@ function getSnapshot(gameManager) {
   const prestigeManager = gameManager.systems.prestigeManager;
   const resources = { ...data.resources };
   const prestige = copyPrestige(prestigeManager?.getPrestigeData());
-  const upgradeCostMultiplier =
-    (prestigeManager?.getUpgradeCostMultiplier?.() || 1) *
-    (config.balance?.upgradeCostMultiplier || 1);
 
   const workerViews = (currentEraData?.workers || []).map((worker) => {
     const info = workerManager?.getWorkerInfo?.(worker.id) || {};
@@ -199,7 +190,7 @@ function getSnapshot(gameManager) {
   };
 
   const upgradeViews = (currentEraData?.upgrades || []).map((upgrade) => {
-    const adjustedCost = scaleCost(upgrade.cost, upgradeCostMultiplier);
+    const adjustedCost = getUpgradeCost(upgrade, prestigeManager);
     const isUnlocked = data.upgrades[upgrade.id] === true;
     const hasRequiredUpgrade =
       !upgrade.requiresUpgrade ||

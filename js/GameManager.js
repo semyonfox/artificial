@@ -10,124 +10,23 @@ import { PrestigeManager } from "./systems/PrestigeManager.js";
 import { ProgressionValidator } from "./systems/ProgressionValidator.js";
 import { TradeRouteManager } from "./systems/TradeRouteManager.js";
 import { WonderManager } from "./systems/WonderManager.js";
+import { performPrestige } from "./systems/performPrestige.js";
+import { calculatePopulationGrowth } from "./systems/populationGrowth.js";
+import { exportSave, importSave, restoreImportBackup } from "./systems/saveTransfer.js";
+import {
+  chooseCivSpecialization,
+  chooseSpecialization,
+  getSpecializationMultiplier,
+} from "./systems/specializations.js";
 import { config } from "./core/config.js";
 import { getNextEra } from "./core/data/eras.js";
+import { ERA_STARTER_PACKS } from "./core/data/starterPacks.js";
+import { upgradeMessages } from "./core/data/upgradeMessages.js";
 import {
   formatResourceList,
-  getEraIndex,
   getPopulationSupportResources,
-  scaleCost,
+  getUpgradeCost,
 } from "./core/resourceUtils.js";
-
-// ADR-0003
-// 16 consciousnessTransfer grants 8 after scaling, enough for the late-era upgrade cost
-export const ERA_STARTER_PACKS = {
-  neolithic: { grain: 80, clay: 50, tools: 25, pottery: 10, livestock: 12 },
-  bronze: { copper: 40, tin: 20, tools: 15, pottery: 45, stones: 25 },
-  iron: { iron: 80, coal: 20, bronze: 60, stones: 30, knowledge: 30 },
-  classical: {
-    cities: 15,
-    knowledge: 30,
-    coins: 25,
-    writing: 50,
-    iron: 75,
-  },
-  medieval: {
-    agriculture: 25,
-    mills: 8,
-    manuscripts: 15,
-    religion: 8,
-    guilds: 10,
-    coins: 30,
-    trade: 15,
-    iron: 45,
-    tools: 25,
-    stones: 35,
-    knowledge: 45,
-  },
-  renaissance: {
-    printing: 20,
-    manuscripts: 15,
-    banking: 12,
-    navigation: 12,
-    coins: 25,
-    trade: 20,
-    iron: 25,
-    knowledge: 50,
-  },
-  enlightenment: {
-    reason: 40,
-    knowledge: 150,
-    printing: 50,
-    clockwork: 15,
-    academies: 10,
-    ships: 30,
-    bronze: 115,
-    navigation: 50,
-    banking: 40,
-  },
-  industrial: {
-    coal: 120,
-    iron: 30,
-    copper: 20,
-    steam: 30,
-    factories: 20,
-    reason: 20,
-  },
-  electric: {
-    dynamo: 60,
-    electricity: 50,
-    steel: 140,
-    telephone: 20,
-    chemicals: 30,
-    oil: 40,
-    copper: 120,
-    knowledge: 50,
-    factories: 70,
-    coal: 80,
-    iron: 60,
-  },
-  atomic: {
-    uranium: 30,
-    aircraft: 50,
-    plastics: 30,
-    radar: 20,
-    electricity: 80,
-    chemicals: 40,
-  },
-  information: {
-    silicon: 200,
-    computers: 60,
-    internet: 20,
-    steel: 20,
-    electricity: 50,
-    data: 20,
-  },
-  space: {
-    rockets: 80,
-    satellites: 20,
-    computers: 80,
-    steel: 80,
-    electricity: 60,
-    fusion: 20,
-  },
-  galactic: {
-    robotics: 60,
-    solarPanels: 80,
-    computers: 100,
-    satellites: 50,
-    fusion: 100,
-    quantumComputers: 20,
-  },
-  universal: {
-    quantumComputers: 80,
-    antimatter: 40,
-    wormholes: 20,
-    realityEngines: 8,
-    existentialEnergy: 20,
-    consciousnessTransfer: 16,
-  },
-};
 
 export class GameManager {
   constructor(persistence = new BrowserSaveAdapter()) {
@@ -465,10 +364,7 @@ export class GameManager {
       return false;
     }
 
-    const costMult =
-      (this.systems.prestigeManager?.getUpgradeCostMultiplier() || 1) *
-      (config.balance?.upgradeCostMultiplier || 1);
-    const adjustedCost = scaleCost(upgrade.cost, costMult);
+    const adjustedCost = getUpgradeCost(upgrade, this.systems.prestigeManager);
 
     if (!this.gameState.canAfford(adjustedCost)) {
       this.showNotification("Cannot afford upgrade", "error");
@@ -477,7 +373,8 @@ export class GameManager {
 
     if (this.gameState.spendResources(adjustedCost)) {
       this.gameState.unlockUpgrade(upgradeId);
-      this.applyUpgradeEffect(upgrade);
+      const announcement = upgradeMessages[upgradeId];
+      if (announcement) this.showNotification(announcement.message, announcement.type, 4000);
       this.showNotification(`Purchased ${upgrade.name}!`, "success");
       return true;
     }
@@ -486,67 +383,15 @@ export class GameManager {
   }
 
   chooseSpecialization(eraKey, specId) {
-    const specs = config.eraSpecializations[eraKey];
-    if (!specs) return false;
-
-    const spec = specs.find((s) => s.id === specId);
-    if (!spec) return false;
-
-    if (!this.gameState.data.eraSpecializations) {
-      this.gameState.data.eraSpecializations = {};
-    }
-
-    if (this.gameState.data.eraSpecializations[eraKey]) {
-      this.showNotification(
-        "Already chose a specialization for this era",
-        "warning",
-      );
-      return false;
-    }
-
-    this.gameState.data.eraSpecializations[eraKey] = specId;
-    this.showNotification(`Chose ${spec.name}!`, "success", 5000);
-    this.gameState.notifyListeners("eraSpecializationChosen", {
-      era: eraKey,
-      specId,
-    });
-    return true;
+    return chooseSpecialization(this, eraKey, specId);
   }
 
   chooseCivSpecialization(eraKey, civId) {
-    const civSpecs = config.civSpecializations[eraKey];
-    if (!civSpecs) return false;
-
-    const spec = civSpecs.find((s) => s.id === civId);
-    if (!spec) return false;
-
-    if (!this.gameState.data.civSpecializations) {
-      this.gameState.data.civSpecializations = {};
-    }
-
-    if (this.gameState.data.civSpecializations[eraKey]) {
-      this.showNotification(
-        "Already chose a civilization for this era",
-        "warning",
-      );
-      return false;
-    }
-
-    this.gameState.data.civSpecializations[eraKey] = civId;
-    this.showNotification(
-      `Chose ${spec.name}! ${spec.description}`,
-      "success",
-      5000,
-    );
-    this.gameState.notifyListeners("civSpecializationChosen", {
-      era: eraKey,
-      civId,
-    });
-    return true;
+    return chooseCivSpecialization(this, eraKey, civId);
   }
 
   getSpecializationMultiplier(resource) {
-    let mult = this.getConfiguredSpecializationMultiplier(resource);
+    let mult = getSpecializationMultiplier(this.gameState.data, resource);
 
     if (this.systems.tradeRouteManager) {
       mult *= this.systems.tradeRouteManager.getRouteMultiplier(resource);
@@ -560,35 +405,7 @@ export class GameManager {
   }
 
   getWorkerSpecializationMultiplier(workerType) {
-    return this.getConfiguredSpecializationMultiplier(workerType);
-  }
-
-  getConfiguredSpecializationMultiplier(target) {
-    let mult = 1.0;
-
-    for (const [choices, definitions] of [
-      [this.gameState.data.eraSpecializations, config.eraSpecializations],
-      [this.gameState.data.civSpecializations, config.civSpecializations],
-    ]) {
-      for (const [eraKey, specializationId] of Object.entries(choices || {})) {
-        const specialization = definitions[eraKey]?.find(
-          ({ id }) => id === specializationId,
-        );
-        if (!specialization) continue;
-
-        for (const factors of [
-          specialization.bonuses,
-          specialization.penalties,
-        ]) {
-          const factor = factors?.[target];
-          if (factor) {
-            mult *= factor;
-          }
-        }
-      }
-    }
-
-    return mult;
+    return getSpecializationMultiplier(this.gameState.data, workerType);
   }
 
   establishTradeRoute(routeId) {
@@ -611,46 +428,6 @@ export class GameManager {
     return this.systems.wonderManager.getBuiltWonders();
   }
 
-  applyUpgradeEffect(upgrade) {
-    switch (upgrade.id) {
-      case "stoneKnapping":
-        this.showNotification(
-          "Stone knapping mastered! Better tools and hunting unlocked!",
-          "info",
-          4000,
-        );
-        break;
-      case "fireControl":
-        this.showNotification(
-          "Fire mastered! Cooking unlocked - you can now cook meat!",
-          "info",
-          4000,
-        );
-        break;
-      case "boneTools":
-        this.showNotification(
-          "Bone tools crafted! Gathering efficiency improved!",
-          "success",
-          4000,
-        );
-        break;
-      case "clothing":
-        this.showNotification(
-          "Fur clothing created! Population growth increased by 50%!",
-          "info",
-          4000,
-        );
-        break;
-      case "shelterBuilding":
-        this.showNotification(
-          "Shelters built! Population growth doubled!",
-          "success",
-          4000,
-        );
-        break;
-    }
-  }
-
   recordManualAction(amount = 1) {
     if (this.gameState && this.gameState.data) {
       return this.gameState.recordClickAction(amount);
@@ -658,46 +435,8 @@ export class GameManager {
     return 0;
   }
 
-  getPopulationCapacity(currentEra) {
-    return (
-      this.gameState.getPopulationCapacity?.(currentEra) ||
-      config.balance?.maxPopulationPerEra?.[currentEra] ||
-      50
-    );
-  }
-
-  getPopulationSupportResources(eraIdx) {
-    const currentEra = this.gameState.data.currentEra;
-    const era = eraIdx === getEraIndex(currentEra) ? currentEra : config.eraOrder[eraIdx];
-    return getPopulationSupportResources(era);
-  }
-
-  getPopulationFoodFactor(currentPop, eraIdx) {
-    const growthCfg = config.balance.populationGrowth;
-    const supportResources = this.getPopulationSupportResources(eraIdx);
-    const availableFood = supportResources.reduce(
-      (total, resource) => total + this.gameState.getResource(resource),
-      0,
-    );
-    const targetBuffer = Math.max(
-      1,
-      currentPop * (growthCfg.foodBufferPerCapita || 0.6),
-    );
-    const foodRatio = availableFood / targetBuffer;
-    return Math.max(growthCfg.minFoodFactor || 0.2, Math.min(1, foodRatio));
-  }
-
-  getPopulationWorkerLoadFactor(currentPop) {
-    const growthCfg = config.balance.populationGrowth;
-    const totalWorkers = this.gameState.getTotalWorkers?.() || 0;
-    if (currentPop <= 0 || totalWorkers <= 0) return 1;
-
-    const load = totalWorkers / currentPop;
-    const softCap = growthCfg.workerLoadSoftCap || 0.65;
-    if (load <= softCap) return 1;
-
-    const penalty = (load - softCap) * (growthCfg.workerLoadPenalty || 0.6);
-    return Math.max(growthCfg.minWorkerLoadFactor || 0.45, 1 - penalty);
+  getPopulationSupportResources() {
+    return getPopulationSupportResources(this.gameState.data.currentEra);
   }
 
   updatePopulationGrowth(deltaTime) {
@@ -705,56 +444,8 @@ export class GameManager {
     if (growth > 0) this.gameState.addResource("population", growth);
   }
 
-  calculatePopulationGrowth(deltaTime, upgrades = this.gameState.data.upgrades) {
-    const currentPop = this.gameState.getResource("population");
-    const currentEra = this.gameState.data.currentEra;
-    const eraIdx = getEraIndex(currentEra);
-    const maxPop = this.getPopulationCapacity(currentEra);
-
-    if (currentPop <= 0) return 1;
-
-    const capacityPressure = Math.max(0, 1 - currentPop / maxPop);
-    if (capacityPressure <= 0) return 0;
-
-    const growthCfg = config.balance.populationGrowth;
-    const baseRate = growthCfg.baseRate || 0.025;
-    const perCapitaRate = growthCfg.perCapitaRate || 0.003;
-    const eraScaling = growthCfg.eraScaling || 0.18;
-    const baseGrowthPerSecond =
-      (baseRate + currentPop * perCapitaRate) * (1 + eraIdx * eraScaling);
-
-    let growthMultiplier = 1.0;
-
-    if (upgrades.clothing === true) {
-      growthMultiplier *= config.balance.populationGrowth.clothingBonus;
-    }
-    if (upgrades.shelterBuilding === true) {
-      growthMultiplier *= config.balance.populationGrowth.shelterBonus;
-    }
-    if (upgrades.civilEngineering === true && eraIdx >= 4) {
-      growthMultiplier *= config.balance.populationGrowth.aqueductBonus;
-    }
-    if (upgrades.classicalMedicine === true && eraIdx >= 4) {
-      growthMultiplier *= config.balance.populationGrowth.medicineBonus;
-    }
-
-    const pm = this.systems.prestigeManager;
-    if (pm) {
-      growthMultiplier *= pm.getPopulationGrowthMultiplier();
-    }
-
-    const foodFactor = this.getPopulationFoodFactor(currentPop, eraIdx);
-    const workerLoadFactor = this.getPopulationWorkerLoadFactor(currentPop);
-    const growth =
-      baseGrowthPerSecond *
-      capacityPressure *
-      foodFactor *
-      workerLoadFactor *
-      growthMultiplier *
-      this.gameState.getEventProductionMultiplier("population") *
-      (deltaTime / 1000);
-    const newPop = Math.min(currentPop + growth, maxPop);
-    return newPop - currentPop;
+  calculatePopulationGrowth(deltaTime, upgrades) {
+    return calculatePopulationGrowth(this, deltaTime, upgrades);
   }
 
   saveGame() {
@@ -823,92 +514,7 @@ export class GameManager {
   }
 
   performPrestige() {
-    const pm = this.systems.prestigeManager;
-    if (!pm.canPrestige()) {
-      this.showNotification(
-        "Reach at least the Neolithic Era to prestige",
-        "warning",
-      );
-      return;
-    }
-
-    const epGain = pm.calculateEPGain();
-    if (
-      !this.persistence.confirm(
-        `Prestige for ${epGain} Evolution Points? Return to Paleolithic and reset resources, population, workers, upgrades, paths, trade routes and events. Prestige points, perks, achievements and wonders stay.`,
-      )
-    ) {
-      return;
-    }
-
-    // a final check records objectives reached since the last game loop check
-    this.systems.achievementManager?.checkAchievements();
-
-    this.systems.workerManager.resetRunState();
-
-    const earned = pm.prestige();
-    this.clearActionCooldowns();
-
-
-    if (pm.hasPerk("firstWorkers")) {
-      const eraData = this.getCurrentEraData();
-      if (eraData?.workers) {
-        const gathererData = eraData.workers.find((w) => w.id === "gatherer");
-        const cookData = eraData.workers.find((w) => w.id === "cook");
-        if (gathererData) {
-          this.gameState.addWorker("gatherer", 2, {
-            allowPopulationGrant: true,
-          });
-          this.systems.workerManager.startWorkerAutomation(
-            "gatherer",
-            gathererData,
-          );
-        }
-        if (cookData) {
-          this.gameState.addWorker("cook", 1, { allowPopulationGrant: true });
-          this.systems.workerManager.startWorkerAutomation("cook", cookData);
-        }
-      }
-    }
-
-    if (pm.hasPerk("culturalMemory")) {
-      const { highestEra, completedEras } = pm.getPrestigeData();
-      const highestIdx = getEraIndex(highestEra);
-      const rememberedEras = new Set([...config.eraOrder.slice(0, highestIdx), ...completedEras]);
-      const remembered = [];
-      for (const eraKey of rememberedEras) {
-        const eraConfig = config.eraData[eraKey];
-        if (eraConfig?.upgrades?.length > 0) {
-          const firstUpgrade = eraConfig.upgrades.reduce(
-            (a, b) => (a.priority < b.priority ? a : b),
-            eraConfig.upgrades[0],
-          );
-          if (this.gameState.unlockUpgrade(firstUpgrade.id)) {
-            remembered.push(firstUpgrade.name);
-          }
-        }
-      }
-      if (remembered.length > 0) {
-        this.showNotification(
-          `Cultural Memory: ${remembered.join(", ")}`,
-          "info",
-          5000,
-        );
-      }
-    }
-
-    this.showNotification(
-      `Prestiged! Earned ${earned} EP. Multiplier: ${pm.getMultiplier().toFixed(1)}x`,
-      "success",
-      6000,
-    );
-    this.logGameEvent({
-      name: "Prestige",
-      description: `Earned ${earned} Evolution Points. New multiplier: ${pm.getMultiplier().toFixed(1)}x.`,
-    });
-
-    this.restartWorkerAutomation();
-    return earned;
+    return performPrestige(this);
   }
 
   purchasePrestigePerk(perkId) {
@@ -921,139 +527,22 @@ export class GameManager {
     return purchased;
   }
 
-  async exportSave() {
-    let encoded;
-    try {
-      encoded = btoa(JSON.stringify(this.gameState.getSaveData()));
-    } catch {
-      this.showNotification('Could not create an export. Your run is unchanged.', 'error');
-      return null;
-    }
-    try {
-      await this.persistence.copyText(encoded);
-      this.showNotification('Save copied. A selectable copy is also available in Export.', 'success');
-    } catch {
-      this.showNotification('Clipboard unavailable. Select and copy the export below, or download it.', 'warning');
-    }
-    return encoded;
+  exportSave() {
+    return exportSave(this);
   }
 
   importSave(encoded) {
-    const maxEncodedLength = 512 * 1024;
-    const maxDecodedLength = 384 * 1024;
-    let writing = false;
-    this.importFeedback = 'Import cancelled. Your run is unchanged.';
+    return importSave(this, encoded);
+  }
 
-    try {
-      const trimmed = typeof encoded === "string" ? encoded.trim() : "";
-      if (!trimmed || trimmed.length > maxEncodedLength) {
-        throw new Error("Save import is empty or too large");
-      }
-      if (!/^[A-Za-z0-9+/]+={0,2}$/.test(trimmed) || trimmed.length % 4 !== 0) {
-        throw new Error("Save import is not valid base64");
-      }
-
-      const decoded = atob(trimmed);
-      if (decoded.length > maxDecodedLength) {
-        throw new Error("Decoded save import is too large");
-      }
-
-      const parsed = JSON.parse(decoded);
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-        throw new Error("Save import must be a JSON object");
-      }
-
-      const currentSchemaVersion =
-        this.gameState.createInitialState().schemaVersion;
-      if (parsed.schemaVersion && parsed.schemaVersion > currentSchemaVersion) {
-        throw new Error(
-          `Unsupported save schema version: ${parsed.schemaVersion}`,
-        );
-      }
-
-      const importedState = new GameState(this.persistence);
-      importedState.loadParsedSave(parsed);
-      const saveData = importedState.getSaveData();
-
-      if (
-        !this.persistence.confirm(
-          "Import this save? Your current run will be backed up and can be restored until the next import or reset.",
-        )
-      ) {
-        return false;
-      }
-
-      writing = true;
-      this.persistence.writeImportBackup(this.gameState.getSaveData());
-      this.persistence.writeSave(saveData);
-      if (!this.loadGame()) {
-        throw new Error("Imported save could not be loaded");
-      }
-      this.importBackupAvailable = true;
-      this.gameState.notifyListeners("importBackupChange", { available: true });
-      this.showNotification(
-        "Save imported. Your previous run can be restored.",
-        "success",
-      );
-      return true;
-    } catch (error) {
-      console.error("Save import failed");
-      this.importFeedback = writing ? 'Import could not be saved. Export your current run and check browser storage.' : 'Invalid save data. Your current run is unchanged.';
-      this.showNotification(this.importFeedback, 'error');
-      return false;
-    }
+  restoreImportBackup() {
+    return restoreImportBackup(this);
   }
 
   // the store reads this on every sync, so storage is only parsed when the backup changes
   hasImportBackup() {
     this.importBackupAvailable ??= Boolean(this.persistence.readImportBackup()?.saveData);
     return this.importBackupAvailable;
-  }
-
-  // ADR-0002
-  restoreImportBackup() {
-    try {
-      const backup = this.persistence.readImportBackup();
-      if (!backup?.saveData) {
-        this.showNotification("No pre-import save is available", "warning");
-        return false;
-      }
-
-      if (
-        !this.persistence.confirm(
-          "Restore the save from before your latest import? The currently imported run will be replaced.",
-        )
-      ) {
-        return false;
-      }
-
-      const restoredState = new GameState(this.persistence);
-      restoredState.loadParsedSave(backup.saveData);
-      this.persistence.writeSave(restoredState.getSaveData());
-
-      const lastActive = Number(backup.lastActive);
-      if (Number.isFinite(lastActive) && lastActive > 0) {
-        this.persistence.writeLastActive(lastActive);
-      } else {
-        this.persistence.removeLastActive();
-      }
-
-      if (!this.loadGame()) {
-        throw new Error("Pre-import save could not be loaded");
-      }
-
-      this.persistence.removeImportBackup();
-      this.importBackupAvailable = false;
-      this.gameState.notifyListeners("importBackupChange", {
-        available: false,
-      });
-      this.showNotification("Pre-import save restored", "success");
-      return true;
-    } catch (error) {
-      console.error("Import recovery failed:", error);
-      this.showNotification("Could not restore the pre-import save", "error");
-      return false;
-    }
   }
 
   stopAllSystems() {
@@ -1147,7 +636,7 @@ export class GameManager {
     const starterPack = ERA_STARTER_PACKS[toEra];
     if (!starterPack) return;
 
-    const starterPackMult = config.balance?.eraStarterPackMultiplier ?? 1;
+    const starterPackMult = config.balance.eraStarterPackMultiplier;
     Object.entries(starterPack).forEach(([resource, amount]) => {
       this.gameState.addResource(
         resource,
