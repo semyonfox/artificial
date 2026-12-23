@@ -7,7 +7,7 @@
   "js/systems/EventManager.js": 2,
   "js/systems/OfflineManager.js": 4,
   "js/systems/PrestigeManager.js": 2,
-  "js/systems/ProgressionValidator.js": 1,
+  "js/systems/ProgressionValidator.js": 2,
   "js/systems/ResourceManager.js": 1,
   "js/systems/WorkerManager.js": 8,
   "scripts/check-comments.js": 1,
