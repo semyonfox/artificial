@@ -18,7 +18,7 @@ JavaScript · Svelte 5 · Vite · Tailwind CSS · Node test runner · Docker · 
 
 ## Run locally
 
-CI and Docker use Node.js 26; the package manifest pins pnpm 11.18.0.
+CI and Docker use Node.js 26; the package manifest pins pnpm 12.30.1.
 
 ```bash
 pnpm install
