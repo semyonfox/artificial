@@ -1,14 +1,14 @@
 
 import { config } from "./config.js";
-import { getEraAdvancementCost, getEraIndex, getMainEra } from "./data/eras.js";
-import { eventRules, getEvent, getEventChoice } from "./data/events.js";
+import { getEraAdvancementCost, getMainEra } from "./data/eras.js";
+import { eventRules, getEventChoice } from "./data/events.js";
 import { isRecord } from "./isRecord.js";
+import { migrateLegacySave } from "./legacySave.js";
+import { loadAchievementProgress, loadEventState } from "./loadRunProgress.js";
 import { loadTradeRoutes } from "./loadTradeRoutes.js";
 import { parseAchievements, parseWonders } from "./saveUnlocks.js";
+import { validateState } from "./validateState.js";
 import { BrowserSaveAdapter } from "./BrowserSaveAdapter.js";
-
-const MAX_SAFE_STATE_VALUE = 1_000_000_000_000;
-const MAX_SAFE_PLAY_TIME_MS = 1000 * 60 * 60 * 24 * 365 * 25;
 
 export class GameState {
   constructor(persistence = new BrowserSaveAdapter()) {
@@ -94,33 +94,6 @@ export class GameState {
       settlement: false, // retained for older saves
       ...Object.fromEntries(upgrades.map(({ id }) => [id, false])),
     };
-  }
-
-  normalizeEraKey(eraKey) {
-    if (typeof eraKey !== "string" || eraKey.length === 0) {
-      return "paleolithic";
-    }
-
-    const normalized = eraKey.trim().toLowerCase();
-    const legacyEraMap = {
-      mesolithic: "neolithic",
-      bronzeage: "bronze",
-      ironage: "iron",
-      classicalera: "classical",
-      medievalera: "medieval",
-      renaissanceera: "renaissance",
-      enlightenmentera: "enlightenment",
-      industrialage: "industrial",
-      electricage: "electric",
-      atomicage: "atomic",
-      informationage: "information",
-      spaceage: "space",
-      galacticage: "galactic",
-      universalage: "universal",
-    };
-
-    const mapped = legacyEraMap[normalized] || normalized;
-    return Object.hasOwn(config.eraData, mapped) ? mapped : "paleolithic";
   }
 
   getState() {
@@ -466,111 +439,7 @@ export class GameState {
   }
 
   validate() {
-    const errors = [];
-
-    const clampSafeNumber = (value, fallback = 0, max = MAX_SAFE_STATE_VALUE) => {
-      if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
-        return fallback;
-      }
-      return Math.min(value, max);
-    };
-
-    const initial = this.createInitialState();
-    if (!Number.isInteger(this.data.schemaVersion) || this.data.schemaVersion < 1) {
-      errors.push(`Invalid schema version: ${this.data.schemaVersion}`);
-      this.data.schemaVersion = initial.schemaVersion;
-    } else if (this.data.schemaVersion > initial.schemaVersion) {
-      errors.push(`Unsupported future schema version: ${this.data.schemaVersion}`);
-      this.data.schemaVersion = initial.schemaVersion;
-    }
-
-    this.data.gameStartTime = clampSafeNumber(this.data.gameStartTime, Date.now(), Date.now());
-    this.data.totalPlayTime = clampSafeNumber(this.data.totalPlayTime, 0, MAX_SAFE_PLAY_TIME_MS);
-    this.data.lastSave = clampSafeNumber(this.data.lastSave, 0, Date.now());
-
-    const normalizedEra = this.normalizeEraKey(this.data.currentEra);
-    if (normalizedEra !== this.data.currentEra) {
-      errors.push(
-        `Invalid current era: ${this.data.currentEra}, reset to ${normalizedEra}`,
-      );
-      this.data.currentEra = normalizedEra;
-    }
-    this.data.completedBranches = [...new Set(
-      (Array.isArray(this.data.completedBranches) ? this.data.completedBranches : [])
-        .filter((era) =>
-          typeof era === "string" &&
-          Object.hasOwn(config.eraData, era) &&
-          config.eraData[era].parentEra &&
-          getEraIndex(era) < getEraIndex(this.data.currentEra),
-        ),
-    )];
-
-    const clampFields = (record, keys, label) => {
-      for (const key of keys) {
-        const clamped = clampSafeNumber(record[key]);
-        if (clamped === record[key]) continue;
-        errors.push(`Invalid ${label}: ${key} = ${record[key]}`);
-        record[key] = clamped;
-      }
-    };
-
-    clampFields(this.data.resources, Object.keys(this.data.resources), "resource value");
-    const maxPopulation = this.getPopulationCapacity();
-    if (this.getResource("population") > maxPopulation) {
-      errors.push(`Population exceeds ${this.data.currentEra} cap; clamped to ${maxPopulation}`);
-      this.data.resources.population = maxPopulation;
-    }
-
-    Object.entries(this.data.workers).forEach(([worker, count]) => {
-      const clamped = Math.floor(clampSafeNumber(count, 0));
-      if (clamped !== count) {
-        errors.push(`Invalid worker count: ${worker} = ${count}`);
-        this.data.workers[worker] = clamped;
-      }
-    });
-    this.clampWorkersToPopulation();
-
-    if (this.data.lifetimeProduced) {
-      clampFields(this.data.lifetimeProduced, Object.keys(this.data.lifetimeProduced), "lifetimeProduced");
-    }
-
-    if (!isRecord(this.data.progression)) {
-      this.data.progression = initial.progression;
-    }
-    clampFields(
-      this.data.progression,
-      ["eraProgress", "totalClicks", "totalResources", "totalWorkers", "totalUpgrades"],
-      "progression value",
-    );
-    if (!Array.isArray(this.data.progression.achievements)) {
-      this.data.progression.achievements = [];
-    }
-
-    if (!isRecord(this.data.settings)) {
-      this.data.settings = { ...initial.settings };
-    }
-    ["autoSave", "notifications", "soundEnabled", "fastMode"].forEach((key) => {
-      if (typeof this.data.settings[key] !== "boolean") {
-        this.data.settings[key] = initial.settings[key];
-      }
-    });
-
-    if (this.data.prestige) {
-      clampFields(this.data.prestige, ["evolutionPoints", "lifetimeEP", "totalResets"], "prestige value");
-      this.data.prestige.highestEra = getMainEra(this.normalizeEraKey(this.data.prestige.highestEra));
-      if (!Array.isArray(this.data.prestige.purchasedPerks)) {
-        this.data.prestige.purchasedPerks = [];
-      }
-      if (!Array.isArray(this.data.prestige.completedEras)) {
-        this.data.prestige.completedEras = [];
-      }
-    }
-
-    if (errors.length > 0) {
-      console.warn("Game state validation errors:", errors);
-    }
-
-    return errors.length === 0;
+    return validateState(this);
   }
 
   getSaveData() {
@@ -692,119 +561,17 @@ export class GameState {
     }
     this.data.wonders.built = parseWonders(parsedData.wonders?.built);
 
-    this.migrateLegacySave(parsedData);
+    migrateLegacySave(this.data, parsedData);
     this.releaseWorkersOutsideEra(this.data.currentEra, { notify: false });
 
     this.validate();
-    this.loadAchievementProgress(parsedData.achievementProgress);
-    this.loadEventState(parsedData.events);
+    loadAchievementProgress(this, parsedData.achievementProgress);
+    loadEventState(this.data.events, parsedData.events);
     this.compactRunState();
 
     this.notifyListeners("gameLoaded", this.data);
 
     return true;
-  }
-
-  loadEventState(saved) {
-    const events = this.data.events;
-    const { active, pending } = saved ?? {};
-    const activeChoice = active && getEventChoice(active);
-    if (activeChoice && Number.isFinite(active.remainingMs) && active.remainingMs > 0) {
-      events.active = {
-        eventId: active.eventId,
-        choiceId: active.choiceId,
-        remainingMs: Math.min(active.remainingMs, activeChoice.durationMs),
-      };
-    } else if (getEvent(pending?.eventId) && Number.isFinite(pending.remainingMs) && pending.remainingMs > 0) {
-      events.pending = {
-        eventId: pending.eventId,
-        remainingMs: Math.min(pending.remainingMs, eventRules.decisionMs),
-      };
-    }
-
-    if (Number.isFinite(saved?.checkInMs)) {
-      events.checkInMs = Math.max(0, Math.min(saved.checkInMs, eventRules.cooldownMs));
-    }
-    if (Array.isArray(saved?.boons)) {
-      const seen = new Set();
-      for (const boon of saved.boons) {
-        if (!boon || !getEventChoice(boon)?.boon || seen.has(boon.eventId)) continue;
-        const { eventId, choiceId } = boon;
-        seen.add(eventId);
-        events.boons.push({ eventId, choiceId });
-      }
-    }
-    if (Array.isArray(saved?.history)) {
-      for (const outcome of saved.history) {
-        const choice = outcome && getEventChoice(outcome);
-        if (!choice) continue;
-        const { eventId, choiceId, automatic, populationLost } = outcome;
-        events.history.push({
-          eventId,
-          choiceId,
-          automatic: automatic === true,
-          populationLost: choice.populationLoss && Number.isFinite(populationLost)
-            ? Math.max(0, Math.floor(populationLost))
-            : 0,
-        });
-        if (events.history.length === eventRules.historyLimit) break;
-      }
-    }
-  }
-
-  loadAchievementProgress(saved) {
-    const progress = this.data.achievementProgress;
-    const savedTime = (time) =>
-      Number.isFinite(time) && time >= 0 ? Math.min(time, MAX_SAFE_PLAY_TIME_MS) : null;
-
-    // older saves cannot prove the run started without workers
-    progress.workersUsed = saved?.workersUsed !== false || this.getTotalWorkers() > 0;
-    progress.longestFedChainMs = savedTime(saved?.longestFedChainMs);
-    progress.starvationRecovered = saved?.starvationRecovered === true;
-    for (const { id, consumes } of config.eraData[this.data.currentEra].workers) {
-      const tracked = saved?.workers?.[id];
-      if (!tracked || !this.data.workers[id]) continue;
-      progress.workers[id] = {
-        fedChainMs: consumes ? savedTime(tracked.fedChainMs) : null,
-        starved: tracked.starved === true,
-      };
-    }
-  }
-
-  migrateLegacySave(parsedData) {
-    if (!parsedData || typeof parsedData !== "object") return;
-
-    if (Array.isArray(parsedData.unlockedUpgrades)) {
-      parsedData.unlockedUpgrades.forEach((upgradeId) => {
-        if (typeof upgradeId === "string" && Object.hasOwn(this.data.upgrades, upgradeId)) {
-          this.data.upgrades[upgradeId] = true;
-        }
-      });
-    }
-
-    if (parsedData.workers && typeof parsedData.workers.forager === "number") {
-      const count = parsedData.workers.forager;
-      this.data.workers.gatherer = (this.data.workers.gatherer || 0) + count;
-      if (this.data.workers.forager !== undefined)
-        delete this.data.workers.forager;
-    }
-
-    if (parsedData.resources) {
-      const r = parsedData.resources;
-      if (typeof r.rawMeat === "number" && r.rawMeat > 0) {
-        this.data.resources.meat = (this.data.resources.meat || 0) + r.rawMeat;
-        if (this.data.resources.rawMeat !== undefined)
-          delete this.data.resources.rawMeat;
-      }
-      if (typeof r.hide === "number" && r.hide > 0) {
-        this.data.resources.fur = (this.data.resources.fur || 0) + r.hide;
-        if (this.data.resources.hide !== undefined)
-          delete this.data.resources.hide;
-      }
-    }
-
-    const sourceEra = parsedData.currentEra || this.data.currentEra;
-    this.data.currentEra = this.normalizeEraKey(sourceEra);
   }
 
   reset(options = {}) {

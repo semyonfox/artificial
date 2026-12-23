@@ -1,8 +1,9 @@
 {
   "js/GameManager.js": 7,
-  "js/core/GameState.js": 5,
+  "js/core/GameState.js": 4,
   "js/core/data/achievements.js": 1,
   "js/core/data/specializations.js": 1,
+  "js/core/loadRunProgress.js": 1,
   "js/core/validateConfig.js": 1,
   "js/systems/EventManager.js": 2,
   "js/systems/OfflineManager.js": 4,
