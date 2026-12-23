@@ -22,6 +22,7 @@
   "src/lib/stores/gameStore.js": 4,
   "src/lib/utils/productionPlanner.js": 1,
   "tests/balanceInvariants.test.js": 4,
+  "tests/helpers/gameBrowser.js": 1,
   "tests/progressionLogic.test.js": 5,
-  "tests/simulatedPlay.test.js": 6
+  "tests/simulatedPlay.test.js": 5
 }

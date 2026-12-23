@@ -3,5 +3,5 @@
   "js/GameManager.js": 33086,
   "js/core/GameState.js": 26753,
   "tests/balanceInvariants.test.js": 24818,
-  "tests/simulatedPlay.test.js": 22481
+  "tests/simulatedPlay.test.js": 21350
 }

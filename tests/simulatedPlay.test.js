@@ -4,6 +4,7 @@ import test from "node:test";
 import { GameManager, ERA_STARTER_PACKS } from "../js/GameManager.js";
 import { config } from "../js/core/config.js";
 import { getProductionPlan } from "../src/lib/utils/productionPlanner.js";
+import { withGameBrowser } from "./helpers/gameBrowser.js";
 
 // 0.1 makes configured bonus drops deterministic for the greedy play policy
 
@@ -11,39 +12,6 @@ const RANDOM_CONSTANT = 0.1;
 const STEP_CAP_PER_ERA = 4000;
 const GROWTH_UPDATES_PER_STEP = 15;
 const STALL_LIMIT = 300;
-
-async function withGameBrowser(run) {
-  const originalWindow = globalThis.window;
-  const originalDocument = globalThis.document;
-  const originalLocalStorage = globalThis.localStorage;
-  const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
-  const originalCancelAnimationFrame = globalThis.cancelAnimationFrame;
-  const storage = new Map();
-
-  globalThis.window = {
-    addEventListener() {},
-    removeEventListener() {},
-  };
-  globalThis.document = { getElementById: () => null };
-  globalThis.localStorage = {
-    getItem: (key) => storage.get(key) ?? null,
-    setItem: (key, value) => storage.set(key, String(value)),
-    removeItem: (key) => storage.delete(key),
-  };
-  globalThis.requestAnimationFrame = () => 1;
-  globalThis.cancelAnimationFrame = () => {};
-
-  try {
-    // awaited so the globals stay installed for the full async body
-    return await run(storage);
-  } finally {
-    globalThis.window = originalWindow;
-    globalThis.document = originalDocument;
-    globalThis.localStorage = originalLocalStorage;
-    globalThis.requestAnimationFrame = originalRequestAnimationFrame;
-    globalThis.cancelAnimationFrame = originalCancelAnimationFrame;
-  }
-}
 
 async function withDeterministicRandom(run) {
   const originalRandom = Math.random;
