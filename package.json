@@ -1,7 +1,7 @@
 {
 	"name": "artificial",
 	"version": "1.0.0",
-	"packageManager": "pnpm@11.18.0",
+	"packageManager": "pnpm@12.30.1",
 	"description": "Evolution Clicker - A civilization progression game",
 	"type": "module",
 	"scripts": {
