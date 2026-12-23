@@ -1,3 +1,5 @@
+import { GameManager } from "../../js/GameManager.js";
+
 export async function withGameBrowser(run) {
   const originalWindow = globalThis.window;
   const originalDocument = globalThis.document;
@@ -29,4 +31,10 @@ export async function withGameBrowser(run) {
     globalThis.requestAnimationFrame = originalRequestAnimationFrame;
     globalThis.cancelAnimationFrame = originalCancelAnimationFrame;
   }
+}
+
+export async function createManager() {
+  const manager = new GameManager();
+  await manager.initPromise;
+  return manager;
 }

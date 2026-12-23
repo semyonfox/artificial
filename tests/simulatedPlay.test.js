@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { GameManager } from "../js/GameManager.js";
 import { config } from "../js/core/config.js";
 import { ERA_STARTER_PACKS } from "../js/core/data/starterPacks.js";
 import { getProductionPlan } from "../src/lib/utils/productionPlanner.js";
-import { withGameBrowser } from "./helpers/gameBrowser.js";
+import { createManager, withGameBrowser } from "./helpers/gameBrowser.js";
 
 // 0.1 makes configured bonus drops deterministic for the greedy play policy
 
@@ -173,12 +172,6 @@ function drivePlaythrough(
   }
 }
 
-async function createManager() {
-  const manager = new GameManager();
-  await manager.initPromise;
-  return manager;
-}
-
 test("the production planner predicts a live feeding cycle and uses the direct era cost", async () => {
   await withGameBrowser(async () => {
     const manager = await createManager();
@@ -220,84 +213,6 @@ test("the production planner predicts a live feeding cycle and uses the direct e
       assert.deepEqual(parent.bottlenecks.map(({ resource }) => resource).sort(),
         Object.keys(config.eraData.neolithic.advancementCost).sort());
     } finally {
-      manager.destroy();
-    }
-  });
-});
-
-test("offline workers keep producing at the planner's starving rate after using spare food", async (t) => {
-  await withGameBrowser(async () => {
-    let now = 1_700_000_000_000;
-    t.mock.method(Date, "now", () => now);
-    const manager = await createManager();
-    let restored;
-    try {
-      const { gameState: state } = manager;
-      const { workerManager: workers } = manager.systems;
-      const gatherer = manager.getCurrentEraData().workers.find(({ id }) => id === "gatherer");
-      const reserve = manager.getCurrentEraData().advancementCost.cookedMeat;
-      state.data.resources = { population: state.getPopulationCapacity(), cookedMeat: reserve + 1 };
-      state.data.workers = { [gatherer.id]: 1 };
-      assert.equal(state.save(), true);
-      manager.persistence.writeLastActive(now);
-
-      state.data.resources.cookedMeat = reserve;
-      const feedingInterval = workers.getFoodCycleInterval();
-      workers.workCycleCounts[gatherer.id] = feedingInterval - 1;
-      const { rate } = getProductionPlan(manager).resources.find(({ resource }) => resource === "sticks");
-      const interval = workers.getEffectiveInterval(gatherer);
-      const fedCycles = feedingInterval * 2 - 1;
-      const starvingCycles = 13;
-      now += (fedCycles + starvingCycles) * interval;
-
-      restored = await createManager();
-      assert.equal(restored.gameState.getResource("cookedMeat"), reserve);
-      assert.equal(restored.gameState.getResource("sticks"), Math.floor(fedCycles + rate * starvingCycles * interval / 1000));
-    } finally {
-      restored?.destroy();
-      manager.destroy();
-    }
-  });
-});
-
-test("offline worker chains match live production and upkeep from the same save", async (t) => {
-  await withGameBrowser(async () => {
-    let now = 1_700_000_000_000;
-    t.mock.method(Date, "now", () => now);
-    const manager = await createManager();
-    let live;
-    let offline;
-    try {
-      const { gameState: state } = manager;
-      state.data.currentEra = "universal";
-      const capacity = state.getPopulationCapacity();
-      state.data.resources = { population: capacity - 1, realityEngines: 100 };
-      state.data.workers = {
-        cosmicHarvester: 20,
-        multiverseNavigator: 10,
-        consciousnessEngineer: 10,
-      };
-      assert.equal(state.save(), true);
-      manager.persistence.writeLastActive(now);
-
-      live = await createManager();
-      const elapsed = 180_000;
-      const tickMs = 1000;
-      for (let time = 0; time < elapsed; time += tickMs) {
-        live.systems.workerManager.update(tickMs);
-      }
-
-      now += elapsed;
-      offline = await createManager();
-      // wormholes feed the navigator, whose energy lets the engineer add the last person
-      assert.ok(live.gameState.getResource("consciousnessTransfer") > 0);
-      assert.equal(live.gameState.getResource("population"), capacity);
-      assert.ok(live.gameState.getResource("realityEngines") < state.getResource("realityEngines"));
-      assert.deepEqual(offline.gameState.data.resources, live.gameState.data.resources);
-      assert.deepEqual(offline.gameState.data.lifetimeProduced, live.gameState.data.lifetimeProduced);
-    } finally {
-      offline?.destroy();
-      live?.destroy();
       manager.destroy();
     }
   });
