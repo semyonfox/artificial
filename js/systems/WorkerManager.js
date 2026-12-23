@@ -447,8 +447,7 @@ export class WorkerManager {
     const pop = population || 1;
     const popMult = 1 + Math.log10(1 + pop) * cfg.popFactor;
 
-    // count workers in the era of THIS resource (so resources scale with
-    // their own era's labor force)
+    // only workers from the resource's own era raise its cap
     let workersInEra = 0;
     for (const { id } of config.eraData[config.eraOrder[eraIdx]].workers) {
       workersInEra += this.gameState.getWorkerCount(id);

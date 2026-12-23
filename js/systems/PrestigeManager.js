@@ -236,6 +236,6 @@ export class PrestigeManager {
 				this.gameState.addResource('population', startPop - this.gameState.getResource('population'));
 			}
 		}
-		// firstWorkers handled by GameManager (needs automation hooks)
+		// performPrestige grants firstWorkers because it needs to start their automation
 	}
 }

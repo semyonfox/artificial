@@ -33,16 +33,18 @@ pnpm check
 
 Run `pnpm test` or `pnpm build` individually when iterating on a focused change.
 
-`pnpm check` runs the Node test suite and Vite build. The GitHub Actions
-workflow runs it for pull requests and pushes to `main`, then checks the Docker
-build inputs with `scripts/validate-deploy-contract.sh`.
+`pnpm check` runs the Node test suite and Vite build. For pull requests and
+pushes to `main`, the GitHub Actions workflow also checks file sizes and
+comments, runs the play simulator three ways and checks the Docker build inputs
+with `scripts/validate-deploy-contract.sh`.
 
 `pnpm install` points git at `.githooks/`. Its pre-commit hook blocks staged
 files over 5,000 tokens (bytes / 4) and says how to split them. Lockfiles,
 binaries, vendored and generated files are skipped. Files that were already over
 the limit are listed in `.githooks/token-size-baseline.json` and may not grow.
 CI runs `pnpm check:size`, which also fails when an entry there is stale, so the
-list only shrinks.
+list only shrinks. `pnpm check:comments` compares the number of comments in each
+file with `scripts/comment-baseline.json`.
 
 For balance changes, `pnpm simulate` plays the real game on a virtual clock and
 reports minutes per era and where runs stall. `--wipe` starts every era from its
@@ -64,9 +66,9 @@ the new container doesn't come up.
 | `src/` | Svelte UI, components and reactive store |
 | `js/` | game state, resources, workers, progression and feature systems |
 | `tests/` | Node-based tests |
-| `scripts/` | play simulator, deploy contract and file size checks |
+| `scripts/` | play simulator, deploy contract, file size and comment checks |
 | `.githooks/` | pre-commit hook and its size baseline |
-| `docs/` | design notes for era branches and currencies |
+| `docs/` | design notes for era branches and currencies, decision records in `adr/` |
 
 This is a game project, deliberately kept separate from the backend/platform work elsewhere on this profile.
 

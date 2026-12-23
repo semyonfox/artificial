@@ -11,7 +11,7 @@
   "js/systems/PrestigeManager.js": 2,
   "js/systems/ProgressionValidator.js": 2,
   "js/systems/ResourceManager.js": 1,
-  "js/systems/WorkerManager.js": 8,
+  "js/systems/WorkerManager.js": 7,
   "js/systems/performPrestige.js": 1,
   "js/systems/specializations.js": 1,
   "scripts/check-comments.js": 1,
