@@ -349,13 +349,10 @@ test("prestige can never leave a player unable to progress", async () => {
 
         bootstrapToAdvancement(manager, "post-prestige replay");
 
-        const quickStart = config.prestigeTalentTree.find(
-          (p) => p.id === "quickStart",
+        assert.ok(
+          pm.purchasePerk("quickStart"),
+          `first run earned ${gained} EP, not enough for Quick Start`,
         );
-        if (pm.getPrestigeData().evolutionPoints < quickStart.cost) {
-          pm.getPrestigeData().evolutionPoints += quickStart.cost;
-        }
-        assert.ok(pm.purchasePerk("quickStart"), "quickStart purchase failed");
         assert.ok(pm.hasPerk("quickStart"));
 
         bootstrapToAdvancement(manager, "perk-owned run");
