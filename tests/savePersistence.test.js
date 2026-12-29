@@ -5,6 +5,7 @@ import { GameManager } from '../js/GameManager.js';
 import { BrowserSaveAdapter } from '../js/core/BrowserSaveAdapter.js';
 import { GameState } from '../js/core/GameState.js';
 import { config } from '../js/core/config.js';
+import { withGameBrowser } from './helpers/gameBrowser.js';
 import { makeStorage, replaceGlobal, withMutedConsole } from './helpers/saveTestHelpers.js';
 test('local saves reject future schemas before changing the active run', () =>
   withMutedConsole(() => {
@@ -110,3 +111,19 @@ test('unreadable storage stops startup without writes or game timers', async () 
     manager.destroy();
   });
 });
+
+test('an old save still loads when storage refuses writes', () =>
+  withMutedConsole(() => withGameBrowser(async () => {
+    const save = JSON.stringify({ schemaVersion: 2, currentEra: 'paleolithic', resources: { sticks: 321 } });
+    const storage = {
+      getItem: (key) => key === config.storage.saveKey ? save : null,
+      setItem() { throw new Error('quota'); },
+    };
+    const manager = new GameManager(new BrowserSaveAdapter({ storage }));
+    try {
+      await manager.initPromise;
+      assert.equal(manager.gameState.getResource('sticks'), 321);
+    } finally {
+      manager.destroy();
+    }
+  })));
