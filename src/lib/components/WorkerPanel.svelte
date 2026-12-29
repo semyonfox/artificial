@@ -1,7 +1,7 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
-  import CampIcon from './CampIcon.svelte';
-  import { formatCost, formatNamedCost, formatResourceName, getResourceIcon } from '../utils/gameFormatting.js';
+  import ResourceIcon from './ResourceIcon.svelte';
+  import { formatCost, formatNamedCost, formatResourceName } from '../utils/gameFormatting.js';
 
   let workers = $derived($gameStore.workerViews);
   let supportLabel = $derived($gameStore.populationView.supportResources.map(formatResourceName).join(' or '));
@@ -39,11 +39,7 @@
           onclick={() => gameStore.hireWorker(worker.id)}
         >
           <span class="worker-icon" aria-hidden="true">
-            {#if $gameStore.currentEra === 'paleolithic'}
-              <CampIcon name={Object.keys(worker.produces)[0]} />
-            {:else}
-              {getResourceIcon(Object.keys(worker.produces || {})[0], '👷')}
-            {/if}
+            <ResourceIcon name={Object.keys(worker.produces)[0]} />
           </span>
           <span class="min-w-0 flex-1">
             <span class="block text-sm font-semibold text-paper">{worker.name}</span>

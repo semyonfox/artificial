@@ -18,7 +18,6 @@
   --gutter: clamp(1rem, 2vw, 1.625rem);
   --radius-card: 1rem;
   color: var(--color-ink);
-  padding-block: 0 2rem;
 }
 
 body:has(.camp) { --ground: #0c2021; background: var(--ground); }
@@ -64,35 +63,13 @@ body:has(.camp) { --ground: #0c2021; background: var(--ground); }
 .camp .topbar .progress-bar { height: .3125rem; }
 .camp .progress-fill { background: var(--progress); }
 .camp .menu-btn { border-color: transparent; padding-inline: .625rem; gap: .5rem; }
-.camp-icon { display: inline-block; flex: none; vertical-align: middle; }
-
-.camp .menu-btn .camp-icon,
-.camp .tracker label .camp-icon,
-.camp .goal-choice .camp-icon {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  height: 1.25rem;
-  width: 1.25rem;
-}
-
-.camp .game-layout {
-  gap: 1.125rem;
-  grid-template-columns: minmax(0, 1fr);
-}
 
 .camp .panel {
-  min-width: 0;
-  padding: 1.25rem;
   border-color: var(--line);
   box-shadow: 0 .125rem .375rem #17393105;
 }
 
-.camp .center-stage { min-height: 0; padding: 0 var(--gutter) var(--gutter); }
-.camp aside > section + section { padding-top: 1.2rem; border-top: 1px solid var(--line); }
-.camp aside section > h2 {
+.camp :is(.store, .stock) section > h2 {
   font: 700 1.375rem/1.2 var(--display);
   text-transform: none;
   letter-spacing: -.016em;
@@ -100,7 +77,8 @@ body:has(.camp) { --ground: #0c2021; background: var(--ground); }
   margin-bottom: 1rem;
 }
 
-.camp aside .text-xs { font-size: .8125rem; line-height: 1.45; }
+.camp .desk :is(.store, .stock) section > h2 { margin-bottom: .5rem; }
+.camp :is(.store, .stock) .text-xs { font-size: .8125rem; line-height: 1.45; }
 .camp .mini-fill.bg-accent { background: var(--progress); }
 .camp .mini-bar { margin:.25rem 0 .75rem; }
 .camp .store-row {
@@ -126,8 +104,15 @@ body:has(.camp) { --ground: #0c2021; background: var(--ground); }
   border-radius: var(--radius-card) var(--radius-card) 0 0;
   container-type: inline-size;
 }
-.camp .valley img { display: block; width: 100%; height: auto; }
+.camp .valley::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 55% 0 0;
+  background: linear-gradient(transparent, #0c2326b3);
+}
 .camp .valley h2 {
+  z-index: 1;
   position: absolute;
   left: 4%;
   bottom: 7%;
@@ -137,12 +122,12 @@ body:has(.camp) { --ground: #0c2021; background: var(--ground); }
 
 .camp .action-grid {
   max-width: none;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
   gap: .625rem;
 }
 .camp .action-tile {
   min-width: 0;
-  aspect-ratio: auto;
+  min-height: 0;
   border-radius: .75rem;
   border: 1px solid var(--action);
   background: var(--action);
@@ -190,72 +175,12 @@ body:has(.camp) { --ground: #0c2021; background: var(--ground); }
   color: var(--color-ink-muted);
   margin-top: .75rem;
   text-align: center;
+  text-wrap: balance;
   font-variant-numeric: tabular-nums;
 }
 
-.camp .tracker { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
-.camp .tracker label { display: flex; align-items: center; gap: .375rem; font-size: .875rem; font-weight: 600; color: var(--color-accent); }
-.camp .tracker label .camp-icon { width: 1.1rem; height: 1.1rem; }
-.camp .goal-choice { position: relative; display: inline-flex; align-items: center; max-width: 100%; }
-.camp .goal-choice select {
-  appearance: none;
-  cursor: pointer;
-  min-width: 0;
-  max-width: 100%;
-  field-sizing: content;
-  color: var(--color-paper);
-  padding: .3rem 2rem .3rem 0;
-  border-radius: .25rem;
-  background: transparent;
-  font: 700 clamp(1.35rem, 2vw, 1.75rem)/1.2 var(--display);
-  letter-spacing: -.015em;
-}
-.camp .goal-choice option { font: 400 1rem/1.5 var(--font-family-sans); background: var(--color-surface-1); }
-.camp .goal-choice .camp-icon { position: absolute; right: .25rem; pointer-events: none; }
-.camp .tracker p { font-size: .9375rem; line-height: 1.5; color: var(--color-ink-soft); text-wrap: pretty; }
-.camp .materials {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.125rem 1.625rem;
-  margin-block: 1.375rem;
-}
-.camp .materials li {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: .5rem .375rem;
-  font-size: .91rem;
-  color: var(--color-ink-soft);
-}
-.camp .materials strong { font-weight: 700; color: var(--color-paper); }
-.camp .materials progress {
-  display: block;
-  appearance: none;
-  grid-column: 1 / -1;
-  width: 100%;
-  height: .5rem;
-  overflow: hidden;
-  border: none;
-  border-radius: 2rem;
-  background: var(--color-surface-3);
-}
-.camp .materials progress::-webkit-progress-bar { background: var(--color-surface-3); }
-.camp .materials progress::-webkit-progress-value { background: var(--progress); border-radius: 2rem; }
-.camp .materials progress::-moz-progress-bar { background: var(--progress); border-radius: 2rem; }
-.camp .goal-purchase { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; justify-content: space-between; }
-.camp #goal-cost { color: var(--color-ink-muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
-.camp .goal-purchase .btn { border: 1px solid var(--action); background: var(--action); color: var(--action-ink); }
-.camp .goal-purchase .btn[aria-disabled=true] {
-  cursor: not-allowed;
-  border-color: var(--line);
-  background: var(--color-surface-2);
-  color: var(--color-ink-muted);
-  translate: none;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .camp .action-tile[aria-disabled=false]:hover, .camp .goal-purchase .btn[aria-disabled=false]:hover { background: var(--action-hover); }
-  .camp .goal-choice select:hover { color: var(--color-accent); }
+  .camp .action-tile[aria-disabled=false]:hover { background: var(--action-hover); }
   .camp .store-row.ready:hover { border-color: var(--color-accent); }
 }
 
@@ -263,80 +188,22 @@ body:has(.camp) { --ground: #0c2021; background: var(--ground); }
 .camp .action-tile:active { scale: 1; }
 .camp :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
 
-@media (min-width: 48rem) and (max-width: 63.999rem) {
-  .camp .game-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .camp .center-stage { grid-column: 1 / -1; }
-}
-@media (min-width: 64rem) {
-  .camp .game-layout { grid-template-columns: minmax(14rem, 21fr) minmax(0, 51fr) minmax(17rem, 28fr); }
-}
-@media (max-width: 72rem) {
-  .camp .materials { gap: .875rem; }
-  .camp .materials li { font-size: .875rem; }
-}
-@media (width >= 40rem) {
-  .camp .topbar > div:first-child { flex: none; }
-}
-@media (width < 40rem) {
-  .camp .topbar { padding: .875rem 0; gap: .5rem; flex-wrap: wrap; }
-  .camp .topbar > div:first-child { gap: .5rem; }
-  .camp .topbar img { width: 2.125rem; height: 2.125rem; }
-  .camp .topbar h1 { font-size: 1.27rem; }
-  .camp .topbar nav { gap: 0; }
-  .camp .menu-btn { width: 2.75rem; padding: 0; justify-content: center; }
-  .camp .menu-btn .camp-icon { width: 1.15rem; height: 1.15rem; }
-  .camp .game-layout { gap: .75rem; }
+@media (width < 48rem) or (height < 36rem) {
   .camp .action-tile { padding: 1rem; }
   .camp .action-tile:only-child { column-gap: .625rem; }
   .camp .action-icon .camp-icon { width: 2.5rem; height: 2.5rem; }
-  .camp .materials li { font-size: .85rem; gap: .4375rem .25rem; }
-  .camp .materials .camp-icon { width: 1.25rem; height: 1.25rem; }
-  .camp .goal-purchase .btn { width: 100%; }
-  .camp .goal-purchase { justify-content: center; text-align: center; }
 }
-@media (22.5rem <= width < 40rem) {
+@media (width < 40rem) {
   .camp .action-grid:has(> :nth-child(3)) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: .5rem;
     .action-tile { padding: .75rem .375rem; }
     .action-key { top: .25rem; left: .25rem; min-width: 1.25rem; font-size: .75rem; line-height: 1.2rem; }
     .action-name { font-size: 1.25rem; }
     .action-yield { font-size: .8125rem; line-height: 1.35; }
   }
 }
-@media (max-width: 22.5rem) {
-  .camp .topbar nav { flex: 1 0 100%; justify-content: space-around; }
-  .camp .materials { grid-template-columns: minmax(0, 1fr); }
-  .camp .goal-choice select { font-size: max(1rem, 6vw); }
-}
 @media (height < 30rem) {
-  .camp .valley img { width: auto; height: 30vh; margin-left: auto; mask-image: linear-gradient(90deg, transparent, #000 30%); }
-}
-@media (height < 30rem) and (40rem <= width < 54rem) {
-  .camp .menu-btn { width: 2.75rem; padding: 0; justify-content: center; }
-  .camp .menu-btn > .hidden { display: none; }
-}
-@media (width < 40rem) or (height < 30rem) {
-  html:has(.camp) { scroll-padding-top: 5rem; }
-  .camp .topbar {
-    position: sticky;
-    top: -.5rem;
-    z-index: 40;
-    background: var(--ground);
-    box-shadow: 0 0 0 100vmax var(--ground);
-    clip-path: inset(0 -100vmax);
-  }
-  .camp > [role=status] {
-    display: grid;
-    top: .125rem;
-    bottom: auto;
-    overflow: clip;
-    overflow-clip-margin: .375rem;
-  }
-  .camp > [role=status] > button { grid-area: 1 / 1; padding-block: .25rem; box-shadow: none; }
-}
-@media (width < 24.375rem) {
-  .camp .topbar { top: -3.4375rem; }
+  .camp .action-tile { padding-block: .5rem; }
+  .camp .valley h2 { font-size: 1.75rem; }
 }
 @media (pointer: coarse) {
   .camp .action-key { display: none; }
@@ -346,8 +213,5 @@ body:has(.camp) { --ground: #0c2021; background: var(--ground); }
 }
 
 @media (forced-colors: active) {
-  .camp .materials progress { border: 1px solid CanvasText; }
-  .camp .materials progress::-webkit-progress-value { background: CanvasText; }
-  .camp .materials progress::-moz-progress-bar { background: CanvasText; }
-  .camp .action-tile.blocked, .camp .goal-purchase .btn[aria-disabled=true] { border-color: GrayText; color: GrayText; }
+  .camp .action-tile.blocked { border-color: GrayText; color: GrayText; }
 }

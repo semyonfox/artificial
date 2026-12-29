@@ -113,5 +113,5 @@
       Gather by hand or hire workers to gather for you.
     {/if}
   </p>
-  {#if !atCamp}<p class="mt-3 text-center text-xs text-ink-muted">Tip: number keys trigger actions.</p>{/if}
+  {#if !atCamp}<p class="key-tip mt-3 text-center text-xs text-ink-muted">Tip: number keys trigger actions.</p>{/if}
 </section>

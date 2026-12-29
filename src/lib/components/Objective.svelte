@@ -1,12 +1,11 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
-  import CampIcon from './CampIcon.svelte';
-  import { config } from '../../../js/core/config.js';
+  import ResourceIcon from './ResourceIcon.svelte';
   import { isEraUnlocked } from '../../../js/core/data/eras.js';
-  import { formatNumber, formatResourceName, getResourceIcon } from '../utils/gameFormatting.js';
+  import { formatNumber, formatResourceName } from '../utils/gameFormatting.js';
+  import { getGrowthHint } from '../utils/goal.js';
 
   let { onObjectives } = $props();
-  let canAdvance = $derived($gameStore.canAdvance);
   let nextEra = $derived($gameStore.nextEra);
   let requirements = $derived($gameStore.advancementRequirements);
   let showPostUniversal = $derived(
@@ -14,19 +13,7 @@
       $gameStore.prestige?.completedEras.includes('universal'),
   );
 
-  let hint = $derived.by(() => {
-    if ($gameStore.currentEra === 'paleolithic' && !$gameStore.upgrades.stoneKnapping) return null;
-    const popReq = requirements.find((req) => req.resource === 'population');
-    if (!popReq || popReq.complete) return null;
-    const growth = config.balance.populationGrowth;
-    const { pop, cap, loadRatio, supportAvailable, supportResources } = $gameStore.populationView;
-    if (pop >= cap) return 'Population is at this era’s cap.';
-    if (loadRatio > growth.workerLoadSoftCap) return 'Most people are working, so growth is slow. Hold off hiring.';
-    if (supportAvailable < Math.max(1, pop * growth.foodBufferPerCapita)) {
-      return `Growth is slow. Stock up on ${supportResources.map(formatResourceName).join(' or ')}.`;
-    }
-    return null;
-  });
+  let hint = $derived(getGrowthHint($gameStore));
 
   function advance(target) {
     if (gameStore.advanceEra(target)) document.getElementById('objective-title')?.focus();
@@ -36,11 +23,7 @@
 {#snippet requirement(req, showCost = false)}
   <div class="flex items-center justify-between gap-2 text-xs">
     <span class="flex items-center gap-1.5 {req.complete ? 'text-success' : 'text-ink-soft'}">
-      {#if $gameStore.currentEra === 'paleolithic'}
-        <CampIcon name={req.resource} />
-      {:else}
-        <span aria-hidden="true">{getResourceIcon(req.resource, '')}</span>
-      {/if}
+      <ResourceIcon name={req.resource} />
       {formatResourceName(req.resource)}
     </span>
     <span class="tabular-nums {req.complete ? 'text-success' : 'text-ink-muted'}">
@@ -74,12 +57,6 @@
 
   {#if hint}
     <p class="mt-3 text-xs leading-relaxed text-warning">{hint}</p>
-  {/if}
-
-  {#if nextEra && (canAdvance || $gameStore.currentEra !== 'paleolithic')}
-    <button class="btn w-full mt-3 {canAdvance ? 'btn-primary advance-ready' : 'btn-secondary'}" disabled={!canAdvance} onclick={() => advance()}>
-      {canAdvance ? `Advance to ${nextEra.name}` : 'Keep gathering'}
-    </button>
   {/if}
 
   {#each $gameStore.eraBranches as branch (branch.id)}

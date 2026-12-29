@@ -1,20 +1,16 @@
 <script>
   import { onMount } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
   import { gameStore } from './lib/stores/gameStore.js';
   import { GameManager } from '../js/GameManager.js';
   import { downloadText } from './lib/utils/download.js';
   import { telemetry } from './lib/utils/telemetry.js';
   import PrivacySettings from './lib/components/PrivacySettings.svelte';
 
-  import TopBar from './lib/components/TopBar.svelte';
+  import DesktopLayout from './lib/components/DesktopLayout.svelte';
+  import PhoneLayout from './lib/components/PhoneLayout.svelte';
   import Modal from './lib/components/Modal.svelte';
-  import Objective from './lib/components/Objective.svelte';
-  import UpgradeTracker from './lib/components/UpgradeTracker.svelte';
   import SaveSettings from './lib/components/SaveSettings.svelte';
-  import ResourcePanel from './lib/components/ResourcePanel.svelte';
-  import ActionButtons from './lib/components/ActionButtons.svelte';
-  import UpgradeGrid from './lib/components/UpgradeGrid.svelte';
-  import WorkerPanel from './lib/components/WorkerPanel.svelte';
   import AchievementGrid from './lib/components/AchievementGrid.svelte';
   import PrestigePanel from './lib/components/PrestigePanel.svelte';
   import LogPanel from './lib/components/LogPanel.svelte';
@@ -22,9 +18,9 @@
   import CivSpecializationPanel from './lib/components/CivSpecializationPanel.svelte';
   import TradeRoutePanel from './lib/components/TradeRoutePanel.svelte';
   import WonderPanel from './lib/components/WonderPanel.svelte';
-  import EventPanel from './lib/components/EventPanel.svelte';
   import ProductionPlanner from './lib/components/ProductionPlanner.svelte';
 
+  const roomy = new MediaQuery('(width >= 48rem) and (height >= 36rem)');
   let loading = $state(true);
   let startupFailed = $state(false);
   let startupIssue = $state('');
@@ -131,36 +127,13 @@
     </div>
   </div>
 {:else}
-  <div class={['max-w-[1400px] mx-auto p-3 sm:p-4', { camp: atCamp }]}>
-    <TopBar onOpen={openMenu} />
+  <div class={{ camp: atCamp }}>
+    {#if roomy.current}
+      <DesktopLayout onOpen={openMenu} />
+    {:else}
+      <PhoneLayout onOpen={openMenu} />
+    {/if}
     <NotificationToast />
-
-    <main class="game-layout">
-      <section class="panel center-stage lg:col-start-2 lg:row-start-1" aria-labelledby="era-title">
-        {#if atCamp}
-          <div class="valley">
-            <img src="/mammoth-valley.svg" width="900" height="354" alt="" />
-            <h2 id="era-title">{$gameStore.currentEraData.name}</h2>
-          </div>
-        {:else}
-          <h2 id="era-title" class="text-2xl font-bold text-paper text-center">{$gameStore.currentEraData?.name}</h2>
-          <p class="text-sm text-ink-muted text-center mt-1 mb-6 max-w-md mx-auto">{$gameStore.currentEraData?.description}</p>
-        {/if}
-        <ActionButtons />
-        {#if atCamp}<UpgradeTracker />{/if}
-        <EventPanel />
-      </section>
-
-      <aside class="panel space-y-5" aria-label="Goal and stockpile">
-        <Objective onObjectives={() => openMenu('achievements', 'lateGame')} />
-        <ResourcePanel />
-      </aside>
-
-      <aside class="panel space-y-5" aria-label="Store">
-        <UpgradeGrid />
-        <WorkerPanel />
-      </aside>
-    </main>
   </div>
 
   {#each Object.entries(menuTitles) as [id, title] (id)}

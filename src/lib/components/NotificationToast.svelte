@@ -37,7 +37,7 @@
 </script>
 
 <div
-  class="fixed bottom-3 right-3 left-3 sm:left-auto z-50 flex flex-col-reverse gap-2 pointer-events-none sm:w-80"
+  class="toasts"
   role="status"
   aria-live="polite"
   aria-atomic="false"
