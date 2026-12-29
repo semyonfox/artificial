@@ -77,7 +77,7 @@
 @media (height >= 44rem) {
   .desk .era-heading { padding-block: 2rem 1.5rem; }
   .desk .era-heading + section .action-grid { max-width: none; gap: .75rem; }
-  .desk .era-heading + section .action-tile { aspect-ratio: 1; }
+  .era-heading + section .action-tile { aspect-ratio: 1; }
   .desk .era-heading + section .action-icon { font-size: 3.25rem; line-height: 1.2; }
 }
 .desk + .toasts { left: 1rem; bottom: 1rem; width: 18rem; }
@@ -110,6 +110,7 @@
 .phone main { display: grid; align-items: start; flex: 1; width: 100%; max-width: 40rem; margin-inline: auto; padding: .5rem; }
 .phone .stage:has(.valley) { align-self: stretch; display: flex; flex-direction: column; }
 .phone .valley { flex: 1 0 auto; min-height: calc(100vw * 354 / 900); max-height: 140vw; }
+.phone .valley img { object-position: 80% 60%; }
 .phone .more { display: grid; gap: .5rem; align-content: start; }
 .phone .more .menu-btn { min-height: 3.25rem; gap: .75rem; border-color: var(--line); }
 .phone .more .menu-dot { position: static; margin-left: auto; }
