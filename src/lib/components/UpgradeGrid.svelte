@@ -1,28 +1,48 @@
 <script>
-  import { tick } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { gameStore } from '../stores/gameStore.js';
   import { formatCost, formatNamedCost, formatResourceName, getMissingCost } from '../utils/gameFormatting.js';
 
   let upgrades = $derived($gameStore.upgradeViews);
-  let pending = $derived(upgrades.filter((upgrade) => !upgrade.isUnlocked));
+  let held = $state(false);
+  let order = $state([]);
+  let pending = $derived(
+    upgrades.filter((upgrade) => !upgrade.isUnlocked).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)),
+  );
+  let affordable = $derived(pending.filter((upgrade) => upgrade.canBuy).length);
   let owned = $derived(upgrades.filter((upgrade) => upgrade.isUnlocked));
-  let list;
+  let list = $state(null);
+
+  $effect.pre(() => {
+    const next = [...upgrades].sort((a, b) => b.canBuy - a.canBuy).map((upgrade) => upgrade.id);
+    if (!held || next.some((id) => !untrack(() => order).includes(id))) order = next;
+  });
 
   // the bought row disappears, so keep keyboard focus in the store
   async function buy(upgradeId) {
     if (!gameStore.buyUpgrade(upgradeId)) return;
     await tick();
+    if (!list) held = false;
     (list?.querySelector('button:not(:disabled)') ?? document.getElementById('upgrades-title'))?.focus();
   }
 </script>
 
 <section aria-labelledby="upgrades-title">
-  <h2 id="upgrades-title" tabindex="-1" class="section-label mb-2">Upgrades</h2>
+  <h2 id="upgrades-title" tabindex="-1" class="section-label mb-2">
+    Upgrades{#if affordable}<span class="count">{affordable}<span class="sr-only"> affordable</span></span>{/if}
+  </h2>
 
   {#if pending.length === 0}
     <p class="text-xs text-ink-muted px-1">All upgrades for this era bought.</p>
   {:else}
-    <ul class="space-y-1.5" bind:this={list}>
+    <ul
+      class="space-y-1.5"
+      bind:this={list}
+      onpointerenter={() => (held = true)}
+      onpointerleave={() => (held = false)}
+      onfocusin={() => (held = true)}
+      onfocusout={() => (held = false)}
+    >
       {#each pending as upgrade (upgrade.id)}
         <li>
           <button
