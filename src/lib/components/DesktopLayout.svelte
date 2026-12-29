@@ -1,5 +1,4 @@
 <script>
-  import Goal from './Goal.svelte';
   import Objective from './Objective.svelte';
   import ResourcePanel from './ResourcePanel.svelte';
   import Stage from './Stage.svelte';
@@ -13,13 +12,10 @@
 <div class="desk">
   <TopBar {onOpen} />
   <main>
-    <div class="play">
-      <section class="panel stage" aria-labelledby="era-title"><Stage /></section>
-      <div class="panel"><Goal /></div>
-    </div>
-    <aside class="panel stock" aria-label="Stockpile and next era">
-      <ResourcePanel />
+    <section class="panel stage" aria-labelledby="era-title"><Stage /></section>
+    <aside class="panel stock" aria-label="Next era and stockpile">
       <Objective onObjectives={() => onOpen('achievements', 'lateGame')} />
+      <ResourcePanel />
     </aside>
     <aside class="panel store" aria-label="Store">
       <UpgradeGrid />

@@ -1,13 +1,25 @@
 <script>
+  import { config } from '../../../js/core/config.js';
   import { gameStore } from '../stores/gameStore.js';
-  import { formatNumber } from '../utils/gameFormatting.js';
-  import { getGrowthHint } from '../utils/goal.js';
+  import { formatNumber, formatResourceName } from '../utils/gameFormatting.js';
   import { getStock } from '../utils/stock.js';
   import ResourceIcon from './ResourceIcon.svelte';
 
   let stock = $derived(getStock($gameStore));
   let population = $derived($gameStore.populationView);
-  let hint = $derived(getGrowthHint($gameStore));
+  let hint = $derived.by(() => {
+    if ($gameStore.currentEra === 'paleolithic' && !$gameStore.upgrades.stoneKnapping) return null;
+    const requirement = $gameStore.advancementRequirements.find((req) => req.resource === 'population');
+    if (!requirement || requirement.complete) return null;
+    const growth = config.balance.populationGrowth;
+    const { pop, cap, loadRatio, supportAvailable, supportResources } = population;
+    if (pop >= cap) return 'Population is at this era’s cap.';
+    if (loadRatio > growth.workerLoadSoftCap) return 'Most people are working, so growth is slow. Hold off hiring.';
+    if (supportAvailable < Math.max(1, pop * growth.foodBufferPerCapita)) {
+      return `Growth is slow. Stock up on ${supportResources.map(formatResourceName).join(' or ')}.`;
+    }
+    return null;
+  });
 </script>
 
 <section aria-labelledby="stock-title">

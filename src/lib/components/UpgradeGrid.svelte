@@ -29,7 +29,7 @@
 
 <section aria-labelledby="upgrades-title">
   <h2 id="upgrades-title" tabindex="-1" class="section-label mb-2">
-    Upgrades{#if affordable}<span class="count">{affordable}<span class="sr-only"> affordable</span></span>{/if}
+    Upgrades{#if affordable}<span class="count">{affordable}<span class="sr-only">{' affordable'}</span></span>{/if}
   </h2>
 
   {#if pending.length === 0}
@@ -66,11 +66,11 @@
                 </span>
               </span>
               <span class="block text-xs text-ink-muted leading-snug">{upgrade.effect}</span>
+              {#if upgrade.hasRequiredUpgrade && !upgrade.canAfford}
+                <span class="block text-xs text-ink-soft tabular-nums">Needs {getMissingCost(upgrade.adjustedCost, $gameStore.resources).toLowerCase()}</span>
+              {/if}
             </span>
           </button>
-          {#if upgrade.hasRequiredUpgrade && !upgrade.canAfford}
-            <span class="sr-only">Needs {getMissingCost(upgrade.adjustedCost, $gameStore.resources)}</span>
-          {/if}
         </li>
       {/each}
     </ul>
