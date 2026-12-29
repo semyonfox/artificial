@@ -5,6 +5,10 @@ export const scenes = {
   bronze: '/scenes/bronze.svg',
   iron: '/scenes/iron.svg',
   classical: '/scenes/classical.svg',
+  medieval: '/scenes/medieval.svg',
+  renaissance: '/scenes/renaissance.svg',
+  enlightenment: '/scenes/enlightenment.svg',
+  industrial: '/scenes/industrial.svg',
 };
 
 export const drawnIcons = new Set(['paleolithic', 'neolithic']);

@@ -39,6 +39,10 @@
 :root:has([data-era="bronze"]) { --tint: 235; --glow: 78; --deep: 215; }
 :root:has([data-era="iron"]) { --tint: 275; --glow: 48; --deep: 325; }
 :root:has([data-era="classical"]) { --tint: 262; --glow: 90; --deep: 245; }
+:root:has([data-era="medieval"]) { --tint: 115; --glow: 70; --deep: 140; }
+:root:has([data-era="renaissance"]) { --tint: 20; --glow: 75; --deep: 195; }
+:root:has([data-era="enlightenment"]) { --tint: 295; --glow: 85; --deep: 290; }
+:root:has([data-era="industrial"]) { --tint: 55; --glow: 70; --deep: 165; }
 
 [data-era="neolithic"] :is(.camp, .modal) {
   --color-paper: #f1efdc;
@@ -237,6 +241,9 @@ body:has([data-era="neolithic"] > .camp) { --ground: #142019; }
   .action-name { grid-area: name; align-self: center; }
   .action-yield { grid-area: yield; }
   .action-icon .camp-icon { width: 2.25rem; height: 2.25rem; }
+}
+@media (height < 30rem) and (width >= 40rem) {
+  .camp .phone .action-grid:has(> :nth-child(4)) .action-name { font-size: 1.125rem; }
 }
 @media (width < 64rem) {
   .camp .desk .action-grid:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }

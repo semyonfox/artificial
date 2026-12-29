@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 354" fill="none">
+  <title>A steelworks and a steam train on a viaduct</title>
+  <style>
+    svg {
+      --sky:#d9b27c; --band:#efd3a0; --sun:#fff1cb; --smog:#b98f68; --smoke:#8f7a6d; --smokelit:#c9ad8f; --far:#a88668; --mid:#8a6b58; --brick:#a24b34; --bricklit:#cc6e4a; --brickshade:#6f3229; --cap:#e3b98a; --roof:#4c4d57; --rooflit:#737680; --glass:#f6d48a; --win:#4a3a3c;
+      --iron:#3c444f; --ironlit:#7b8893; --boiler:#2f5a50; --boilerlit:#4f8a78; --brass:#e8b34b; --wheel:#8e2f28; --stone:#9a8674; --stonelit:#bda68d; --stoneshade:#6d5d55; --water:#7b8b80; --glint:#efd3a0; --yard:#6b5a4e; --ink:#2d2a30; --fire:#f0702c; --hot:#fff0b4; --flame:#ffbe55;
+    }
+    @media (prefers-color-scheme:dark) {
+      svg {
+        --sky:#2e2628; --band:#573a30; --sun:#f0a861; --smog:#48322d; --smoke:#4d4344; --smokelit:#6d5a54; --far:#3c2e2d; --mid:#332828; --brick:#6b352b; --bricklit:#8f4c38; --brickshade:#452522; --cap:#96745a; --roof:#25272e; --rooflit:#3f434c; --glass:#ffc65e; --win:#ffb64a;
+        --iron:#262c35; --ironlit:#56616c; --boiler:#214239; --boilerlit:#3a6a5b; --brass:#d29c3d; --wheel:#7a2b26; --stone:#5b5048; --stonelit:#74665a; --stoneshade:#3e3634; --water:#3a4342; --glint:#c98449; --yard:#372e2b; --ink:#141216;
+      }
+    }
+    svg:not(.steamEngine) .steamEngine, svg:not(.electrification) .electrification, svg:not(.bessemer) .bessemer, svg:not(.collier) .collier, svg:not(.factoryWorker) .factoryWorker { display:none; }
+  </style>
+  <defs>
+    <g id="stack"><path fill="var(--brick)" d="M-14 0l5-120H9L14 0z"/><path fill="var(--bricklit)" d="M-14 0l5-120h6L-5 0z"/><path fill="var(--brickshade)" d="M4 0l1-120h4L14 0z"/><path fill="var(--cap)" d="M-12-126h24v7h-24zM-11-104h22v4h-22z"/></g>
+    <g id="puff"><path fill="var(--smoke)" d="M0 0q-14-10-4-22-4-16 14-20 6-18 28-14 18-14 38 0 26-4 30 14 18 6 10 20-24 8-50 2-20 12-40 4-14 4-26 16z"/><path fill="var(--smokelit)" d="M2-22q0-12 14-14 6-14 24-10 16-10 30 0-14 2-18 10-16-4-24 6-14-4-26 8z"/></g>
+    <g id="man"><path fill="var(--ink)" d="M-6 0v-15h5V0zM1 0v-15h5V0z"/><path fill="var(--roof)" d="M-8-34q8-4 16 0l1 22H-9z"/><circle cy="-40" r="6" fill="var(--cap)"/><path fill="var(--ink)" d="M-7-41q1-7 8-7 6 1 9 7z"/></g>
+    <path id="wheel" d="M0-12a12 12 0 1 0 .1 0zm0 5a7 7 0 1 1-.1 0z"/>
+  </defs>
+  <path fill="var(--sky)" d="M0 0h900v354H0z"/>
+  <path fill="var(--band)" d="M0 96q200-24 440-12 240 10 460-8v110H0z"/>
+  <circle cx="386" cy="112" r="42" fill="var(--sun)"/>
+  <path fill="var(--smog)" opacity=".55" d="M0 40q160-20 330 4 140 20 300-4 150-18 270 6v40q-160-20-320-4-160 18-300-2-140-14-280 4z"/>
+  <path fill="var(--far)" d="M0 190v-24h40v-46h8v46h50v-20h40v-60h9v60h30l20-14 20 14v-10h50v-36h8v36h60v14h40v-30h8v30h60v30h460v30H0z"/>
+  <g opacity=".9"><use href="#puff" transform="translate(544 48) scale(.9)"/><use href="#puff" transform="translate(614 28) scale(1.150)"/><use href="#puff" transform="translate(806 56) scale(.95)"/></g>
+  <use href="#stack" transform="translate(538 178) scale(1.050)"/><use href="#stack" transform="translate(610 180) scale(1.250)"/><use href="#stack" transform="translate(802 180) scale(1)"/>
+  <path fill="var(--brick)" d="M500 222v-86h340v86z"/><path fill="var(--brickshade)" d="M784 222v-86h56v86z"/><path fill="var(--bricklit)" d="M500 222v-86h22v86z"/>
+  <path fill="var(--roof)" d="M496 138v-6l48-32v38zm56 0v-6l48-32v38zm56 0v-6l48-32v38zm56 0v-6l48-32v38zm56 0v-6l48-32v38zm56 0v-6l48-32v38z"/><path fill="var(--glass)" d="M544 104l8 0v34h-8zm56 0h8v34h-8zm56 0h8v34h-8zm56 0h8v34h-8zm56 0h8v34h-8zm56 0h8v34h-8z"/><path fill="var(--rooflit)" d="M496 132l48-32v5l-48 32zm56 0l48-32v5l-48 32zm56 0l48-32v5l-48 32zm56 0l48-32v5l-48 32zm56 0l48-32v5l-48 32zm56 0l48-32v5l-48 32z"/>
+  <path fill="var(--cap)" d="M500 146h340v4H500z"/>
+  <path fill="var(--win)" d="M534 186v-22q8-9 16 0v22zm28 0v-22q8-9 16 0v22zm28 0v-22q8-9 16 0v22zm148 0v-22q8-9 16 0v22zm28 0v-22q8-9 16 0v22zm30 0v-22q8-9 16 0v22z"/>
+  <path fill="var(--ink)" d="M622 222v-46q32-30 98 0v46z"/>
+  <g class="bessemer"><circle cx="672" cy="190" r="38" fill="var(--fire)" opacity=".35"/><g transform="translate(676 186) rotate(-52)"><path fill="var(--iron)" d="M-16-24q16-8 32 0l4 26q-4 20-20 22-16-2-20-22z"/><path fill="var(--ironlit)" d="M-16-24q4-3 8-4l-4 48q-6-6-8-18z"/><path fill="var(--hot)" d="M-14-24q14-7 28 0-14 5-28 0z"/></g><path fill="var(--hot)" d="M650 174q-10 4-10 18v30h7v-28q0-8 10-14z"/><path fill="var(--flame)" d="M632 222h26l-3-8h-20z"/><path stroke="var(--flame)" stroke-width="2.500" stroke-linecap="round" d="M640 170l-8-10m16 6l-2-12m-10 26l-10-4m38-18l6-10"/></g>
+  <g class="electrification"><path fill="var(--glass)" d="M534 186v-22q8-9 16 0v22zm28 0v-22q8-9 16 0v22zm28 0v-22q8-9 16 0v22zm148 0v-22q8-9 16 0v22zm28 0v-22q8-9 16 0v22zm30 0v-22q8-9 16 0v22z"/><path stroke="var(--ink)" stroke-width="3" d="M470 232v-96m-12 8h24M866 232v-96m-12 8h24"/><path stroke="var(--ink)" stroke-width="1.400" d="M380 150q40 14 78-6m24 0q190 30 372 0m24 0l22 6"/><path fill="var(--hot)" d="M460 146h5v5h-5zm15 0h5v5h-5zm381 0h5v5h-5zm15 0h5v5h-5z"/></g>
+  <path fill="var(--yard)" d="M360 236q90-20 200-18h340v136H360z"/>
+  <path fill="var(--water)" d="M0 222q200-10 420 6 60 60 480 74v52H0z"/><path fill="var(--glint)" opacity=".5" d="M330 240h80l-36 6zm-90 18h90l-40 5zm160 52h80l-34 5zm140 24h100l-40 5zm180-18h110l-50 6z"/>
+  <path fill="var(--stone)" fill-rule="evenodd" d="M250 252h650v102H250zm18 102v-44q24-34 48 0v44zm66 0v-44q24-34 48 0v44zm66 0v-44q24-34 48 0v44zm66 0v-44q24-34 48 0v44zm66 0v-44q24-34 48 0v44zm66 0v-44q24-34 48 0v44zm66 0v-44q24-34 48 0v44zm66 0v-44q24-34 48 0v44zm66 0v-44q24-34 48 0v44zm66 0v-44q14-20 32-16v60z"/>
+  <path fill="var(--stonelit)" d="M250 252h650v7H250z"/><path fill="var(--stoneshade)" d="M250 262h650v4H250zM250 286h650v2H250z"/><path stroke="var(--ink)" stroke-width="3" d="M250 250h650"/>
+  <g class="collier"><g transform="translate(800 250)"><path fill="var(--iron)" d="M-24-24h48l-5 18h-38z"/><path fill="var(--ink)" d="M-22-24q6-12 14-8 8-10 16 0 10-2 14 8z"/><g fill="var(--ironlit)"><use href="#wheel" transform="translate(-10 -5) scale(.5)"/><use href="#wheel" transform="translate(12 -5) scale(.5)"/></g></g><g transform="translate(856 250)"><path fill="var(--iron)" d="M-24-24h48l-5 18h-38z"/><path fill="var(--ink)" d="M-22-24q6-12 14-8 8-10 16 0 10-2 14 8z"/><g fill="var(--ironlit)"><use href="#wheel" transform="translate(-10 -5) scale(.5)"/><use href="#wheel" transform="translate(12 -5) scale(.5)"/></g></g></g>
+  <g class="steamEngine" transform="translate(-76 0)">
+    <use href="#puff" transform="translate(548 182) scale(.72)"/>
+    <path fill="var(--boiler)" d="M530 236v-26q0-8 8-8h72v34z"/><path fill="var(--boilerlit)" d="M534 204h76v7h-78z"/><path fill="var(--brass)" d="M560 202h5v34h-5zm26 0h5v34h-5zM540 202v-14l-4-6h16l-4 6v14zm30 0q0-12 8-12t8 12z"/><path fill="var(--boiler)" d="M608 240v-52h36v52z"/><path fill="var(--roof)" d="M602 184h48v6h-48z"/><path fill="var(--glass)" d="M616 196h18v14h-18z"/><path fill="var(--ink)" d="M520 236h126v6H520zm-8 14l10-14h10v14z"/><circle cx="533" cy="216" r="4" fill="var(--hot)"/>
+    <g fill="var(--wheel)"><use href="#wheel" x="556" y="238"/><use href="#wheel" x="586" y="238"/><use href="#wheel" transform="translate(630 242) scale(.75)"/><use href="#wheel" transform="translate(536 243) scale(.6)"/></g><path stroke="var(--ironlit)" stroke-width="3" d="M540 240h46"/>
+    <g><path fill="var(--wheel)" d="M656 240v-38h66v38z"/><path fill="var(--roof)" d="M652 198h74v6h-74z"/><path fill="var(--glass)" d="M664 210h12v12h-12zm19 0h12v12h-12zm19 0h12v12h-12z"/><path fill="var(--brass)" d="M656 228h66v3h-66z"/><path fill="var(--ink)" d="M646 238h80v4h-80zM664 241h14v8h-14zm36 0h14v8h-14z"/></g>
+  </g>
+  <g class="factoryWorker" transform="translate(262 0)"><use href="#man" transform="translate(500 250)"/><use href="#man" transform="translate(478 250) scale(.95)"/><use href="#man" transform="translate(450 250) scale(1.020)"/></g>
+  <path fill="var(--ink)" d="M0 268q80 6 130 30 90 26 230 34 240 12 540 12v10H0z"/>
+  <path fill="var(--ink)" d="M-10 300v-92l40-24v24l40-24v24l40-24v120zM116 300v-150h20v150zm-4-150h28v-8h-28zM160 316v-56h70v66z"/><path fill="var(--glass)" opacity=".85" d="M8 226h14v12H8zm28 0h14v12H36zm28 0h14v12H64zM8 250h14v12H8zm56 0h14v12H64zm108 20h12v12h-12zm26 0h12v12h-12z"/>
+</svg>

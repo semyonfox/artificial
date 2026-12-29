@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 354" fill="none">
+  <title>A castle over autumn fields</title>
+  <style>
+    svg {
+      --sky:#e8d9b0; --band:#f4ebcb; --sun:#fffbe6; --far:#b9b98c; --mid:#98a16c; --wood:#c07a3b; --woodlit:#e2a24c; --wooddeep:#8c5230; --field:#c9b45c; --fieldlit:#e0cd7c; --furrow:#8f7440; --green:#7f9656; --greendeep:#5b7747;
+      --stone:#b3aea2; --stonelit:#dbd6c6; --stoneshade:#837f7c; --slate:#56657a; --slatelit:#7b8ba0; --slit:#3d3c42; --red:#a93a35; --gold:#e6b647; --timber:#6b452f; --plaster:#f3e6c4; --water:#7fa8a5; --sail:#fbf3dc; --ox:#8a5a3c; --ink:#3a3a2c; --skin:#d7a27c;
+    }
+    @media (prefers-color-scheme:dark) {
+      svg {
+        --sky:#2b3a3c; --band:#435249; --sun:#f0e2b0; --far:#3b4a42; --mid:#33443a; --wood:#7d4c2e; --woodlit:#a06a38; --wooddeep:#50352a; --field:#665a35; --fieldlit:#7f7145; --furrow:#463b27; --green:#40543a; --greendeep:#2d4032;
+        --stone:#6b6c6b; --stonelit:#8b8b82; --stoneshade:#474a4e; --slate:#2f3c4d; --slatelit:#47576b; --slit:#ffc560; --red:#9a3a36; --gold:#d9a53f; --timber:#38291f; --plaster:#97886a; --water:#3d5f62; --sail:#c8bd9c; --ox:#5b3d2c; --ink:#161d17; --skin:#8f6a52;
+      }
+    }
+    svg:not(.heavyPlow) .heavyPlow, svg:not(.watermills) .watermills, svg:not(.guildSystem) .guildSystem, svg:not(.scriptoria) .scriptoria { display:none; }
+  </style>
+  <defs>
+    <g id="tree"><path stroke="var(--timber)" stroke-width="5" d="M0 0v-22"/><path fill="var(--wood)" d="M-20-22q-6-14 6-20 2-18 16-16 14-2 14 14 12 8 4 20-10 10-20 6-12 4-20-4z"/><path fill="var(--woodlit)" d="M-14-28q-2-10 8-12 2-12 12-10-6 6-4 14-10 0-16 8z"/></g>
+    <g id="tower"><path fill="var(--stone)" d="M-20 0v-96h40V0z"/><path fill="var(--stonelit)" d="M-20 0v-96h12V0z"/><path fill="var(--stoneshade)" d="M10 0v-96h10V0z"/><path fill="var(--stone)" d="M-25-94v-18h9v7h8v-7h9v7h8v-7h9v7h-2 9v11z"/><path fill="var(--slit)" d="M-3-62v-16q3-5 6 0v16zm0 34v-14q3-5 6 0v14z"/></g>
+    <g id="roof"><path fill="var(--slate)" d="M-28 0L0-54 28 0q-28 8-56 0z"/><path fill="var(--slatelit)" d="M-28 0L0-54-8 4q-12-1-20-4z"/><path stroke="var(--timber)" stroke-width="2.5" d="M0-52v-26"/><path fill="var(--red)" d="M1-78q12-4 24 3-10 3-4 10-10-3-20 0z"/></g>
+    <g id="cottage"><path fill="var(--plaster)" d="M-22 0v-22h44V0z"/><path stroke="var(--timber)" stroke-width="2.4" d="M-21 0v-22m14 22v-22m14 22v-22m14 22v-22M-22-11h44"/><path fill="var(--wooddeep)" d="M-28-20l12-22h32l12 22z"/><path fill="var(--wood)" d="M-28-20l12-22h10l-6 22z"/><path fill="var(--slit)" d="M-4 0v-12h8V0z"/></g>
+    <g id="man"><path fill="var(--timber)" d="M-6 0v-14h4V0zM2 0v-14h4V0z"/><path fill="var(--greendeep)" d="M-7-32q7-4 14 0l2 20H-9z"/><circle cy="-38" r="6" fill="var(--skin)"/><path fill="var(--red)" d="M-7-38q0-9 8-8 7 1 11 8-9-3-19 0z"/></g>
+  </defs>
+  <path fill="var(--sky)" d="M0 0h900v354H0z"/>
+  <path fill="var(--band)" d="M0 84q200-30 420-16 240 16 480-14v110H0z"/>
+  <circle cx="388" cy="84" r="36" fill="var(--sun)"/>
+  <path fill="var(--far)" d="M0 150q120-46 240-20 120-40 250-4 200-30 410 4v70H0z"/>
+  <path fill="var(--mid)" d="M0 184q130-34 260-14 120-20 240 0 200-24 400-4v174H0z"/>
+  <g class="scriptoria"><path fill="var(--stoneshade)" d="M404 178v-34h60v34z"/><path fill="var(--slate)" d="M398 146l10-18h52l10 18z"/><path fill="var(--stone)" d="M382 178v-58h24v58z"/><path fill="var(--slate)" d="M379 120l15-40 15 40z"/><path fill="var(--slatelit)" d="M379 120l15-40-4 40z"/><path stroke="var(--gold)" stroke-width="2.5" d="M394 80V66m-5 5h10"/><path fill="var(--gold)" d="M389 146v-12q5-8 10 0v12zm24 24v-14q4-6 8 0v14zm15 0v-14q4-6 8 0v14zm15 0v-14q4-6 8 0v14z"/></g>
+  <path fill="var(--green)" d="M440 226q40-54 120-66 90-14 170 0 80 14 170 26v70H440z"/>
+  <path fill="var(--greendeep)" d="M700 158q90 10 200 28v70H760q0-60-60-98z"/>
+  <use href="#tower" transform="translate(628 160) scale(1.15)"/>
+  <use href="#roof" transform="translate(628 42) scale(1)"/>
+  <path fill="var(--stoneshade)" d="M566 168V98h140v70z"/><path fill="var(--stone)" d="M590 168v-86h76v86z"/><path fill="var(--stonelit)" d="M590 168v-86h20v86z"/><path fill="var(--stone)" d="M586 84V70h10v6h10v-6h11v6h11v-6h11v6h11v-6h10v6h10v-6h2v14z"/><path fill="var(--slit)" d="M610 112v-14q5-7 10 0v14zm28 0v-14q5-7 10 0v14z"/>
+  <path fill="var(--stone)" d="M520 176v-50h228v50z"/><path fill="var(--stonelit)" d="M520 176v-50h50v50z"/>
+  <path fill="var(--stone)" d="M516 128v-12h12v6h12v-6h12v6h12v-6h12v6h12v-6h12v6h12v-6h12v6h12v-6h12v6h12v-6h12v6h12v-6h12v6h12v-6h12v6h12v-6h12v6h8v6z"/>
+  <use href="#tower" transform="translate(528 184) scale(.96)"/><use href="#tower" transform="translate(742 184) scale(.96)"/><use href="#roof" transform="translate(528 78) scale(.95)"/><use href="#roof" transform="translate(742 78) scale(.95)"/>
+  <path fill="var(--stonelit)" d="M604 184v-60h60v60z"/><path fill="var(--stoneshade)" d="M652 184v-60h12v60z"/><path fill="var(--stone)" d="M600 126v-14h10v6h8v-6h10v6h12v-6h10v6h8v-6h10v14z"/><path fill="var(--slit)" d="M616 184v-26q18-26 36 0v26z"/><path stroke="var(--timber)" stroke-width="2.5" d="M622 184v-30m8 30v-36m8 36v-36m8 36v-30m-30 12h36m-36 12h36"/>
+  <path fill="var(--red)" d="M578 132h16v26l-8-7-8 7zm96 0h16v26l-8-7-8 7z"/><path fill="var(--gold)" d="M586 136l4 6-4 6-4-6zm96 0l4 6-4 6-4-6z"/>
+  <path fill="var(--fieldlit)" d="M618 184h32q6 26-20 44-40 24-60 60h-60q40-44 80-66 30-16 28-38z"/>
+  <use href="#tree" transform="translate(470 218) scale(1.05)"/><use href="#tree" transform="translate(492 212) scale(.8)"/><use href="#tree" transform="translate(790 206) scale(.95)"/><use href="#tree" transform="translate(868 210) scale(1.2)"/>
+  <path fill="var(--field)" d="M330 268q80-46 210-46l-40 66-130 20zM640 224q140-10 260 14v80H600q0-50 40-94z"/>
+  <path fill="var(--fieldlit)" d="M700 222q60 2 90 6l40 90H700z"/>
+  <path stroke="var(--furrow)" stroke-width="2.4" opacity=".6" d="M656 232q-26 40-30 84m56-92q-16 46-16 92m86-90q12 40 18 90m12-86q24 40 36 84m-8-80q36 34 56 74m-4-66q24 18 48 50M390 256l-28 40m64-52l-26 50m64-60l-26 54m66-62l-30 54"/>
+  <use href="#cottage" transform="translate(478 262) scale(1.1)"/><use href="#cottage" transform="translate(424 276) scale(1.2)"/>
+  <g class="watermills"><path fill="var(--stone)" d="M806 256l8-70h32l8 70z"/><path fill="var(--stonelit)" d="M806 256l8-70h10l-2 70z"/><path fill="var(--wooddeep)" d="M808 188q22-46 44 0z"/><path fill="var(--slit)" d="M824 256v-18q6-8 12 0v18zm2-42v-10h8v10z"/><g transform="translate(828 180) rotate(24)"><g id="sails"><path stroke="var(--timber)" stroke-width="3" d="M0-62V62"/><path fill="var(--sail)" d="M2-60h13v46H2zM-2 60h-13V14h13z"/><path stroke="var(--timber)" d="M2-48h13M2-36h13M2-24h13M-2 48h-13m13-12h-13m13-12h-13"/></g><use href="#sails" transform="rotate(90)"/><circle r="5" fill="var(--timber)"/></g></g>
+  <g class="heavyPlow"><g transform="translate(700 300)"><path fill="var(--ox)" d="M-30-26q16-8 40-3 12-9 21 0 0 11-10 12l-3 6V0h-5v-11h-28V0h-5v-12q-8-6-10-14z"/><path stroke="var(--sail)" stroke-width="2.6" stroke-linecap="round" d="M24-28q-2-8 4-10m2 9q6-2 7-8"/><path stroke="var(--timber)" stroke-width="3" d="M-28-18l-46 6"/><path fill="var(--slate)" d="M-78-14l18 14h-24l-6-6z"/><path stroke="var(--timber)" stroke-width="3" stroke-linecap="round" d="M-74-10l-24-14"/><use href="#man" x="-104"/></g><path fill="var(--furrow)" d="M560 300h64l6 5H556zm0 8h150l8 4H560z"/></g>
+  <g class="guildSystem"><g transform="translate(550 286)"><path fill="var(--timber)" d="M-26 0v-32h4V0zM22 0v-32h4V0z"/><path fill="var(--red)" d="M-34-28l16-20h36l16 20z"/><path fill="var(--sail)" d="M-18-28l8-20H0v20zm36 0L10-48h8l16 20z" opacity=".9"/><path fill="var(--wood)" d="M-28-13h56v7h-56z"/><path fill="var(--gold)" d="M-20-13v-7h9v7zm14 0v-9h7v9z"/><path fill="var(--water)" d="M6-13v-8h12v8z"/></g><use href="#man" transform="translate(592 288)"/><path stroke="var(--timber)" stroke-width="2.5" d="M508 288v-54"/><path fill="var(--gold)" d="M509 234h22v26l-11-6-11 6z"/><path fill="var(--red)" d="M514 240h12v5h-12z"/></g>
+  <path fill="var(--greendeep)" d="M300 316q160-26 330-10 150 8 270 2v46H300z"/>
+  <path fill="var(--ink)" d="M0 238q90 4 150 36 90 38 230 46 220 8 520 8v26H0z"/>
+  <g transform="translate(66 262) scale(2.9)"><path stroke="var(--ink)" stroke-width="6" d="M0 0v-30m0 10l-14-16m14 8l13-14"/><path fill="var(--wooddeep)" d="M-28-26q-8-16 8-24 2-20 20-18 18-4 20 14 16 8 6 24-12 12-24 6-18 8-30-2z"/><path fill="var(--wood)" d="M-20-36q-2-12 10-14 4-12 16-10-8 6-6 16-12-2-20 8z"/></g>
+  <path fill="var(--ink)" d="M176 292q-2-28-14-44 16 12 20 32 2-26 14-38-2 24-8 38 10-12 18-16-12 14-18 30zM280 316q-2-20-10-32 12 10 14 24 2-18 10-26-2 16-6 34z"/>
+  <path stroke="var(--greendeep)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M250 62q8-2 12 4 4-7 11-8m16 28q6 0 9 4 3-5 8-6"/>
+</svg>
