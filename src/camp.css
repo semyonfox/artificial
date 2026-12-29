@@ -297,7 +297,7 @@ body:has([data-era="neolithic"] > .camp) { --ground: #142019; }
     .action-tile { padding: .75rem .375rem; }
     .action-key { top: .25rem; left: .25rem; min-width: 1.25rem; font-size: .75rem; line-height: 1.2rem; }
     .action-name { font-size: clamp(.875rem, 4.6vw, 1.25rem); }
-    .action-gain { hyphens: auto; overflow-wrap: anywhere; }
+    .action-gain { font-size: clamp(.8125rem, 4.2vw, 1rem); hyphens: auto; overflow-wrap: anywhere; }
     .action-yield { font-size: .8125rem; line-height: 1.35; }
   }
 }
