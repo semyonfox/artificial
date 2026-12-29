@@ -1,7 +1,7 @@
 <script>
   import { tick } from 'svelte';
   import { gameStore } from '../stores/gameStore.js';
-  import { formatCost, formatResourceName, getMissingCost } from '../utils/gameFormatting.js';
+  import { formatCost, formatNamedCost, formatResourceName, getMissingCost } from '../utils/gameFormatting.js';
 
   let upgrades = $derived($gameStore.upgradeViews);
   let pending = $derived(upgrades.filter((upgrade) => !upgrade.isUnlocked));
@@ -36,7 +36,13 @@
               <span class="flex items-baseline justify-between gap-2">
                 <span class="text-sm font-semibold text-paper">{upgrade.name}</span>
                 <span class="text-xs tabular-nums whitespace-nowrap {upgrade.canBuy ? 'text-paper' : 'text-ink-muted'}">
-                  {upgrade.hasRequiredUpgrade ? formatCost(upgrade.adjustedCost) : `after ${formatResourceName(upgrade.requiresUpgrade)}`}
+                  {#if !upgrade.hasRequiredUpgrade}
+                    after {formatResourceName(upgrade.requiresUpgrade)}
+                  {:else if $gameStore.currentEra === 'paleolithic'}
+                    {formatNamedCost(upgrade.adjustedCost).toLowerCase()}
+                  {:else}
+                    {formatCost(upgrade.adjustedCost)}
+                  {/if}
                 </span>
               </span>
               <span class="block text-xs text-ink-muted leading-snug">{upgrade.effect}</span>

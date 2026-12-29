@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./camp.css";
 
 @theme {
   --color-paper: #efeadf;
