@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 354" fill="none">
+  <title>An armillary sphere in a palace garden</title>
+  <style>
+    svg {
+      --sky:#c5b9e3; --band:#e6dcf1; --blush:#f6dfe3; --sun:#fffdf0; --star:#fffdf0; --far:#a49cc9; --wood:#7f86b0; --palace:#efe6ee; --palacelit:#fffaf6; --palaceshade:#bdb2d2; --roof:#6a739f; --rooflit:#8f99c0; --win:#7d7fb0;
+      --lawn:#8fb39b; --lawnlit:#b3cfae; --lawndeep:#648f80; --hedge:#3f7268; --hedgelit:#5c9180; --path:#efe0cd; --stone:#d3c8da; --stoneshade:#9b90b6; --brass:#c98f3c; --brasslit:#f7cf74; --brassdeep:#8a5a2f; --globe:#4f86ad; --land:#9dc08e;
+      --ink:#363a66; --coat:#a53c5b; --coat2:#3e5c9a; --wig:#fbf6ee; --skin:#e3ad8c; --glass:#c4e4df; --water:#8cc4d2; --balloon:#df6f64;
+    }
+    @media (prefers-color-scheme:dark) {
+      svg {
+        --sky:#221f49; --band:#3a3269; --blush:#58407a; --sun:#f6ecd0; --far:#322d5c; --wood:#28284f; --palace:#6f6791; --palacelit:#8d84ab; --palaceshade:#4b4573; --roof:#2c305b; --rooflit:#424878; --win:#ffcf78;
+        --lawn:#2f4a57; --lawnlit:#3d5b62; --lawndeep:#243b4b; --hedge:#1a3340; --hedgelit:#28474f; --path:#6f6277; --stone:#655d82; --stoneshade:#433e62; --brass:#bd8437; --brasslit:#f5c868; --brassdeep:#6e4829; --globe:#35638c; --land:#6b9076;
+        --ink:#12122e; --coat:#8e3654; --coat2:#385494; --wig:#d9d0d6; --skin:#a3766a; --glass:#5f8c98; --water:#3f6f88; --balloon:#c25c5c;
+      }
+    }
+    svg:not(.scientificAcademies) .scientificAcademies, svg:not(.precisionEngineering) .precisionEngineering, svg:not(.naturalPhilosophy) .naturalPhilosophy, svg:not(.colonialism) .colonialism { display:none; }
+  </style>
+  <defs>
+    <path id="wins" fill="var(--win)" d="M0 0h7v13H0zm15 0h7v13h-7zm15 0h7v13h-7zm15 0h7v13h-7zM0 22h7v16H0zm15 0h7v16h-7zm15 0h7v16h-7zm15 0h7v16h-7z"/>
+    <g id="cone"><path fill="var(--hedge)" d="M-14 0L0-44 14 0q-14 5-28 0z"/><path fill="var(--hedgelit)" d="M-14 0L0-44-3 2q-6 0-11-2z"/></g>
+    <g id="man"><path fill="var(--wig)" d="M-6 0v-14h4V0zM2 0v-14h4V0z"/><path fill="var(--coat)" d="M-8-35q8-4 16 0l3 24q-5 2-8 0l-3-8-3 8q-4 2-8 0z"/><path fill="var(--wig)" d="M-3-36h6l-2 16h-2z"/><circle cy="-42" r="6" fill="var(--skin)"/><path fill="var(--wig)" d="M-8-38q-2-12 8-12t8 12q-3-1-3-6-6 0-10-2 0 7-3 8z"/><path fill="var(--ink)" d="M-10-47q10-3 20 0l-6-6h-8z"/></g>
+    <path id="spark" fill="var(--star)" d="M0-6L1.500-1.500 6 0 1.500 1.500 0 6-1.500 1.500-6 0l4.500-1.500z"/>
+  </defs>
+  <path fill="var(--sky)" d="M0 0h900v354H0z"/>
+  <path fill="var(--band)" d="M0 92q230-30 470-16 220 12 430-14v110H0z"/><path fill="var(--blush)" d="M0 136q230-22 470-10 220 8 430-10v70H0z"/>
+  <path fill="var(--sun)" d="M392 40a34 34 0 1 0 34 46 28 28 0 1 1-34-46z"/>
+  <use href="#spark" x="300" y="40"/><use href="#spark" transform="translate(470 34) scale(.7)"/><use href="#spark" transform="translate(238 88) scale(.6)"/><use href="#spark" transform="translate(790 32)"/><use href="#spark" transform="translate(850 74) scale(.7)"/><use href="#spark" transform="translate(520 64) scale(.6)"/>
+  <path fill="var(--far)" d="M0 180q110-34 220-20 130-30 260-4 220-26 420-2v50H0z"/>
+  <path fill="var(--wood)" d="M0 206q20-24 50-18 20-20 50-8 26-18 56 0 24-16 52 2 30-14 54 4 30-14 56 4 34-14 60 4 280-20 522-8v40H0z"/>
+  <g class="colonialism"><g transform="translate(364 74)"><path fill="var(--balloon)" d="M-26-6a26 26 0 0 1 52 0q-2 20-20 32H-6Q-24 14-26-6z"/><path fill="var(--brasslit)" d="M-9-30q9-3 18 0 6 24-3 56H-6q-9-32-3-56z"/><path fill="var(--coat)" d="M9-30q16 6 17 24-2 20-20 32 8-32 3-56z"/><path stroke="var(--ink)" d="M-6 26l2 12m10-12l-2 12"/><path fill="var(--brassdeep)" d="M-6 38H6v8H-6z"/></g></g>
+  <path fill="var(--palace)" d="M470 206v-62h410v62z"/><path fill="var(--palaceshade)" d="M830 206v-62h50v62z"/><path fill="var(--palacelit)" d="M470 206v-62h36v62zM466 140h418v6H466z"/>
+  <path fill="var(--roof)" d="M470 140l14-24h382l14 24z"/><path fill="var(--rooflit)" d="M470 140l14-24h30l-10 24z"/>
+  <path fill="var(--palacelit)" d="M620 206v-86h110v86z"/><path fill="var(--palaceshade)" d="M712 206v-86h18v86z"/><path fill="var(--palace)" d="M612 120l63-30 63 30z"/>
+  <use href="#wins" x="482" y="154"/><use href="#wins" x="548" y="154"/><use href="#wins" x="746" y="154"/><use href="#wins" x="812" y="154"/>
+  <g class="scientificAcademies"><path fill="var(--palaceshade)" d="M784 118V92h64v26z"/><path fill="var(--rooflit)" d="M782 94q2-36 34-38 32 2 34 38z"/><path fill="var(--roof)" d="M824 57q24 6 26 37h-20q2-20-6-37z"/><path fill="var(--win)" d="M806 92q-2-20 4-34l10-1q-6 14-4 35z"/><path stroke="var(--brasslit)" stroke-width="7" d="M808 80l-24-30"/><path stroke="var(--brass)" stroke-width="10" d="M789 56l-8-10"/><path fill="var(--win)" d="M792 112v-12h7v12zm20 0v-12h7v12zm20 0v-12h7v12z"/></g>
+  <path fill="var(--lawn)" d="M0 214q240-20 460-12 230 2 440 0v152H0z"/>
+  <path fill="var(--lawnlit)" d="M330 300q90-88 250-94h190q70 10 130 34v80H330z"/>
+  <path fill="var(--path)" d="M648 206h56l70 116H566z"/>
+  <path fill="var(--hedge)" d="M430 246q70-28 166-32l-16 26q-70 2-134 20zm292-32q90 4 178 32v18q-70-20-160-22z"/><path fill="var(--hedgelit)" d="M430 246q70-28 166-32l-4 7q-86 4-156 30zm292-32q90 4 178 32v5q-80-24-172-28z"/>
+  <g><use href="#cone" transform="translate(604 224) scale(.8)"/><use href="#cone" transform="translate(746 224) scale(.8)"/><use href="#cone" transform="translate(500 270) scale(1.25)"/><use href="#cone" transform="translate(842 270) scale(1.25)"/></g>
+  <g class="naturalPhilosophy"><path fill="var(--glass)" d="M402 268v-34q38-44 76 0v34z"/><path fill="var(--hedgelit)" d="M412 268q-2-20 8-28 4-12 14-6 10-12 18 2 12-2 12 12 6 10 4 20z"/><path stroke="var(--palacelit)" stroke-width="2.6" d="M402 268v-34q38-44 76 0v34zm0-34h76m-57 34v-50m19 50v-55m19 55v-50"/></g>
+  <path fill="var(--stoneshade)" d="M596 322l8-14h140l8 14z"/><path fill="var(--stone)" d="M604 308l6-10h128l6 10z"/><path fill="var(--stone)" d="M646 298q12-20 8-40h40q-4 20 8 40z"/><path fill="var(--stoneshade)" d="M678 298q6-22 4-40h12q-4 20 8 40z"/>
+  <path stroke="var(--brassdeep)" stroke-width="9" d="M618 184a56 56 0 0 0 112 0"/><path stroke="var(--brasslit)" stroke-width="3" d="M620 186a54 54 0 0 0 108 0"/><path fill="var(--brass)" d="M666 238h16v22h-16z"/>
+  <circle cx="674" cy="178" r="60" stroke="var(--brass)" stroke-width="6"/><path stroke="var(--brasslit)" stroke-width="3" d="M632 135a60 60 0 0 1 60-14"/>
+  <ellipse cx="674" cy="178" rx="60" ry="17" stroke="var(--brassdeep)" stroke-width="6" transform="rotate(-20 674 178)"/>
+  <circle cx="674" cy="178" r="25" fill="var(--globe)"/><path fill="var(--land)" d="M660 162q8-8 18-6 2 8-6 10-2 10-10 10-8-6-2-14zm20 18q10-6 16 0-2 12-12 16-8-6-4-16z"/>
+  <path stroke="var(--brasslit)" stroke-width="5" d="M618 199q30 14 74-2 40-16 38-38"/><path stroke="var(--brass)" stroke-width="4" d="M644 128l60 100"/><circle cx="642" cy="124" r="6" fill="var(--brasslit)"/>
+  <g class="precisionEngineering"><ellipse cx="674" cy="178" rx="84" ry="30" stroke="var(--brasslit)" stroke-width="3" transform="rotate(14 674 178)"/><circle cx="756" cy="198" r="9" fill="var(--balloon)"/><circle cx="600" cy="146" r="7" fill="var(--water)"/><circle cx="702" cy="216" r="5" fill="var(--wig)"/><g transform="translate(784 300)"><circle r="15" stroke="var(--brass)" stroke-width="7"/><circle r="19" stroke="var(--brass)" stroke-width="6" stroke-dasharray="6 6"/><circle r="4" fill="var(--brasslit)"/></g><g transform="translate(818 308)"><circle r="8" stroke="var(--brassdeep)" stroke-width="5"/><circle r="12" stroke="var(--brassdeep)" stroke-width="4" stroke-dasharray="4 4"/></g></g>
+  <use href="#man" transform="translate(572 288) scale(1)"/><g class="scientificAcademies"><use href="#man" transform="translate(542 290) scale(-1.040 1.040)"/><path fill="var(--wig)" d="M550 260l15-3v11l-15 3z"/></g>
+  <path fill="var(--lawndeep)" d="M330 330q200-22 570-8v32H330z"/>
+  <path fill="var(--ink)" d="M0 244q80 0 140 34 90 40 230 46 250 10 530 8v22H0z"/>
+  <g fill="var(--ink)"><path d="M-3 0v-14h-19L-6-70a11 11 0 1 1 12 0l16 56H3V0z" transform="translate(64 276) scale(2.7)"/><path d="M-3 0v-14h-19L-6-70a11 11 0 1 1 12 0l16 56H3V0z" transform="translate(162 300) scale(1.6)"/></g>
+  <path fill="var(--ink)" d="M250 312q-2-24-12-38 14 12 16 30 2-22 12-34-2 20-6 34 8-10 14-14-10 14-14 26z"/>
+</svg>

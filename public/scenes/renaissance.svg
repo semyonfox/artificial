@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 354" fill="none">
+  <title>A domed harbour city at sunrise</title>
+  <style>
+    svg {
+      --sky:#f5b9a2; --band:#fbdcb6; --sun:#fff6d6; --cloud:#fde9d4; --far:#c49aa4; --hill:#a9899a; --sea:#4d9a9d; --sealit:#f9dfbb; --seadeep:#33787f;
+      --wall:#f0d3a2; --walllit:#fbe8c4; --wallshade:#c99a75; --ochre:#e2a45c; --rose:#dc8d77; --roof:#b5503b; --rooflit:#d97553; --roofshade:#84382f; --rib:#fbf0dc; --win:#6a4650; --quay:#d2b18a; --quayshade:#967464;
+      --hull:#6e3f30; --hulllit:#95583c; --sail:#fff5de; --cross:#b8423c; --rope:#4a2f31; --gold:#e9b548; --paper:#fffaf0; --ink:#33394f; --green:#6b8a62; --skin:#d59c78; --velvet:#7b3154;
+    }
+    @media (prefers-color-scheme:dark) {
+      svg {
+        --sky:#3a2747; --band:#6a3d55; --sun:#f7d9a2; --cloud:#5a3a58; --far:#4c334f; --hill:#432e4a; --sea:#274a5c; --sealit:#dba568; --seadeep:#1c3748;
+        --wall:#7e6258; --walllit:#9c7c67; --wallshade:#553f48; --ochre:#7f5a48; --rose:#7b4a50; --roof:#7a3835; --rooflit:#a04d40; --roofshade:#4f2730; --rib:#c9ac90; --win:#ffc766; --quay:#5e4a4c; --quayshade:#3a2f3c;
+        --hull:#3c2529; --hulllit:#593532; --sail:#d9c6a8; --cross:#9c3b3c; --rope:#1d141f; --paper:#e6d8bf; --ink:#181a2c; --green:#3b5347; --skin:#93644f; --velvet:#6b2f50;
+      }
+    }
+    svg:not(.printingPress) .printingPress, svg:not(.renaissanceNavigation) .renaissanceNavigation, svg:not(.renaissanceBanking) .renaissanceBanking, svg:not(.scientificMethod) .scientificMethod { display:none; }
+  </style>
+  <defs>
+    <path id="wins" fill="var(--win)" d="M0 0v-11q3-4 6 0V0zm13 0v-11q3-4 6 0V0zm13 0v-11q3-4 6 0V0z"/>
+    <g id="man"><path fill="var(--rope)" d="M-6 0l1-15h4L-2 0zM2 0l-1-15h4L6 0z"/><path fill="var(--velvet)" d="M-8-33q8-4 16 0l2 21q-10 4-20 0z"/><path fill="var(--paper)" d="M-4-35h8l-1 4h-6z"/><circle cy="-40" r="6" fill="var(--skin)"/><path fill="var(--roof)" d="M-9-41q2-9 12-7 7 2 6 7z"/></g>
+  </defs>
+  <path fill="var(--sky)" d="M0 0h900v354H0z"/>
+  <path fill="var(--band)" d="M0 104q220-34 460-20 220 12 440-12v110H0z"/>
+  <circle cx="404" cy="146" r="46" fill="var(--sun)"/>
+  <path fill="var(--cloud)" d="M80 60h90l30-8 60 4 40 6 50 2-40 6H110zm380-24l60-6 60 6 40 4-60 4h-80zm320 26l50-8 70 4v8h-90z"/>
+  <path fill="var(--far)" d="M0 172q90-40 190-26 90-22 170 8 110-24 240-6 160-22 300-2v50H0z"/>
+  <path fill="var(--hill)" d="M470 190q60-54 160-58 140-8 270 34v90H440z"/>
+  <g fill="var(--wallshade)"><path d="M480 224v-46h40v46zm330 0v-56h50v56z"/><path fill="var(--ochre)" d="M862 224v-44h40v44z"/><path fill="var(--roofshade)" d="M476 180l8-12h32l8 12zm330-10l10-14h30l12 14zm52 12l8-12h40v12z"/></g>
+  <path fill="var(--walllit)" d="M592 128h112v-26H592z"/><path fill="var(--wallshade)" d="M672 128h32v-26h-32z"/>
+  <path fill="var(--win)" d="M606 120a5 5 0 1 1 10 0 5 5 0 1 1-10 0zm22 0a5 5 0 1 1 10 0 5 5 0 1 1-10 0zm22 0a5 5 0 1 1 10 0 5 5 0 1 1-10 0zm24 0a5 5 0 1 1 10 0 5 5 0 1 1-10 0z"/>
+  <path fill="var(--roof)" d="M588 104q2-58 60-80 58 22 60 80z"/><path fill="var(--rooflit)" d="M588 104q2-58 60-80-30 30-32 80z"/><path fill="var(--roofshade)" d="M648 24q58 22 60 80h-26q-4-54-34-80z"/>
+  <path stroke="var(--rib)" stroke-width="3" d="M648 24q-30 30-33 80m33-80v80m0-80q30 30 33 80M589 102q3-56 59-78 56 22 59 78"/>
+  <path fill="var(--rib)" d="M584 102h128v6H584zM638 26V8h20v18z"/><path fill="var(--win)" d="M642 24V13h4v11zm8 0V13h4v11z"/><path fill="var(--roof)" d="M635 9l13-13 13 13z"/>
+  <path fill="var(--wall)" d="M560 226v-98h176v98z"/><path fill="var(--walllit)" d="M560 226v-98h40v98z"/><path fill="var(--wallshade)" d="M704 226v-98h32v98z"/><path fill="var(--roof)" d="M552 130l22-16h148l22 16z"/>
+  <path fill="var(--wall)" d="M752 226V72h38v154z"/><path fill="var(--walllit)" d="M752 226V72h12v154z"/><path fill="var(--wallshade)" d="M780 226V72h10v154z"/><path fill="var(--rib)" d="M748 70h46v6h-46zm0 38h46v4h-46z"/><path fill="var(--roof)" d="M750 70l21-38 21 38z"/><path fill="var(--rooflit)" d="M750 70l21-38-6 38z"/><path fill="var(--win)" d="M764 102V86q7-9 14 0v16zm3 34v-14h8v14zm0 26v-14h8v14z"/>
+  <path fill="var(--rose)" d="M516 236v-72h50v72z"/><path fill="var(--roof)" d="M510 166l10-14h42l10 14z"/><use href="#wins" x="525" y="190"/><use href="#wins" x="525" y="214"/>
+  <path fill="var(--walllit)" d="M566 236v-58h58v58z"/><path fill="var(--rooflit)" d="M560 180l12-16h46l12 16z"/><use href="#wins" x="579" y="202"/><path fill="var(--win)" d="M572 236v-16q6-9 12 0v16zm17 0v-16q6-9 12 0v16zm17 0v-16q6-9 12 0v16z"/>
+  <path fill="var(--ochre)" d="M624 236v-76h54v76z"/><path fill="var(--roof)" d="M618 162l12-16h42l12 16z"/><use href="#wins" x="635" y="184"/><use href="#wins" x="635" y="208"/>
+  <path fill="var(--rose)" d="M678 236v-60h62v60z"/><path fill="var(--rooflit)" d="M672 178l12-16h50l12 16z"/><use href="#wins" x="692" y="198"/><path fill="var(--win)" d="M690 236v-18q7-9 14 0v18zm24 0v-18q7-9 14 0v18z"/>
+  <path fill="var(--walllit)" d="M790 236v-66h52v66z"/><path fill="var(--roof)" d="M784 172l12-16h40l12 16z"/><use href="#wins" x="800" y="194"/><use href="#wins" x="800" y="218"/><path fill="var(--ochre)" d="M842 236v-50h60v50z"/><path fill="var(--rooflit)" d="M836 188l12-14h54v14z"/><use href="#wins" x="856" y="212"/>
+  <g class="scientificMethod"><path fill="var(--quayshade)" d="M634 146h34v-6h-34z"/><path stroke="var(--rope)" stroke-width="2.5" d="M651 128l-8 14m8-14l8 14"/><path stroke="var(--gold)" stroke-width="6" d="M638 134l28-14"/><path stroke="var(--rib)" stroke-width="7" d="M664 121l5-2.500"/><g transform="translate(628 142) scale(.62)"><use href="#man"/></g></g>
+  <path fill="var(--quay)" d="M470 236h430v20H452z"/><path fill="var(--quayshade)" d="M452 256h448v10H442z"/>
+  <g class="renaissanceBanking" transform="translate(-66 0)"><path fill="var(--gold)" d="M682 212l6-10h44l6 10z"/><path fill="var(--velvet)" d="M694 212l3-10h9v10zm22 0v-10h8l3 10z"/><circle cx="752" cy="206" r="8" fill="var(--gold)"/><path stroke="var(--rope)" stroke-width="2" d="M740 196h14v3"/><path fill="var(--quayshade)" d="M700 240v-8h36v8z"/><path fill="var(--gold)" d="M704 232v-6h8v6zm11 0v-10h8v10zm11 0v-4h7v4z"/><use href="#man" transform="translate(752 244) scale(.8)"/></g>
+  <g class="printingPress" transform="translate(-26 0)"><path stroke="var(--rope)" stroke-width="2" d="M534 202q46 16 92 0"/><path fill="var(--paper)" d="M544 206l13 3-2 17-13-3zm20 5h13v17h-13zm20 0l13-1 1 17-13 1zm20-3l13-4 4 17-13 3z"/><path stroke="var(--ink)" stroke-width="1.3" d="M546 212l7 2m-8 2l7 2m14-2h8m-8 4h8m-8 4h5m14-9h8m-7 4h8m11-10l7-2m-6 6l7-2"/><path fill="var(--rope)" d="M588 244v-22h4v14h16v-14h4v22zM586 220h28v4h-28zm12 0v14h4v-14z"/><path fill="var(--paper)" d="M592 236h16v3h-16z"/></g>
+  <use href="#man" transform="translate(606 246) scale(.8)"/><path fill="var(--hulllit)" d="M804 246v-14h14v14zm16 0v-10h12v10z"/>
+  <path fill="var(--sea)" d="M0 192h400q60 20 60 74h440v88H0z"/>
+  <path fill="var(--seadeep)" d="M0 276q300-10 520 16 200 20 380 4v58H0z"/>
+  <path fill="var(--sealit)" opacity=".75" d="M372 200h64l-30 5zm-26 14h110l-50 6zm20 18h90l-40 5zm-60 20h130l-60 6zM170 224h70l-30 4zm550 60h90l-40 5zm70 20h100l-50 5zM380 288h80l-30 5z"/>
+  <path fill="var(--hull)" d="M498 292h9l4 10h36l5-9 5 1-8 14h-40q-10-6-11-16z"/><path fill="var(--sail)" d="M528 300v-40q20 16 22 38z"/>
+  <g class="renaissanceNavigation" transform="translate(279 103) scale(.7)">
+    <path stroke="var(--rope)" stroke-width="4" d="M612 306V186m50 122V168m48 138V196"/><path stroke="var(--rope)" stroke-width="1.4" d="M612 188l-36 100m86-118l-50 60m50-60l48 62m0-34l30 90"/>
+    <path fill="var(--sail)" d="M590 206h44q8 28 0 54h-44q10-26 0-54zm46-18h54q9 20 0 42h-54q10-20 0-42zm-4 48h60q10 24 0 48h-60q10-24 0-48zm62-22h38q8 24-2 50h-36q8-26 0-50z"/><path fill="var(--cross)" d="M658 240h9v14h16v8h-16v16h-9v-16h-15v-8h15z"/>
+    <path fill="var(--cross)" d="M612 186v-12q14-2 22 4-12 0-14 8zm50-18v-12q14-2 22 4-12 0-14 8zm48 28v-12q14-2 22 4-12 0-14 8z"/>
+    <path fill="var(--hulllit)" d="M570 282l22 10 40 6h64l26-10v-12h40l-4 30q-6 22-26 30H620q-34-12-50-54z"/><path fill="var(--hull)" d="M580 304q90 20 176 2-6 22-24 30H620q-24-8-40-32z"/><path fill="var(--gold)" d="M722 286h36v4h-36zM592 292l40 6h64l26-10v5l-26 10h-64l-38-6z"/><path fill="var(--win)" d="M728 294h7v7h-7zm12 0h7v7h-7zM640 306h7v7h-7zm18 0h7v7h-7zm18 0h7v7h-7z"/><path stroke="var(--rope)" stroke-width="4" d="M574 284l-32-20"/>
+    <path fill="var(--sealit)" opacity=".7" d="M590 336h170l-60 6z"/>
+  </g>
+  <path fill="var(--ink)" d="M0 270q110 6 190 36 110 26 270 28 240 6 440 6v14H0z"/>
+  <path fill="var(--ink)" d="M-10 282V150h150v132z"/><path fill="var(--ink)" d="M-10 152l20-26h108l32 26zM140 292v-90h70v104zm-8-88l16-22h52l18 22z"/><path fill="var(--gold)" d="M24 190v-16q7-9 14 0v16zm34 0v-16q7-9 14 0v16zm34 0v-16q7-9 14 0v16zM24 232v-16q7-9 14 0v16zm68 0v-16q7-9 14 0v16zm62 4v-14q6-8 12 0v14zm28 0v-14q6-8 12 0v14z" opacity=".8"/>
+  <path stroke="var(--rope)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M300 90q8-2 12 4 4-7 11-8m16 28q6 0 9 4 3-5 8-6"/>
+</svg>
