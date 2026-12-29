@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 354" fill="none">
+  <title>A computer room with server racks</title>
+  <style>
+    svg { --wall:#cfdbe6; --wallshade:#b4c5d5; --floor:#9fb0c4; --floorlit:#bccada; --frame:#f7fafb; --sky:#7cc4ee; --band:#c4e8f6; --sun:#fff6c8; --hill:#7dbf6a; --tower:#5d8fb8; --lit:#e4f4fb; --rack:#3a4a61; --racklit:#5c7089; --rackshade:#253146; --dim:#56687f; --green:#56b765; --blue:#2f86d6; --orange:#f08a3c; --chip:#4a5c8a; --chiplit:#8fa4d8; --desk:#c78c57; --desklit:#e6b57e; --deskshade:#8f5f3c; --case:#e6dfca; --caselit:#fbf6e4; --caseshade:#b3a98f; --screen:#1f2c3d; --paper:#fffdf4; --board:#2f8f6a; --chair:#d45b4f; --chairlit:#f08674; --ink:#2a3a52; }
+    @media (prefers-color-scheme:dark) {
+      svg { --wall:#1f2a42; --wallshade:#182136; --floor:#161f33; --floorlit:#24304b; --frame:#54637f; --sky:#12304f; --band:#28587c; --sun:#f7eec4; --hill:#2a5a4a; --tower:#173a57; --lit:#ffd36b; --rack:#141c2d; --racklit:#2c3a54; --rackshade:#0b111d; --dim:#2c3b55; --green:#5fe08a; --blue:#4aa8ff; --orange:#ff9a4a; --chip:#3a4a7a; --chiplit:#7086c4; --desk:#6b4c3a; --desklit:#8a664c; --deskshade:#442f29; --case:#8d8878; --caselit:#aca692; --caseshade:#5d5a52; --screen:#0b1422; --paper:#c9c8bd; --board:#247356; --chair:#8f3d3b; --chairlit:#b2544c; --ink:#0a0f1b; }
+    }
+    svg:not(.siliconProcessing) .siliconProcessing, svg:not(.microprocessor) .microprocessor, svg:not(.networking) .networking, svg:not(.softwareEngineering) .softwareEngineering { display:none; }
+  </style>
+  <defs>
+  </defs>
+  <path fill="var(--wall)" d="M0 0h900v354h-900z"/>
+  <path fill="var(--wallshade)" d="M0 0h900v26H0z"/>
+  <path fill="var(--floor)" d="M0 270h900v84H0z"/>
+  <path fill="var(--floorlit)" d="M300 270h360l60 84H240z"/>
+  <path fill="var(--frame)" d="M196 34h262v172h-262z"/>
+  <path fill="var(--sky)" d="M204 42h246v156h-246z"/>
+  <path fill="var(--band)" d="M204 120q120-20 246-6v84H204z"/>
+  <circle cx="250" cy="82" r="17" fill="var(--sun)"/>
+  <path fill="var(--hill)" d="M204 170q70-34 130-20 70-20 116 2v46H204z"/>
+  <path fill="var(--tower)" d="M330 96h22v102h-22zM356 120h26v78h-26zM388 82h24v116h-24zM416 130h26v68h-26zM296 134h28v64h-28z"/>
+  <path fill="var(--lit)" d="M343 102h4v6h-4zM334 115h4v6h-4zM343 115h4v6h-4zM334 128h4v6h-4zM343 141h4v6h-4zM334 154h4v6h-4zM343 154h4v6h-4zM334 167h4v6h-4zM343 180h4v6h-4zM392 88h4v6h-4zM402 101h4v6h-4zM392 114h4v6h-4zM402 114h4v6h-4zM392 127h4v6h-4zM402 140h4v6h-4zM392 153h4v6h-4zM402 153h4v6h-4zM392 166h4v6h-4zM402 179h4v6h-4zM371 126h4v6h-4zM360 139h4v6h-4zM360 152h4v6h-4zM371 152h4v6h-4zM371 165h4v6h-4zM360 178h4v6h-4zM300 140h4v6h-4zM312 140h4v6h-4zM300 153h4v6h-4zM312 153h4v6h-4zM300 166h4v6h-4zM312 166h4v6h-4zM300 179h4v6h-4zM312 179h4v6h-4zM431 136h4v6h-4zM420 149h4v6h-4zM420 162h4v6h-4zM431 162h4v6h-4zM420 175h4v6h-4zM431 175h4v6h-4z"/>
+  <path fill="var(--frame)" d="M324 42h6v156h-6zM190 202h274v9h-274z"/>
+  <path fill="var(--rack)" d="M566 52h74v222h-74z"/>
+  <path fill="var(--racklit)" d="M566 52h6v222h-6z"/>
+  <path fill="var(--rackshade)" d="M577 62h54v16h-54zM577 83h54v16h-54zM577 104h54v16h-54zM577 125h54v16h-54zM577 146h54v16h-54zM577 167h54v16h-54zM577 188h54v16h-54zM577 209h54v16h-54zM577 230h54v16h-54zM577 251h54v16h-54z"/>
+  <path fill="var(--rack)" d="M648 52h74v222h-74z"/>
+  <path fill="var(--racklit)" d="M648 52h6v222h-6z"/>
+  <path fill="var(--rackshade)" d="M659 62h54v16h-54zM659 83h54v16h-54zM659 104h54v16h-54zM659 125h54v16h-54zM659 146h54v16h-54zM659 167h54v16h-54zM659 188h54v16h-54zM659 209h54v16h-54zM659 230h54v16h-54zM659 251h54v16h-54z"/>
+  <path fill="var(--rack)" d="M730 52h74v222h-74z"/>
+  <path fill="var(--racklit)" d="M730 52h6v222h-6z"/>
+  <path fill="var(--rackshade)" d="M741 62h54v16h-54zM741 83h54v16h-54zM741 104h54v16h-54zM741 125h54v16h-54zM741 146h54v16h-54zM741 167h54v16h-54zM741 188h54v16h-54zM741 209h54v16h-54zM741 230h54v16h-54zM741 251h54v16h-54z"/>
+  <path fill="var(--rack)" d="M812 52h74v222h-74z"/>
+  <path fill="var(--racklit)" d="M812 52h6v222h-6z"/>
+  <path fill="var(--rackshade)" d="M823 62h54v16h-54zM823 83h54v16h-54zM823 104h54v16h-54zM823 125h54v16h-54zM823 146h54v16h-54zM823 167h54v16h-54zM823 188h54v16h-54zM823 209h54v16h-54zM823 230h54v16h-54zM823 251h54v16h-54z"/>
+  <path fill="var(--dim)" d="M582 68h4v4h-4zM590 68h4v4h-4zM600 69h26v2h-26zM582 89h4v4h-4zM590 89h4v4h-4zM600 90h26v2h-26zM582 110h4v4h-4zM590 110h4v4h-4zM600 111h26v2h-26zM582 131h4v4h-4zM590 131h4v4h-4zM600 132h26v2h-26zM582 152h4v4h-4zM590 152h4v4h-4zM600 153h26v2h-26zM582 173h4v4h-4zM590 173h4v4h-4zM600 174h26v2h-26zM582 194h4v4h-4zM590 194h4v4h-4zM600 195h26v2h-26zM582 215h4v4h-4zM590 215h4v4h-4zM600 216h26v2h-26zM582 236h4v4h-4zM590 236h4v4h-4zM600 237h26v2h-26zM582 257h4v4h-4zM590 257h4v4h-4zM600 258h26v2h-26zM664 68h4v4h-4zM672 68h4v4h-4zM682 69h26v2h-26zM664 89h4v4h-4zM672 89h4v4h-4zM682 90h26v2h-26zM664 110h4v4h-4zM672 110h4v4h-4zM682 111h26v2h-26zM664 131h4v4h-4zM672 131h4v4h-4zM682 132h26v2h-26zM664 152h4v4h-4zM672 152h4v4h-4zM682 153h26v2h-26zM664 173h4v4h-4zM672 173h4v4h-4zM682 174h26v2h-26zM664 194h4v4h-4zM672 194h4v4h-4zM682 195h26v2h-26zM664 215h4v4h-4zM672 215h4v4h-4zM682 216h26v2h-26zM664 236h4v4h-4zM672 236h4v4h-4zM682 237h26v2h-26zM664 257h4v4h-4zM672 257h4v4h-4zM682 258h26v2h-26zM746 68h4v4h-4zM754 68h4v4h-4zM764 69h26v2h-26zM746 89h4v4h-4zM754 89h4v4h-4zM764 90h26v2h-26zM746 110h4v4h-4zM754 110h4v4h-4zM764 111h26v2h-26zM746 131h4v4h-4zM754 131h4v4h-4zM764 132h26v2h-26zM746 152h4v4h-4zM754 152h4v4h-4zM764 153h26v2h-26zM746 173h4v4h-4zM754 173h4v4h-4zM764 174h26v2h-26zM746 194h4v4h-4zM754 194h4v4h-4zM764 195h26v2h-26zM746 215h4v4h-4zM754 215h4v4h-4zM764 216h26v2h-26zM746 236h4v4h-4zM754 236h4v4h-4zM764 237h26v2h-26zM746 257h4v4h-4zM754 257h4v4h-4zM764 258h26v2h-26zM828 68h4v4h-4zM836 68h4v4h-4zM846 69h26v2h-26zM828 89h4v4h-4zM836 89h4v4h-4zM846 90h26v2h-26zM828 110h4v4h-4zM836 110h4v4h-4zM846 111h26v2h-26zM828 131h4v4h-4zM836 131h4v4h-4zM846 132h26v2h-26zM828 152h4v4h-4zM836 152h4v4h-4zM846 153h26v2h-26zM828 173h4v4h-4zM836 173h4v4h-4zM846 174h26v2h-26zM828 194h4v4h-4zM836 194h4v4h-4zM846 195h26v2h-26zM828 215h4v4h-4zM836 215h4v4h-4zM846 216h26v2h-26zM828 236h4v4h-4zM836 236h4v4h-4zM846 237h26v2h-26zM828 257h4v4h-4zM836 257h4v4h-4zM846 258h26v2h-26z"/>
+  <g class="networking">
+  <path fill="var(--green)" d="M582 68h4v4h-4zM582 89h4v4h-4zM582 131h4v4h-4zM582 152h4v4h-4zM582 173h4v4h-4zM582 215h4v4h-4zM582 236h4v4h-4zM582 257h4v4h-4zM664 68h4v4h-4zM664 110h4v4h-4zM664 131h4v4h-4zM664 152h4v4h-4zM664 194h4v4h-4zM664 215h4v4h-4zM664 236h4v4h-4zM746 89h4v4h-4zM746 110h4v4h-4zM746 131h4v4h-4zM746 173h4v4h-4zM746 194h4v4h-4zM746 215h4v4h-4zM746 257h4v4h-4zM828 68h4v4h-4zM828 89h4v4h-4zM828 110h4v4h-4zM828 152h4v4h-4zM828 173h4v4h-4zM828 194h4v4h-4zM828 236h4v4h-4zM828 257h4v4h-4z"/>
+  <path fill="var(--blue)" d="M590 68h4v4h-4zM590 89h4v4h-4zM590 110h4v4h-4zM590 152h4v4h-4zM590 173h4v4h-4zM590 194h4v4h-4zM590 215h4v4h-4zM590 257h4v4h-4zM672 68h4v4h-4zM672 110h4v4h-4zM672 131h4v4h-4zM672 152h4v4h-4zM672 173h4v4h-4zM672 215h4v4h-4zM672 236h4v4h-4zM672 257h4v4h-4zM754 68h4v4h-4zM754 89h4v4h-4zM754 110h4v4h-4zM754 131h4v4h-4zM754 173h4v4h-4zM754 194h4v4h-4zM754 215h4v4h-4zM754 236h4v4h-4zM836 68h4v4h-4zM836 89h4v4h-4zM836 131h4v4h-4zM836 152h4v4h-4zM836 173h4v4h-4zM836 194h4v4h-4zM836 236h4v4h-4zM836 257h4v4h-4z"/>
+  <path stroke="var(--blue)" stroke-width="4" stroke-linecap="round" d="M602 52q0-34 42-34t44 34M684 52q4-24 42-24t42 24M766 52q0-38 42-38t42 38"/>
+  <path stroke="var(--orange)" stroke-width="4" stroke-linecap="round" d="M590 52q-4-42 60-42 48 0 48 42M780 52q2-28 32-28t30 28"/>
+  </g>
+  <g class="siliconProcessing">
+  <circle cx="508" cy="92" r="34" fill="var(--chip)"/>
+  <circle cx="508" cy="92" r="34" stroke="var(--frame)" stroke-width="5"/>
+  <path fill="var(--chiplit)" d="M480 74q12-22 34-14l-30 48q-10-14-4-34z"/>
+  <path stroke="var(--wall)" stroke-width="1.6" d="M476 82h64m-66 12h68m-64 12h60M490 62v60m12-62v64m12-64v64m12-60v56"/>
+  </g>
+  <path fill="var(--desk)" d="M400 238h344v12h-344z"/>
+  <path fill="var(--desklit)" d="M400 238h344v4h-344z"/>
+  <path fill="var(--deskshade)" d="M414 250h14v78h-14zM716 250h14v78h-14zM640 250h76v46h-76z"/>
+  <path fill="var(--desk)" d="M646 256h64v15h-64zM646 276h64v15h-64z"/>
+  <path fill="var(--dim)" d="M670 262h16v3h-16zM670 282h16v3h-16z"/>
+  <path fill="var(--caseshade)" d="M556 238v-8h72v8z"/>
+  <path fill="var(--case)" d="M532 232V146q0-8 8-8h104q8 0 8 8v86z"/>
+  <path fill="var(--caselit)" d="M532 232V146q0-8 8-8h12v94z"/>
+  <path fill="var(--screen)" d="M546 150h92v62h-92z"/>
+  <path fill="var(--band)" d="M550 154h84v54h-84z"/>
+  <path fill="var(--green)" d="M550 192q30-26 50-12 20-16 34-6v34h-84z"/>
+  <path fill="var(--sun)" d="M612 160h10v10h-10z"/>
+  <path fill="var(--caselit)" d="M562 160h16v4h-16zM558 164h24v4h-24z"/>
+  <circle cx="640" cy="222" r="3" fill="var(--green)"/>
+  <path fill="var(--caselit)" d="M520 238l8-8h90l8 8z"/>
+  <path stroke="var(--caseshade)" stroke-width="2" d="M530 234h86"/>
+  <g class="softwareEngineering">
+  <path fill="var(--caseshade)" d="M462 230h30v8h-30zM472 218h10v14h-10z"/>
+  <path fill="var(--case)" d="M438 166h82v56h-82z"/>
+  <path fill="var(--screen)" d="M443 171h72v46h-72z"/>
+  <path stroke="var(--green)" stroke-width="3" d="M449 179h20m6 0h16m-34 8h26m6 0h12m-44 8h14m6 0h26m-46 8h10"/>
+  <path stroke="var(--orange)" stroke-width="3" d="M497 179h10m-50 24h18m6 0h22"/>
+  <path fill="var(--paper)" d="M686 238v-14h30v14zM690 224v-6h24v6z"/>
+  <path stroke="var(--blue)" stroke-width="2" d="M690 230h22"/>
+  </g>
+  <g class="microprocessor">
+  <path fill="var(--board)" d="M422 228h30v10h-30z"/>
+  <path fill="var(--chip)" d="M428 222h18v8h-18z"/>
+  <path stroke="var(--orange)" stroke-width="2" d="M430 222v-4m5 4v-4m5 4v-4m4 4v-4"/>
+  <path fill="var(--board)" d="M770 330l14-32h80l14 32z"/>
+  <path fill="var(--chip)" d="M800 320l6-16h36l6 16z"/>
+  <path fill="var(--chiplit)" d="M806 304h12l-6 16h-12z"/>
+  <path stroke="var(--orange)" stroke-width="2.4" d="M800 310l-18-2m16 8l-22 0m70-6l18-2m-16 8l22 0m-60-12v-5m10 5v-5m10 5v-5"/>
+  <path fill="var(--orange)" d="M796 325h56l1 3h-58z"/>
+  </g>
+  <path fill="var(--paper)" d="M412 238v-12h10v12z"/>
+  <path stroke="var(--paper)" stroke-width="2" d="M422 229q6 0 0 7"/>
+  <path fill="var(--chair)" d="M560 354v-26h64v26zM546 274q0-14 12-14h68q12 0 12 14v48q0 10-12 10h-68q-12 0-12-10z"/>
+  <path fill="var(--chairlit)" d="M546 274q0-14 12-14h8v72h-8q-12 0-12-10z"/>
+  <path fill="var(--ink)" d="M0 280h110q90 4 150 36 60 24 180 28l460 4v6H0zM44 290l8-60h52l8 60zM76 232q-10-60-52-84 50 6 58 62-2-66 6-108 20 46 8 110 10-50 52-62-38 32-46 84z"/>
+  <path stroke="var(--blue)" stroke-width="3" d="M744 330q-60 24-140 16"/>
+
+</svg>
