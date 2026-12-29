@@ -1,8 +1,10 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
+  import CampIcon from './CampIcon.svelte';
   import { formatCost, formatNamedCost, getMissingCost } from '../utils/gameFormatting.js';
 
   let actions = $derived($gameStore.actions);
+  let atCamp = $derived($gameStore.currentEra === 'paleolithic');
   let resultMessage = $state('');
   // bumps every result so identical messages are still announced
   let resultNumber = $state(0);
@@ -16,6 +18,12 @@
     resultNumber++;
     if (result.failed) {
       resultMessage = `${action.name}: nothing gained.`;
+      return;
+    }
+    if (atCamp) {
+      resultMessage = Object.entries(result)
+        .map(([key, amount]) => `+${amount} ${key === 'cookedMeat' ? 'cooked meat' : amount === 1 ? key.replace(/s$/, '') : key}`)
+        .join(', ');
       return;
     }
     resultMessage = `${action.name}: gained ${formatNamedCost(result)}.`;
@@ -67,11 +75,25 @@
           ></span>
         {/if}
         <span class="action-key" aria-hidden="true">{index + 1}</span>
-        <span class="action-icon" aria-hidden="true">{action.icon}</span>
+        <span class="action-icon" aria-hidden="true">
+          {#if atCamp}
+            <CampIcon name={action.id === 'forage' ? 'sticks' : action.id} />
+          {:else}
+            {action.icon}
+          {/if}
+        </span>
         <span class="action-name">{action.name}</span>
         <span id={`action-state-${action.id}`} class="action-yield" class:text-warning={blocked}>
           {#if blocked}
             Needs {getMissingCost(action.consumes, $gameStore.resources)}
+          {:else if atCamp}
+            {#if action.id === 'forage'}
+              Sticks every time. {Math.round(action.bonusChance.stones.probability * 100)}% chance of stones.
+            {:else if action.id === 'hunt'}
+              Meat, with a chance of bones and fur.
+            {:else}
+              Uses {formatNamedCost(action.consumes).toLowerCase()} to make cooked meat.
+            {/if}
           {:else}
             <span aria-hidden="true">+{formatCost(action.produces)}{#if action.consumes}{' for '}{formatCost(action.consumes)}{/if}</span>
             <span class="sr-only">Makes {formatNamedCost(action.produces)}{#if action.consumes}, uses {formatNamedCost(action.consumes)}{/if}</span>
@@ -83,6 +105,13 @@
       </button>
     {/each}
   </div>
-  <p role="status" aria-live="polite" class="sr-only">{#if resultNumber > 0}Result {resultNumber}: {/if}{resultMessage}</p>
-  <p class="mt-3 text-center text-xs text-ink-muted">Tip: number keys trigger actions.</p>
+  <p role="status" aria-live="polite" class={atCamp ? 'haul' : 'sr-only'}>
+    {#if resultNumber > 0}
+      <span class="sr-only">Result {resultNumber}: </span>
+      {#if atCamp}{'Last haul '}{/if}{resultMessage}
+    {:else if atCamp}
+      Gather by hand or hire workers to gather for you.
+    {/if}
+  </p>
+  {#if !atCamp}<p class="mt-3 text-center text-xs text-ink-muted">Tip: number keys trigger actions.</p>{/if}
 </section>

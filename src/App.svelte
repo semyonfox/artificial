@@ -9,6 +9,7 @@
   import TopBar from './lib/components/TopBar.svelte';
   import Modal from './lib/components/Modal.svelte';
   import Objective from './lib/components/Objective.svelte';
+  import UpgradeTracker from './lib/components/UpgradeTracker.svelte';
   import SaveSettings from './lib/components/SaveSettings.svelte';
   import ResourcePanel from './lib/components/ResourcePanel.svelte';
   import ActionButtons from './lib/components/ActionButtons.svelte';
@@ -31,6 +32,7 @@
   let manager;
   let menu = $state(null);
   let achievementCategory = $state('all');
+  let atCamp = $derived($gameStore.currentEra === 'paleolithic');
   const menuTitles = {
     civilization: 'Civilization',
     production: 'Production planner',
@@ -129,24 +131,32 @@
     </div>
   </div>
 {:else}
-  <div class="max-w-[1400px] mx-auto p-3 sm:p-4">
+  <div class={['max-w-[1400px] mx-auto p-3 sm:p-4', { camp: atCamp }]}>
     <TopBar onOpen={openMenu} />
     <NotificationToast />
 
     <main class="game-layout">
-      <aside class="panel space-y-5 order-2 lg:order-none" aria-label="Goal and stockpile">
+      <section class="panel center-stage lg:col-start-2 lg:row-start-1" aria-labelledby="era-title">
+        {#if atCamp}
+          <div class="valley">
+            <img src="/mammoth-valley.svg" width="900" height="354" alt="" />
+            <h2 id="era-title">{$gameStore.currentEraData.name}</h2>
+          </div>
+        {:else}
+          <h2 id="era-title" class="text-2xl font-bold text-paper text-center">{$gameStore.currentEraData?.name}</h2>
+          <p class="text-sm text-ink-muted text-center mt-1 mb-6 max-w-md mx-auto">{$gameStore.currentEraData?.description}</p>
+        {/if}
+        <ActionButtons />
+        {#if atCamp}<UpgradeTracker />{/if}
+        <EventPanel />
+      </section>
+
+      <aside class="panel space-y-5" aria-label="Goal and stockpile">
         <Objective onObjectives={() => openMenu('achievements', 'lateGame')} />
         <ResourcePanel />
       </aside>
 
-      <section class="panel center-stage order-1 lg:order-none" aria-labelledby="era-title">
-        <h2 id="era-title" class="text-2xl font-bold text-paper text-center">{$gameStore.currentEraData?.name}</h2>
-        <p class="text-sm text-ink-muted text-center mt-1 mb-6 max-w-md mx-auto">{$gameStore.currentEraData?.description}</p>
-        <ActionButtons />
-        <EventPanel />
-      </section>
-
-      <aside class="panel space-y-5 order-3 lg:order-none" aria-label="Store">
+      <aside class="panel space-y-5" aria-label="Store">
         <UpgradeGrid />
         <WorkerPanel />
       </aside>

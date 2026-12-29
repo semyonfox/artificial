@@ -1,5 +1,6 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
+  import CampIcon from './CampIcon.svelte';
   import { config } from '../../../js/core/config.js';
   import { isEraUnlocked } from '../../../js/core/data/eras.js';
   import { formatNumber, formatResourceName, getResourceIcon } from '../utils/gameFormatting.js';
@@ -14,11 +15,7 @@
   );
 
   let hint = $derived.by(() => {
-    const upgrades = $gameStore.upgrades;
-    if ($gameStore.currentEra === 'paleolithic') {
-      if (!upgrades.stoneKnapping) return 'Forage for sticks and stones, then buy Stone Knapping to unlock hunting.';
-      if (!upgrades.fireControl) return 'Hunt for meat and fur, then buy Fire Control to unlock cooking.';
-    }
+    if ($gameStore.currentEra === 'paleolithic' && !$gameStore.upgrades.stoneKnapping) return null;
     const popReq = requirements.find((req) => req.resource === 'population');
     if (!popReq || popReq.complete) return null;
     const growth = config.balance.populationGrowth;
@@ -39,7 +36,12 @@
 {#snippet requirement(req, showCost = false)}
   <div class="flex items-center justify-between gap-2 text-xs">
     <span class="flex items-center gap-1.5 {req.complete ? 'text-success' : 'text-ink-soft'}">
-      <span aria-hidden="true">{getResourceIcon(req.resource, '')}</span>{formatResourceName(req.resource)}
+      {#if $gameStore.currentEra === 'paleolithic'}
+        <CampIcon name={req.resource} />
+      {:else}
+        <span aria-hidden="true">{getResourceIcon(req.resource, '')}</span>
+      {/if}
+      {formatResourceName(req.resource)}
     </span>
     <span class="tabular-nums {req.complete ? 'text-success' : 'text-ink-muted'}">
       {#if req.complete && !showCost}
@@ -74,7 +76,7 @@
     <p class="mt-3 text-xs leading-relaxed text-warning">{hint}</p>
   {/if}
 
-  {#if nextEra}
+  {#if nextEra && (canAdvance || $gameStore.currentEra !== 'paleolithic')}
     <button class="btn w-full mt-3 {canAdvance ? 'btn-primary advance-ready' : 'btn-secondary'}" disabled={!canAdvance} onclick={() => advance()}>
       {canAdvance ? `Advance to ${nextEra.name}` : 'Keep gathering'}
     </button>

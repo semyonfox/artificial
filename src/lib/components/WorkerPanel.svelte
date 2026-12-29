@@ -1,5 +1,6 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
+  import CampIcon from './CampIcon.svelte';
   import { formatCost, formatNamedCost, formatResourceName, getResourceIcon } from '../utils/gameFormatting.js';
 
   let workers = $derived($gameStore.workerViews);
@@ -37,11 +38,17 @@
           aria-label={`Hire ${worker.name}, owned ${worker.count}`}
           onclick={() => gameStore.hireWorker(worker.id)}
         >
-          <span class="worker-icon" aria-hidden="true">{getResourceIcon(Object.keys(worker.produces || {})[0], '👷')}</span>
+          <span class="worker-icon" aria-hidden="true">
+            {#if $gameStore.currentEra === 'paleolithic'}
+              <CampIcon name={Object.keys(worker.produces)[0]} />
+            {:else}
+              {getResourceIcon(Object.keys(worker.produces || {})[0], '👷')}
+            {/if}
+          </span>
           <span class="min-w-0 flex-1">
             <span class="block text-sm font-semibold text-paper">{worker.name}</span>
             <span class="block text-xs tabular-nums {worker.canAfford ? 'text-ink-soft' : 'text-ink-muted'}">
-              {blocked ?? formatCost(worker.cost)}
+              {blocked ?? ($gameStore.currentEra === 'paleolithic' ? formatNamedCost(worker.cost).toLowerCase() : formatCost(worker.cost))}
             </span>
             {#if state}
               <span class="block text-xs {state.tone === 'danger' ? 'text-danger' : 'text-warning'}">{state.text}</span>

@@ -1,6 +1,7 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
   import { getEraProgressPercent } from '../utils/gameFormatting.js';
+  import CampIcon from './CampIcon.svelte';
 
   let { onOpen } = $props();
 
@@ -31,7 +32,7 @@
     <div class="min-w-0">
       <h1 class="text-sm font-bold uppercase tracking-wide text-paper leading-tight">Artificial</h1>
       <p class="text-xs text-ink-muted leading-tight truncate">
-        Era {$gameStore.eraNumber} of {$gameStore.eraCount} · {eraData?.name}
+        Era {$gameStore.eraNumber} of {$gameStore.eraCount}{#if $gameStore.currentEra !== 'paleolithic'} · {eraData?.name}{/if}
       </p>
     </div>
   </div>
@@ -45,7 +46,11 @@
   <nav aria-label="Menus" class="flex flex-wrap gap-1.5 justify-end">
     {#each menu.filter((item) => item.show) as item (item.id)}
       <button class="menu-btn" onclick={() => onOpen(item.id)} aria-label={item.id === 'achievements' ? `Achievements ${item.label}` : item.label}>
-        <span aria-hidden="true">{item.icon}</span>
+        {#if $gameStore.currentEra === 'paleolithic'}
+          <CampIcon name={item.id} />
+        {:else}
+          <span aria-hidden="true">{item.icon}</span>
+        {/if}
         <span class="hidden sm:inline">{item.id === 'production' ? 'Production' : item.label}</span>
         {#if item.dot}<span class="menu-dot" aria-label="needs attention"></span>{/if}
       </button>

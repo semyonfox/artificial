@@ -1,5 +1,6 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
+  import CampIcon from './CampIcon.svelte';
   import { config } from '../../../js/core/config.js';
   import { isEraUnlocked } from '../../../js/core/data/eras.js';
   import {
@@ -55,7 +56,10 @@
 <section aria-labelledby="stock-title">
   <h2 id="stock-title" class="section-label mb-2">Stockpile</h2>
   <div class="flex items-center justify-between gap-2 px-2 py-2 mb-2 rounded-lg bg-surface-2">
-    <span class="flex items-center gap-2 text-sm text-ink-soft"><span aria-hidden="true">👥</span>Population</span>
+    <span class="flex items-center gap-2 text-sm text-ink-soft">
+      {#if $gameStore.currentEra === 'paleolithic'}<CampIcon name="population" />{:else}<span aria-hidden="true">👥</span>{/if}
+      Population
+    </span>
     <span class="text-right leading-tight">
       <span class="block font-bold text-paper tabular-nums">{formatNumber(population.pop)}<span class="text-ink-muted font-normal"> / {formatNumber(population.cap)}</span></span>
       <span class="block text-xs text-ink-muted tabular-nums">{$gameStore.availablePopulation} free</span>
@@ -81,7 +85,11 @@
     {#each entries as res (res.key)}
       <li class="flex items-center justify-between gap-2 px-2 py-1.5">
         <span class="flex items-center gap-2 min-w-0 text-sm text-ink-soft">
-          <span aria-hidden="true" class="w-5 text-center">{res.icon}</span>
+          {#if $gameStore.currentEra === 'paleolithic'}
+            <CampIcon name={res.key} />
+          {:else}
+            <span aria-hidden="true" class="w-5 text-center">{res.icon}</span>
+          {/if}
           <span class="truncate">{res.name}</span>
           {#if res.capped}
             <span class="text-[0.65rem] px-1 rounded bg-warning/20 text-warning" title="Above the soft cap, production is reduced">cap</span>
