@@ -339,5 +339,5 @@ body:has(.camp) { --ground: #0c2021; background: var(--ground); }
   .camp .materials progress { border: 1px solid CanvasText; }
   .camp .materials progress::-webkit-progress-value { background: CanvasText; }
   .camp .materials progress::-moz-progress-bar { background: CanvasText; }
-  .camp .goal-purchase .btn[aria-disabled=true] { border-color: GrayText; color: GrayText; }
+  .camp .action-tile.blocked, .camp .goal-purchase .btn[aria-disabled=true] { border-color: GrayText; color: GrayText; }
 }
