@@ -2,7 +2,7 @@
   import { gameStore } from '../stores/gameStore.js';
   import { scenes } from '../scenes.js';
   import CampIcon from './CampIcon.svelte';
-  import { formatCost, formatNamedCost, formatResourceName, getMissingCost } from '../utils/gameFormatting.js';
+  import { formatCost, formatNamedCost, getMissingCost } from '../utils/gameFormatting.js';
 
   let actions = $derived($gameStore.actions);
   let scene = $derived(scenes[$gameStore.currentEra]);
@@ -23,7 +23,7 @@
     }
     if (scene) {
       resultMessage = Object.entries(result)
-        .map(([key, amount]) => `+${formatNamedCost({ [key]: amount }).toLowerCase()}`)
+        .map(([key, amount]) => `+${named({ [key]: amount })}`)
         .join(', ');
       return;
     }
@@ -33,14 +33,14 @@
     setTimeout(() => (floaters = floaters.filter((floater) => floater.id !== id)), 900);
   }
 
-  function describe({ description, produces, consumes, bonusChance = {} }) {
-    const names = (goods) => Object.keys(goods).map((key) => formatResourceName(key).toLowerCase()).join(' and ');
-    const made = names(produces).replace(/^./, (letter) => letter.toUpperCase());
-    const bonuses = Object.values(bonusChance);
-    if (consumes) return `Uses ${formatNamedCost(consumes).toLowerCase()} to make ${names(produces)}.`;
-    if (bonuses.length > 1) return `${made}, with a chance of ${names(bonusChance)}.`;
-    if (bonuses.length) return `${made} every time. ${Math.round(bonuses[0].probability * 100)}% chance of ${names(bonusChance)}.`;
-    return `${description}.`;
+  const named = (goods) => formatNamedCost(goods).toLowerCase();
+
+  function terms({ consumes, bonuses }) {
+    const unbroken = (goods) => named(goods).replace(/(\d) /g, '$1\u00a0');
+    const chances = bonuses.map(
+      ({ probability, goods }, index) => `${Math.round(probability * 100)}% ${index ? 'of' : 'chance of'} ${unbroken(goods)}`,
+    );
+    return [consumes && `for ${unbroken(consumes)}`, ...chances].filter(Boolean).join(', ');
   }
 
   // timing is fixed when the overlay mounts. snapshots arrive many times a
@@ -98,7 +98,8 @@
           {#if blocked}
             Needs {getMissingCost(action.consumes, $gameStore.resources)}
           {:else if scene}
-            {describe(action)}
+            <span class="action-gain">+{named(action.produces)}</span>
+            {terms(action)}
           {:else}
             <span aria-hidden="true">+{formatCost(action.produces)}{#if action.consumes}{' for '}{formatCost(action.consumes)}{/if}</span>
             <span class="sr-only">Makes {formatNamedCost(action.produces)}{#if action.consumes}, uses {formatNamedCost(action.consumes)}{/if}</span>

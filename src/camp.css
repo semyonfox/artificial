@@ -207,6 +207,7 @@ body:has([data-era="neolithic"] > .camp) { --ground: #142019; }
 .camp .action-tile .action-icon { line-height: 0; font-size: inherit; }
 .camp .action-name { font: 700 1.5rem/1.12 var(--display); margin: 0; color: inherit; }
 .camp .action-yield { font-size: .875rem; line-height: 1.42; color: inherit; }
+.camp .action-gain { display: block; font-size: 1rem; font-weight: 700; }
 .camp .action-tile.cooling { cursor: wait; background: var(--action); }
 .camp .cooldown-sweep { top: auto; height: .3125rem; background: var(--action-ink); opacity: .73; }
 .camp .action-tile.blocked {
