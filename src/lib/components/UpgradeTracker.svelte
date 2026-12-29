@@ -1,7 +1,7 @@
 <script>
   import { tick } from 'svelte';
   import { gameStore } from '../stores/gameStore.js';
-  import { formatNumber, formatResourceName, getMissingCost } from '../utils/gameFormatting.js';
+  import { formatNamedCost, formatNumber, formatResourceName, getMissingCost } from '../utils/gameFormatting.js';
   import CampIcon from './CampIcon.svelte';
 
   let chosen = $state('');
@@ -52,8 +52,17 @@
         </li>
       {/each}
     </ul>
+    <p role="status" class="sr-only">
+      {#if goal.canBuy}
+        {goal.name} is ready to buy
+      {:else if goal.hasRequiredUpgrade}
+        {goal.name} costs {formatNamedCost(goal.adjustedCost).toLowerCase()}
+      {:else}
+        {goal.name} requires {prerequisite.name}
+      {/if}
+    </p>
     <div class="goal-purchase">
-      <span role="status" id="goal-cost">
+      <span id="goal-cost">
         {#if goal.canBuy}
           Ready to buy
         {:else if missing}
