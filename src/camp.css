@@ -152,6 +152,19 @@ body:has([data-era="neolithic"] > .camp) { --ground: #142019; }
   letter-spacing: -.028em;
 }
 
+.camp .scene-title {
+  margin-bottom: .625rem;
+  font: 700 1.5rem/1.2 var(--display);
+  letter-spacing: -.02em;
+  color: var(--color-paper);
+}
+.camp .phone .stage:has(.scene-title) :is(.haul, .haul ~ *, section + section) {
+  padding: .5rem .75rem;
+  border: 0;
+  border-radius: .75rem;
+  background: color-mix(in srgb, var(--color-surface-1) 88%, transparent);
+}
+
 .camp .action-grid {
   max-width: none;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
@@ -249,7 +262,6 @@ body:has([data-era="neolithic"] > .camp) { --ground: #142019; }
 }
 @media (height < 30rem) {
   .camp .action-tile { padding-block: .5rem; }
-  .camp .valley h2 { font-size: 1.75rem; }
 }
 @media (pointer: coarse) {
   .camp .action-key { display: none; }
