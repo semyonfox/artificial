@@ -83,7 +83,7 @@
 .desk + .toasts { left: 1rem; bottom: 1rem; width: 18rem; }
 
 @media (width < 64rem) {
-  .desk main { grid-template: "play stock" minmax(0, 2fr) "play store" minmax(0, 3fr) / minmax(0, 1fr) 19rem; }
+  .desk main { grid-template: "play stock" minmax(0, 1fr) "play store" minmax(0, 1fr) / minmax(0, 1fr) 19rem; }
   .desk .menu-label { display: none; }
 }
 @media (width < 80rem) {

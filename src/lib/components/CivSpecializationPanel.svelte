@@ -39,7 +39,7 @@
   {#if !hasCivContent && eraSpecs.length === 0}
     <div class="py-2">
       <p class="text-xs text-ink-muted leading-tight">
-        🔒 Paths &amp; Specializations: {lockedLine}
+        Paths &amp; Specializations: {lockedLine}
       </p>
     </div>
   {:else}
@@ -83,7 +83,7 @@
           {/each}
         </div>
       {:else if nextCivSpecialization}
-        <p class="text-xs text-ink-muted mt-1">🔒 Civilization path: unlocks in {nextCivSpecialization.name}</p>
+        <p class="text-xs text-ink-muted mt-1">Civilization path: unlocks in {nextCivSpecialization.name}</p>
       {/if}
 
       {#if eraSpecs.length > 0}

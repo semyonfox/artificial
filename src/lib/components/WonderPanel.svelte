@@ -28,7 +28,7 @@
 <div class="space-y-3">
   {#if !hasContent}
     <p class="text-xs text-ink-muted py-2 leading-tight">
-      🔒 Wonders of the World: {lockedLine}
+      Wonders of the World: {lockedLine}
     </p>
   {:else}
     <div>

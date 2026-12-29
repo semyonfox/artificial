@@ -1,4 +1,4 @@
-.camp {
+.camp, .modal {
   color-scheme: dark;
   --display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Liberation Serif", Georgia, serif;
   --color-paper: #edf2e8;
@@ -20,12 +20,29 @@
   color: var(--color-ink);
 }
 
+[data-era="neolithic"] :is(.camp, .modal) {
+  --color-paper: #f1efdc;
+  --color-ink: #f1efdc;
+  --color-ink-soft: #dadcc4;
+  --color-ink-muted: #b3bba0;
+  --color-surface-1: #1f2d24;
+  --color-surface-2: #2b3c30;
+  --color-surface-3: #425544;
+  --color-accent: #eab45f;
+  --action: #e8c063;
+  --action-ink: #29260f;
+  --action-hover: #f8d680;
+  --progress: #a9c174;
+}
+
 body:has(.camp) { --ground: #0c2021; background: var(--ground); }
+body:has([data-era="neolithic"] > .camp) { --ground: #142019; }
 
 @media (prefers-color-scheme: light) {
-  body:has(.camp) { --ground: #f0f1eb; background: var(--ground); }
+  body:has(.camp) { --ground: #f0f1eb; }
+  body:has([data-era="neolithic"] > .camp) { --ground: #f3f0e1; }
 
-  .camp {
+  .camp, .modal {
     color-scheme: light;
     --color-paper: #172f2e;
     --color-ink: #172f2e;
@@ -41,6 +58,21 @@ body:has(.camp) { --ground: #0c2021; background: var(--ground); }
     --action-ink: #fffaf0;
     --action-hover: #0c473f;
     --progress: #357667;
+  }
+
+  [data-era="neolithic"] :is(.camp, .modal) {
+    --color-paper: #2b2e1b;
+    --color-ink: #2b2e1b;
+    --color-ink-soft: #474a33;
+    --color-ink-muted: #62654b;
+    --color-surface-1: #fffdf4;
+    --color-surface-2: #f0eedb;
+    --color-surface-3: #e0dfc5;
+    --color-accent: #8c4a1f;
+    --action: #7f4423;
+    --action-ink: #fff9ec;
+    --action-hover: #6a3619;
+    --progress: #64792f;
   }
 }
 
@@ -144,6 +176,19 @@ body:has(.camp) { --ground: #0c2021; background: var(--ground); }
   justify-items: start;
   text-align: left;
   column-gap: 1rem;
+}
+.camp .phone .action-grid:has(> :nth-child(4)) > .action-tile {
+  display: grid;
+  grid-template: "icon name" auto "yield yield" 1fr / auto minmax(0, 1fr);
+  gap: .25rem .625rem;
+  text-align: left;
+  .action-icon { grid-area: icon; }
+  .action-name { grid-area: name; align-self: center; }
+  .action-yield { grid-area: yield; }
+  .action-icon .camp-icon { width: 2.25rem; height: 2.25rem; }
+}
+@media (width < 64rem) {
+  .camp .desk .action-grid:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .camp .action-tile .action-key {
   color: inherit;

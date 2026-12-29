@@ -1,10 +1,11 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
+  import { scenes } from '../scenes.js';
   import CampIcon from './CampIcon.svelte';
-  import { formatCost, formatNamedCost, getMissingCost } from '../utils/gameFormatting.js';
+  import { formatCost, formatNamedCost, formatResourceName, getMissingCost } from '../utils/gameFormatting.js';
 
   let actions = $derived($gameStore.actions);
-  let atCamp = $derived($gameStore.currentEra === 'paleolithic');
+  let scene = $derived(scenes[$gameStore.currentEra]);
   let resultMessage = $state('');
   // bumps every result so identical messages are still announced
   let resultNumber = $state(0);
@@ -20,9 +21,9 @@
       resultMessage = `${action.name}: nothing gained.`;
       return;
     }
-    if (atCamp) {
+    if (scene) {
       resultMessage = Object.entries(result)
-        .map(([key, amount]) => `+${amount} ${key === 'cookedMeat' ? 'cooked meat' : amount === 1 ? key.replace(/s$/, '') : key}`)
+        .map(([key, amount]) => `+${formatNamedCost({ [key]: amount }).toLowerCase()}`)
         .join(', ');
       return;
     }
@@ -30,6 +31,16 @@
     const id = ++floaterId;
     floaters = [...floaters, { id, actionId: action.id, text: `+${formatCost(result)}` }];
     setTimeout(() => (floaters = floaters.filter((floater) => floater.id !== id)), 900);
+  }
+
+  function describe({ description, produces, consumes, bonusChance = {} }) {
+    const names = (goods) => Object.keys(goods).map((key) => formatResourceName(key).toLowerCase()).join(' and ');
+    const made = names(produces).replace(/^./, (letter) => letter.toUpperCase());
+    const bonuses = Object.values(bonusChance);
+    if (consumes) return `Uses ${formatNamedCost(consumes).toLowerCase()} to make ${names(produces)}.`;
+    if (bonuses.length > 1) return `${made}, with a chance of ${names(bonusChance)}.`;
+    if (bonuses.length) return `${made} every time. ${Math.round(bonuses[0].probability * 100)}% chance of ${names(bonusChance)}.`;
+    return `${description}.`;
   }
 
   // timing is fixed when the overlay mounts. snapshots arrive many times a
@@ -76,8 +87,8 @@
         {/if}
         <span class="action-key" aria-hidden="true">{index + 1}</span>
         <span class="action-icon" aria-hidden="true">
-          {#if atCamp}
-            <CampIcon name={action.id === 'forage' ? 'sticks' : action.id} />
+          {#if scene}
+            <CampIcon name={action.id} />
           {:else}
             {action.icon}
           {/if}
@@ -86,14 +97,8 @@
         <span id={`action-state-${action.id}`} class="action-yield" class:text-warning={blocked}>
           {#if blocked}
             Needs {getMissingCost(action.consumes, $gameStore.resources)}
-          {:else if atCamp}
-            {#if action.id === 'forage'}
-              Sticks every time. {Math.round(action.bonusChance.stones.probability * 100)}% chance of stones.
-            {:else if action.id === 'hunt'}
-              Meat, with a chance of bones and fur.
-            {:else}
-              Uses {formatNamedCost(action.consumes).toLowerCase()} to make cooked meat.
-            {/if}
+          {:else if scene}
+            {describe(action)}
           {:else}
             <span aria-hidden="true">+{formatCost(action.produces)}{#if action.consumes}{' for '}{formatCost(action.consumes)}{/if}</span>
             <span class="sr-only">Makes {formatNamedCost(action.produces)}{#if action.consumes}, uses {formatNamedCost(action.consumes)}{/if}</span>
@@ -105,13 +110,13 @@
       </button>
     {/each}
   </div>
-  <p role="status" aria-live="polite" class={atCamp ? 'haul' : 'sr-only'}>
+  <p role="status" aria-live="polite" class={scene ? 'haul' : 'sr-only'}>
     {#if resultNumber > 0}
       <span class="sr-only">Result {resultNumber}: </span>
-      {#if atCamp}{'Last haul '}{/if}{resultMessage}
-    {:else if atCamp}
+      {#if scene}{'Last haul '}{/if}{resultMessage}
+    {:else if scene}
       Gather by hand or hire workers to gather for you.
     {/if}
   </p>
-  {#if !atCamp}<p class="key-tip mt-3 text-center text-xs text-ink-muted">Tip: number keys trigger actions.</p>{/if}
+  {#if !scene}<p class="key-tip mt-3 text-center text-xs text-ink-muted">Tip: number keys trigger actions.</p>{/if}
 </section>

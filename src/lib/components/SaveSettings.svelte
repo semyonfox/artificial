@@ -39,7 +39,7 @@
   </div>
   <p class="text-sm text-ink-soft mt-2" role="status">{saveMessage}</p>
   {#if exportText}
-    <label class="block text-sm mt-3" for="export-text">Exported save — select and copy</label>
+    <label class="block text-sm mt-3" for="export-text">Exported save, ready to copy</label>
     <textarea id="export-text" readonly value={exportText} class="w-full min-w-0 mt-2 p-2 bg-surface-0 border border-ink/20 rounded-lg" rows="4"></textarea>
     <button class="btn btn-secondary w-full mt-2" onclick={() => downloadText(exportText, 'artificial-save.txt')}>Download exported save</button>
     <button class="btn btn-ghost w-full mt-2" onclick={() => { exportText = ''; focusSaveTools(); }}>Close export</button>

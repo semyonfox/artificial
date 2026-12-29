@@ -1,5 +1,6 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
+  import { scenes } from '../scenes.js';
   import ResourceIcon from './ResourceIcon.svelte';
   import { formatCost, formatNamedCost, formatResourceName } from '../utils/gameFormatting.js';
 
@@ -44,7 +45,7 @@
           <span class="min-w-0 flex-1">
             <span class="block text-sm font-semibold text-paper">{worker.name}</span>
             <span class="block text-xs tabular-nums {worker.canAfford ? 'text-ink-soft' : 'text-ink-muted'}">
-              {blocked ?? ($gameStore.currentEra === 'paleolithic' ? formatNamedCost(worker.cost).toLowerCase() : formatCost(worker.cost))}
+              {blocked ?? (scenes[$gameStore.currentEra] ? formatNamedCost(worker.cost).toLowerCase() : formatCost(worker.cost))}
             </span>
             {#if state}
               <span class="block text-xs {state.tone === 'danger' ? 'text-danger' : 'text-warning'}">{state.text}</span>

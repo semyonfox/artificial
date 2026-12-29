@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 354" fill="none">
+  <title>A farming village beside a river</title>
+  <style>
+    svg {
+      --sky:#cfe2cf; --cloud:#f2f3dc; --sun:#fff7cf; --mist:#f3e6b5;
+      --far:#a3bfa8; --mid:#7fa17f; --near:#5b8262; --slope:#40684f; --line:#94b283;
+      --water:#8cc0bb; --glint:#e9f6e3; --wheat:#e3ae45; --ear:#f8d679; --furrow:#b97e2e;
+      --bank:#2c5140; --ink:#17372e; --wall:#ecd2a0; --wallshade:#c79b63; --thatch:#c08a3e; --straw:#e6bb66; --eave:#855525;
+      --door:#4a2f1f; --glow:#6a4427; --stone:#6f8579; --wool:#f7efd9; --face:#4b392c; --smoke:#f7f6e6;
+    }
+    @media (prefers-color-scheme:dark) {
+      svg {
+        --sky:#22423f; --cloud:#3a605a; --sun:#f7e2ab; --mist:#6d7a55;
+        --far:#33574e; --mid:#294b41; --near:#203f36; --slope:#19352d; --line:#3d6350;
+        --water:#3c706c; --glint:#d9cf97; --wheat:#a97a33; --ear:#d9a851; --furrow:#75511f;
+        --bank:#142d25; --ink:#0d1f1a; --wall:#b98f5b; --wallshade:#7d5a38; --thatch:#7d5a30; --straw:#ad8244; --eave:#4c321b;
+        --door:#ffcf73; --glow:#ffb14d; --stone:#4b655b; --wool:#d6ccaf; --face:#2b211b; --smoke:#8fa596;
+      }
+    }
+  </style>
+  <defs>
+    <g id="hut">
+      <path fill="var(--wall)" d="M-34-2q34 9 68 0v33q-34 10-68 0z"/>
+      <path fill="var(--wallshade)" d="M6 3q16-1 28-5v33q-10 4-22 5z"/>
+      <path stroke="var(--wallshade)" stroke-width="2" d="M-26 3v29m9-28v30m9-29v31"/>
+      <path fill="var(--glow)" d="M-9 36V12q9-9 18 0v24q-9 2-18 0z"/>
+      <path fill="var(--door)" d="M-6 36V14q6-6 12 0v22q-6 1-12 0z"/>
+      <path fill="var(--eave)" d="M-46 5Q-20-22-5-52h10q15 30 41 57-46 14-92 0z"/>
+      <path fill="var(--thatch)" d="M-45 2Q-20-23-4-54h8q16 31 41 56-6 4-10 2l-6 4-7-3-8 5-7-4-7 4-8-4-7 3-7-5-6 3-6-4z"/>
+      <path fill="var(--straw)" d="M-45 2Q-20-23-4-54h7Q-2-22-12 6l-7-3-6 3-6-4-6 3z"/>
+      <path stroke="var(--eave)" stroke-width="1.6" stroke-linecap="round" d="M-29-10l-6 10m17-24l-8 24m16-38l-6 32m12-36l1 34m5-33l8 32m-3-26l14 25M-17-24q17 6 34 0M-29-9q29 9 58 0"/>
+      <path stroke="var(--eave)" stroke-width="3" stroke-linecap="round" d="M-4-52l-6-9m14 9l6-9"/>
+    </g>
+    <g id="ear">
+      <path stroke="var(--furrow)" stroke-width="1.8" d="M0 0q-1-20 1-36"/>
+      <path fill="var(--ear)" d="M1-58q4 5 0 11-4-6 0-11zm-1 12q-6-1-6-7 6 1 6 7zm2 0q6-1 6-7-6 1-6 7zm-2 8q-6-1-6-7 6 1 6 7zm2 0q6-1 6-7-6 1-6 7zm-2 8q-6-1-6-7 6 1 6 7zm2 0q6-1 6-7-6 1-6 7z"/>
+    </g>
+    <g id="ears"><use href="#ear"/><use href="#ear" transform="translate(11 3) rotate(9) scale(.9)"/><use href="#ear" transform="translate(-10 4) rotate(-8) scale(.93)"/><use href="#ear" transform="translate(22 5) rotate(3) scale(1.03)"/></g>
+    <g id="crop"><use href="#ears"/><use href="#ears" x="42" y="2"/><use href="#ears" x="84"/><use href="#ears" x="126" y="3"/></g>
+    <g id="sheep">
+      <path fill="var(--face)" d="M9 24h3v9H9zm6 1h3v8h-3zm15 0h3v8h-3zm-6 0h3v8h-3z"/>
+      <path fill="var(--wool)" d="M7 23q-5-2-3-7 0-5 5-5 2-6 8-4 5-4 9 0 7-1 8 5 5 3 1 8-1 6-7 5-5 3-10 1-6 2-11-3z"/>
+      <path fill="var(--face)" d="M0 17q-1-6 5-7l4 3q0 7-4 8-4 0-5-4z"/>
+    </g>
+    <path id="reed" d="M0 0q-3-22-13-34 14 9 16 28 1-26 8-41 1 20-3 40 6-14 16-20Q14-14 9 0z"/>
+    <path id="tree" d="M-3 0l1-17q-14 1-13-11 0-10 9-11 2-10 11-8 9 0 8 10 9 4 5 13-3 8-13 7l1 17z"/>
+  </defs>
+
+  <path fill="var(--sky)" d="M0 0h900v354H0z"/>
+  <circle cx="368" cy="96" r="70" stroke="var(--cloud)" opacity=".7"/>
+  <circle cx="368" cy="96" r="54" fill="var(--sun)"/>
+  <path fill="var(--cloud)" d="M40 52h88l28-8 52 3 22 7 62 4-40 5H112zm440-22l60-3 38-8 56 5 30 8 72 5-70 5H556zm196 52l48-5 60 4 74 2-60 6H716zM196 96l50-4 46 5-32 5z"/>
+  <path fill="var(--far)" d="M0 128q70-50 150-42 66 6 122 44 64-26 132-12 70-52 152-46 74 6 124 42 60-42 126-36 56 4 94 32v160H0z"/>
+  <path fill="var(--mist)" opacity=".6" d="M0 160q180-34 350-22 160 12 300-6 140-12 250 10v60H0z"/>
+  <path fill="var(--mid)" d="M0 168q98-58 192-44 78 12 128 46 78-26 160-12 88-44 190-30 112-24 230 18v120H0z"/>
+  <path stroke="var(--line)" stroke-width="3" stroke-linecap="round" d="M548 152q70-20 136-10m-152 22q82-22 170-8m-182 20q92-20 204-4m18-28q58-14 134 2m-120 12q58-12 130 2m-118 14q54-12 124 2"/>
+  <g fill="var(--stone)">
+    <path d="M104 126l3-34 9-3 4 37zm26-1l1-31 10-2 3 32zm35 1l2-29 9-1 3 31zm24 5l2-27 8 0 3 29z"/>
+    <path d="M102 92l44-6 2 7-45 7zm60 4l38 4-1 6-38-3z"/>
+  </g>
+  <path fill="var(--near)" d="M0 190q90-40 190-22 96 18 164 30 100-22 190-12 120-34 356-6v110H0z"/>
+  <g fill="var(--near)"><use href="#tree" x="300" y="184"/><use href="#tree" transform="translate(326 190) scale(.8)"/><use href="#tree" transform="translate(866 170) scale(1.25)"/><use href="#tree" transform="translate(838 174)"/></g>
+  <path fill="var(--water)" d="M420 192q60 0 52 12-10 12-66 22-70 12-86 34-12 22 40 40 60 20 90 54H40q-10-80 60-112 80-32 200-38 76-4 120-12z"/>
+  <path fill="var(--glint)" opacity=".75" d="M404 200l44-2-30 7zm-60 18l66-6-40 9-52 4zm-74 22l80-8-44 12-68 4zm-40 26l84-6-34 10-76 4zm30 26l74-2-26 8-66 2z"/>
+  <path fill="var(--slope)" d="M430 226q70-34 190-34 150-8 280 14v148H480q-20-28-64-46-60-26-48-52 10-18 62-30z"/>
+  <path fill="var(--bank)" d="M458 252q92-26 208-20 124 2 234 22v100H500q-14-24-52-44-44-30 10-58z" opacity=".55"/>
+
+  <g stroke="var(--smoke)" stroke-linecap="round" opacity=".75">
+    <path stroke-width="7" d="M622 92q-12-14 2-26t0-28"/><path stroke-width="5" d="M786 118q-10-11 1-21t-2-22"/>
+  </g>
+  <use href="#hut" transform="translate(520 210) scale(.72)"/>
+  <use href="#hut" transform="translate(788 202) scale(1.02)"/>
+  <use href="#hut" transform="translate(708 200) scale(.7)"/>
+  <use href="#hut" transform="translate(622 204) scale(1.5)"/>
+  <path stroke="var(--eave)" stroke-width="3.5" stroke-linecap="round" d="M836 232v22m13-21v23m13-22v24m13-23v25m13-24v25m-56-19l62 5m-62 6l62 6"/>
+  <g>
+    <path fill="var(--eave)" d="M692 244q-7 8-3 18 8 5 18 0 4-10-3-18z"/><path fill="var(--thatch)" d="M692 245q-6 8-3 16 5 3 8 3-3-9 0-20z"/><path fill="var(--straw)" d="M690 253q8 3 16 0v3q-8 3-16 0zM690 242h16v3h-16z"/>
+    <path fill="var(--eave)" d="M716 249q-5 6-2 14 6 4 14 0 3-8-2-14z"/><path fill="var(--thatch)" d="M716 250q-5 6-2 12l6 2q-2-7 0-15z"/>
+  </g>
+  <use href="#sheep" transform="translate(452 236) scale(1.02)"/>
+  <use href="#sheep" transform="translate(500 250) scale(1.18)"/>
+  <use href="#sheep" transform="translate(556 262) scale(-1.05 1.05)"/>
+
+  <path fill="var(--wheat)" d="M560 316q70-38 180-40 90-2 160 8v70H512q12-22 48-38z"/>
+  <path stroke="var(--furrow)" stroke-width="2.5" opacity=".7" d="M578 312q92-30 322-22M560 326q120-32 340-22m-356 38q130-36 356-24"/>
+  <g><use href="#crop" transform="translate(604 316) scale(.62)"/><use href="#crop" transform="translate(712 306) scale(.62)"/><use href="#crop" transform="translate(812 308) scale(.62)"/>
+  <use href="#crop" transform="translate(556 344) scale(.86)"/><use href="#crop" transform="translate(704 338) scale(.86)"/><use href="#crop" transform="translate(848 340) scale(.86)"/></g>
+  <path fill="var(--ink)" d="M0 206q60 0 110 26 72 34 150 42 84 10 150 34 70 24 160 26 170 4 330-2v22H0z"/>
+  <g fill="var(--ink)">
+    <use href="#tree" transform="translate(30 226) scale(3.2)"/><use href="#tree" transform="translate(-6 210) scale(3.9)"/><use href="#tree" transform="translate(92 240) scale(1.9)"/>
+    <use href="#reed" transform="translate(150 256) scale(1.5)"/><use href="#reed" transform="translate(186 268) scale(1.15)"/><use href="#reed" transform="translate(236 276) scale(1.35)"/><use href="#reed" x="330" y="294"/><use href="#reed" transform="translate(392 312) scale(1.2)"/><use href="#reed" x="452" y="330"/>
+  </g>
+  <path stroke="var(--slope)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M214 60q9-2 14 4 4-7 12-8m22 26q7 0 10 4 3-5 8-6m-62 10q5 0 8 4 3-5 8-6"/>
+</svg>

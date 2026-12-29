@@ -5,6 +5,7 @@
   import { GameManager } from '../js/GameManager.js';
   import { downloadText } from './lib/utils/download.js';
   import { telemetry } from './lib/utils/telemetry.js';
+  import { scenes } from './lib/scenes.js';
   import PrivacySettings from './lib/components/PrivacySettings.svelte';
 
   import DesktopLayout from './lib/components/DesktopLayout.svelte';
@@ -28,7 +29,7 @@
   let manager;
   let menu = $state(null);
   let achievementCategory = $state('all');
-  let atCamp = $derived($gameStore.currentEra === 'paleolithic');
+  let scene = $derived(scenes[$gameStore.currentEra]);
   const menuTitles = {
     civilization: 'Civilization',
     production: 'Production planner',
@@ -127,35 +128,37 @@
     </div>
   </div>
 {:else}
-  <div class={{ camp: atCamp }}>
-    {#if roomy.current}
-      <DesktopLayout onOpen={openMenu} />
-    {:else}
-      <PhoneLayout onOpen={openMenu} />
-    {/if}
-    <NotificationToast />
-  </div>
-
-  {#each Object.entries(menuTitles) as [id, title] (id)}
-    <Modal {title} bind:open={() => menu === id, (value) => (menu = value ? id : null)}>
-      {#if id === 'civilization'}
-        <div class="space-y-6">
-          <CivSpecializationPanel />
-          <TradeRoutePanel />
-          <WonderPanel />
-        </div>
-      {:else if id === 'prestige'}
-        <PrestigePanel />
-      {:else if id === 'achievements'}
-        <AchievementGrid initialCategory={achievementCategory} />
-      {:else if id === 'production'}
-        <ProductionPlanner />
-      {:else if id === 'log'}
-        <LogPanel />
+  <div data-era={$gameStore.currentEra}>
+    <div class={{ camp: scene }}>
+      {#if roomy.current}
+        <DesktopLayout onOpen={openMenu} />
       {:else}
-        <SaveSettings />
-        <PrivacySettings />
+        <PhoneLayout onOpen={openMenu} />
       {/if}
-    </Modal>
-  {/each}
+      <NotificationToast />
+    </div>
+
+    {#each Object.entries(menuTitles) as [id, title] (id)}
+      <Modal {title} bind:open={() => menu === id, (value) => (menu = value ? id : null)}>
+        {#if id === 'civilization'}
+          <div class="space-y-6">
+            <CivSpecializationPanel />
+            <TradeRoutePanel />
+            <WonderPanel />
+          </div>
+        {:else if id === 'prestige'}
+          <PrestigePanel />
+        {:else if id === 'achievements'}
+          <AchievementGrid initialCategory={achievementCategory} />
+        {:else if id === 'production'}
+          <ProductionPlanner />
+        {:else if id === 'log'}
+          <LogPanel />
+        {:else}
+          <SaveSettings />
+          <PrivacySettings />
+        {/if}
+      </Modal>
+    {/each}
+  </div>
 {/if}
