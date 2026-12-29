@@ -1,26 +1,21 @@
-<script module>
-  let chosen = $state('');
-</script>
-
 <script>
+  import { choice, pickGoal } from '../stores/goalChoice.svelte.js';
   import { gameStore } from '../stores/gameStore.js';
   import { formatNumber, formatResourceName } from '../utils/gameFormatting.js';
-  import { getGoals, suggestGoal } from '../utils/goal.js';
   import CampIcon from './CampIcon.svelte';
   import ResourceIcon from './ResourceIcon.svelte';
 
-  let goals = $derived(getGoals($gameStore));
-  let goal = $derived(goals.find(({ id }) => id === chosen) ?? suggestGoal(goals));
+  let { goals, goal } = $derived(pickGoal($gameStore));
   let canAdvance = $derived($gameStore.canAdvance);
 
   $effect(() => {
-    if (canAdvance) chosen = '';
+    if (canAdvance) choice.id = '';
   });
 
   // the next goal lands under the pointer, so a double click must not take it too
   function reach(event) {
     if (!goal.ready || event.detail > 1) return;
-    if (goal.id === 'era' ? gameStore.advanceEra() : gameStore.buyUpgrade(goal.id)) chosen = '';
+    if (goal.id === 'era' ? gameStore.advanceEra() : gameStore.buyUpgrade(goal.id)) choice.id = '';
   }
 </script>
 
@@ -29,7 +24,7 @@
     <div class="goal-choice">
       <label id="goal-title" for="goal-picker"><CampIcon name="pin" /> What now?</label>
       <span class="goal-picker">
-        <select id="goal-picker" value={goal.id} onchange={(event) => (chosen = event.currentTarget.value)}>
+        <select id="goal-picker" value={goal.id} onchange={(event) => (choice.id = event.currentTarget.value)}>
           {#each goals as option (option.id)}
             <option value={option.id}>{option.name}</option>
           {/each}

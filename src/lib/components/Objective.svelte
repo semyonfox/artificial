@@ -1,9 +1,9 @@
 <script>
+  import { pickGoal } from '../stores/goalChoice.svelte.js';
   import { gameStore } from '../stores/gameStore.js';
   import ResourceIcon from './ResourceIcon.svelte';
   import { isEraUnlocked } from '../../../js/core/data/eras.js';
   import { formatNumber, formatResourceName } from '../utils/gameFormatting.js';
-  import { getGrowthHint } from '../utils/goal.js';
 
   let { onObjectives } = $props();
   let nextEra = $derived($gameStore.nextEra);
@@ -13,10 +13,10 @@
       $gameStore.prestige?.completedEras.includes('universal'),
   );
 
-  let hint = $derived(getGrowthHint($gameStore));
+  let listed = $derived(nextEra && pickGoal($gameStore).goal?.id !== 'era');
 
   function advance(target) {
-    if (gameStore.advanceEra(target)) document.getElementById('objective-title')?.focus();
+    if (gameStore.advanceEra(target)) document.querySelector('.goal-button')?.focus();
   }
 </script>
 
@@ -36,47 +36,42 @@
   </div>
 {/snippet}
 
-<section aria-labelledby="objective-title">
-  <h2 id="objective-title" tabindex="-1" class="section-label mb-2">
-    {nextEra ? `Next: ${nextEra.name}` : 'Final era reached'}
-  </h2>
-
-  {#if requirements.length > 0}
-    <ul class="space-y-2">
-      {#each requirements as req (req.resource)}
-        {@const pct = Math.min(100, (req.current / req.required) * 100)}
-        <li>
-          {@render requirement(req)}
-          <div class="mini-bar mt-1" aria-hidden="true">
-            <div class="mini-fill {req.complete ? 'bg-success' : 'bg-accent'}" style="width: {pct.toFixed(1)}%"></div>
-          </div>
-        </li>
-      {/each}
-    </ul>
-  {/if}
-
-  {#if hint}
-    <p class="mt-3 text-xs leading-relaxed text-warning">{hint}</p>
-  {/if}
-
-  {#each $gameStore.eraBranches as branch (branch.id)}
-    <section class="mt-4 rounded-lg border border-accent/30 bg-surface-2 p-3" aria-labelledby="branch-{branch.id}">
-      <p class="text-xs text-ink-muted">Optional detour before {nextEra?.name}</p>
-      <h3 id="branch-{branch.id}" class="mt-1 text-sm font-bold text-paper">{branch.name}</h3>
-      <p class="mt-1 text-xs leading-relaxed text-ink-soft">{branch.description}</p>
-      <ul class="mt-3 space-y-1.5">
-        {#each branch.requirements as req (req.resource)}
-          <li>{@render requirement(req, true)}</li>
+{#if listed || $gameStore.eraBranches.length || showPostUniversal}
+  <section aria-label="Next era">
+    {#if listed}
+      <h2 class="section-label mb-2">Next: {nextEra.name}</h2>
+      <ul class="space-y-2">
+        {#each requirements as req (req.resource)}
+          {@const pct = Math.min(100, (req.current / req.required) * 100)}
+          <li>
+            {@render requirement(req)}
+            <div class="mini-bar mt-1" aria-hidden="true">
+              <div class="mini-fill {req.complete ? 'bg-success' : 'bg-accent'}" style="width: {pct.toFixed(1)}%"></div>
+            </div>
+          </li>
         {/each}
       </ul>
-      <button class="btn btn-secondary w-full mt-3" disabled={!branch.canEnter} onclick={() => advance(branch.id)}>
-        Enter the {branch.name}
+    {/if}
+
+    {#each $gameStore.eraBranches as branch (branch.id)}
+      <section class="mt-4 rounded-lg border border-accent/30 bg-surface-2 p-3" aria-labelledby="branch-{branch.id}">
+        <p class="text-xs text-ink-muted">Optional detour before {nextEra?.name}</p>
+        <h3 id="branch-{branch.id}" class="mt-1 text-sm font-bold text-paper">{branch.name}</h3>
+        <p class="mt-1 text-xs leading-relaxed text-ink-soft">{branch.description}</p>
+        <ul class="mt-3 space-y-1.5">
+          {#each branch.requirements as req (req.resource)}
+            <li>{@render requirement(req, true)}</li>
+          {/each}
+        </ul>
+        <button class="btn btn-secondary w-full mt-3" disabled={!branch.canEnter} onclick={() => advance(branch.id)}>
+          Enter the {branch.name}
+        </button>
+      </section>
+    {/each}
+    {#if showPostUniversal}
+      <button class="btn btn-ghost w-full mt-3" onclick={onObjectives}>
+        Post-Universal objectives
       </button>
-    </section>
-  {/each}
-  {#if showPostUniversal}
-    <button class="btn btn-ghost w-full mt-3" onclick={onObjectives}>
-      Post-Universal objectives
-    </button>
-  {/if}
-</section>
+    {/if}
+  </section>
+{/if}

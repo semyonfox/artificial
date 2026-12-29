@@ -17,9 +17,9 @@
       <section class="panel stage" aria-labelledby="era-title"><Stage /></section>
       <div class="panel"><Goal /></div>
     </div>
-    <aside class="panel stock" aria-label="Next era and stockpile">
-      <Objective onObjectives={() => onOpen('achievements', 'lateGame')} />
+    <aside class="panel stock" aria-label="Stockpile and next era">
       <ResourcePanel />
+      <Objective onObjectives={() => onOpen('achievements', 'lateGame')} />
     </aside>
     <aside class="panel store" aria-label="Store">
       <UpgradeGrid />

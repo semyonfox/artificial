@@ -54,9 +54,9 @@
       <UpgradeGrid />
       <WorkerPanel />
     </section>
-    <section class="panel stock" aria-label="Next era and stockpile" hidden={tab !== 'stock'}>
-      <Objective onObjectives={() => onOpen('achievements', 'lateGame')} />
+    <section class="panel stock" aria-label="Stockpile and next era" hidden={tab !== 'stock'}>
       <ResourcePanel />
+      <Objective onObjectives={() => onOpen('achievements', 'lateGame')} />
     </section>
     <section class="panel more" aria-label="More" hidden={tab !== 'more'}>
       {#each menu as item (item.id)}

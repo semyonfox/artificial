@@ -1,11 +1,13 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
   import { formatNumber } from '../utils/gameFormatting.js';
+  import { getGrowthHint } from '../utils/goal.js';
   import { getStock } from '../utils/stock.js';
   import ResourceIcon from './ResourceIcon.svelte';
 
   let stock = $derived(getStock($gameStore));
   let population = $derived($gameStore.populationView);
+  let hint = $derived(getGrowthHint($gameStore));
 </script>
 
 <section aria-labelledby="stock-title">
@@ -19,6 +21,7 @@
       <span class="block font-bold text-paper tabular-nums whitespace-nowrap">{formatNumber(population.pop)}<span class="text-ink-muted font-normal">{' / '}{formatNumber(population.cap)}</span></span>
       <span class="block text-xs text-ink-muted tabular-nums">{$gameStore.availablePopulation} free</span>
     </span>
+    {#if hint}<p class="mt-1 w-full text-xs leading-relaxed text-warning">{hint}</p>{/if}
   </div>
 
   {#if stock.currencies.length}
