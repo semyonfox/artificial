@@ -294,6 +294,16 @@ body:has(.camp) { --ground: #0c2021; background: var(--ground); }
   .camp .goal-purchase .btn { width: 100%; }
   .camp .goal-purchase { justify-content: center; text-align: center; }
 }
+@media (22.5rem <= width < 40rem) {
+  .camp .action-grid:has(> :nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .5rem;
+    .action-tile { padding: .75rem .375rem; }
+    .action-key { top: .25rem; left: .25rem; min-width: 1.25rem; font-size: .75rem; line-height: 1.2rem; }
+    .action-name { font-size: 1.25rem; }
+    .action-yield { font-size: .8125rem; line-height: 1.35; }
+  }
+}
 @media (max-width: 22.5rem) {
   .camp .topbar nav { flex: 1 0 100%; justify-content: space-around; }
   .camp .materials { grid-template-columns: minmax(0, 1fr); }
