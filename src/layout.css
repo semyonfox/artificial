@@ -77,7 +77,7 @@
 @media (height >= 44rem) {
   .desk .era-heading { padding-block: 2rem 1.5rem; }
   .desk .era-heading + section .action-grid { max-width: none; gap: .75rem; }
-  .era-heading + section .action-tile { aspect-ratio: 1; }
+  .era-heading + section .action-tile { width: 100%; aspect-ratio: 1; }
   .desk .era-heading + section .action-icon { font-size: 3.25rem; line-height: 1.2; }
 }
 .desk + .toasts { left: 1rem; bottom: 1rem; width: 18rem; }
