@@ -3,6 +3,7 @@
   import { scenes } from '../scenes.js';
   import ActionButtons from './ActionButtons.svelte';
   import EventPanel from './EventPanel.svelte';
+  import Scene from './Scene.svelte';
 
   let { picture = true } = $props();
   let scene = $derived(scenes[$gameStore.currentEra]);
@@ -12,7 +13,7 @@
   <h2 id="era-title" class="scene-title">{$gameStore.currentEraData.name}</h2>
 {:else if scene}
   <div class="valley">
-    <img src={scene} width="900" height="354" alt="" />
+    <Scene />
     <h2 id="era-title">{$gameStore.currentEraData.name}</h2>
   </div>
 {:else}

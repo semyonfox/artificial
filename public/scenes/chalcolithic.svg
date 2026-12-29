@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 354" fill="none">
+  <title>Clay kilns below a copper cliff</title>
+  <style>
+    svg {
+      --sky:#f3c9a6; --band:#fae0bb; --sun:#fff2cf; --far:#d59a80; --cliff:#b86e55; --face:#d68e68; --cut:#8f4c3f; --vein:#3f9c86; --veinlit:#82cbaa;
+      --slope:#9c5640; --yard:#c98257; --yardlit:#e0a06c; --clay:#c8714a; --claylit:#eda172; --clayshade:#8a4331; --seam:#a3563b; --mouth:#4d211c;
+      --fire:#f27d2c; --flame:#ffc45a; --hot:#fff0b8; --metal:#d9763f; --metallit:#ffc089; --ink:#5b2b2b; --smoke:#fbe9d2; --cloth:#2f7c73; --cloth2:#efd6a5; --skin:#6d3a28; --leaf:#5e7650;
+    }
+    @media (prefers-color-scheme:dark) {
+      svg {
+        --sky:#4a2b3c; --band:#74404a; --sun:#f6c088; --far:#5d3541; --cliff:#4b2a34; --face:#6b3b3c; --cut:#331d28; --vein:#2f8574; --veinlit:#62b89c;
+        --slope:#3c2029; --yard:#58322f; --yardlit:#75443a; --clay:#8c4936; --claylit:#bd6c48; --clayshade:#552a28; --seam:#6b3630; --mouth:#2a1216;
+        --metal:#c9683a; --metallit:#ffb478; --ink:#20111a; --smoke:#a3777c; --cloth:#3a8a7e; --cloth2:#cfae7e; --skin:#4a271f; --leaf:#3c4a3a;
+      }
+    }
+    svg:not(.castCopper) .castCopper, svg:not(.kilnKeeper) .kilnKeeper, svg:not(.copperCaster) .copperCaster { display:none; }
+  </style>
+  <defs>
+    <g id="kiln">
+      <path fill="var(--clay)" d="M-78 2q-6-66 26-108 16-22 32-30h40q16 8 32 30 32 42 26 108-78 14-156 0z"/>
+      <path fill="var(--clayshade)" d="M20-136q16 8 32 30 32 42 26 108-24 5-46 6 16-80-24-144z"/>
+      <path fill="var(--claylit)" d="M-78 2q-6-66 26-108 16-22 32-30h10q-34 34-40 74-6 34-4 70-14-2-24-6z"/>
+      <path stroke="var(--seam)" stroke-width="2" d="M-77-30q36 9 72 9m20 0q34-1 62-9m-141-28q18 6 34 8m62 0q18-1 34-7m-119-27q52 13 106 0m-92-24q38 9 78 0"/>
+      <path fill="var(--seam)" d="M-22-138q22 6 44 0l4-9q-26-7-52 0z"/>
+      <path fill="var(--mouth)" d="M-18-147q18 5 36 0-18-4-36 0z"/>
+      <path fill="var(--claylit)" d="M-38 8v-34q0-34 34-36 36 2 36 36V8h-12v-32q0-24-24-25-22 1-22 25V8z"/>
+      <path fill="var(--mouth)" d="M-26 8v-32q0-24 22-25 24 1 24 25V8q-22 3-46 0z"/>
+      <path fill="var(--fire)" d="M-24 8q-4-22 8-34 0 10 5 12 0-20 13-30-1 14 8 22 3-4 3-9 12 16 5 39-20 3-42 0z"/>
+      <path fill="var(--flame)" d="M-15 8q-3-14 6-21 1 7 4 8 2-12 9-18 0 9 5 14 5 8 1 17-12 2-25 0z"/>
+      <path fill="var(--hot)" d="M-7 8q-2-8 4-12 4 5 5-3 6 7 2 15-5 1-11 0z"/>
+    </g>
+    <g id="pot"><path fill="var(--clayshade)" d="M-9-25q-2 5-6 9-5 14 7 18H8q12-4 7-18-4-4-6-9z"/><path fill="var(--claylit)" d="M-9-25q-2 5-6 9-5 14 7 18-4-13 5-27z"/><path fill="var(--mouth)" d="M-10-26q10-4 20 0-10 4-20 0z"/></g>
+    <g id="person"><path fill="var(--skin)" d="M-7 0l1-20h5L0 0zM3 0l1-20h5L9 0z"/><path fill="var(--cloth)" d="M-9-44q9-5 18 0l3 30q-12 5-24 0z"/><path fill="var(--cloth2)" d="M-10-27l21 0 1 4-23 0zM-8-45q4 14 14 17l3-3q-8-4-9-14z"/><circle cx="0" cy="-52" r="7" fill="var(--skin)"/><path fill="var(--ink)" d="M-7-52q-1-9 8-9 7 1 6 8-7-4-14 1z"/></g>
+    <path id="bush" d="M0 0q-13-3-14-14 7 1 9 6-3-13 3-21 6 8 5 18 4-11 13-12 0 12-7 23z"/>
+    <path id="bar" d="M0 0l5-9h22l6 9z"/>
+  </defs>
+  <path fill="var(--sky)" d="M0 0h900v354H0z"/>
+  <path fill="var(--band)" d="M0 96q200-34 430-20 230 16 470-14v120H0z"/>
+  <circle cx="408" cy="112" r="50" fill="var(--sun)"/>
+  <path fill="var(--far)" d="M0 150l58-10 22-34h94l26 30 66 8 40 18 90-4 22-22h66l28 24 70 2v90H0z"/>
+  <path fill="var(--cliff)" d="M486 214l14-62 26-8 12-52 38-12 16-34 60-10 40 8 28-22 90-6 90 26v190H486z"/>
+  <path fill="var(--face)" d="M538 92l38-12 16-34 60-10-10 40 16 34-24 44 6 60H500l4-54 22-8zm154-48l28-22 50-4-16 36 22 40-20 46 10 74h-70l12-60-18-44z"/>
+  <path fill="var(--cut)" d="M652 36l40 8-2 40 16 44-12 86h-54l-6-60 24-44-16-34zM770 18l40-2-10 50 18 40-14 108h-38l-10-74 20-46-22-40z"/>
+  <path fill="var(--vein)" d="M516 176l30-26 34 4 26-22 40-2 6 12-38 6-22 20-38 0-30 24zM700 98l32-24 26 2 34-22 60 2 48-14v18l-46 16-54 0-36 22-28 0-30 20z"/>
+  <path fill="var(--veinlit)" d="M524 172l24-18 30 4-24 6zm86-32l30-6-14 10zm102-46l24-16 18 2-20 8zm86-32l46 0-38 6z"/>
+  <path fill="var(--slope)" d="M0 214q100-38 230-14 90 20 180 8 120-14 260-2 130 6 230-8v156H0z"/>
+  <path fill="var(--yard)" d="M330 262q110-46 300-44 180 0 270 20v116H300q-20-60 30-92z"/>
+  <path fill="var(--yardlit)" d="M392 268q90-34 250-32 90 2 130 10-70 4-90 14-150-2-190 14-60 8-100-6z"/>
+  <g stroke="var(--smoke)" stroke-linecap="round" opacity=".6"><path stroke-width="11" d="M636 104q-14-20 4-38t0-44"/><path stroke-width="7" d="M618 60q-10-12 0-24"/></g>
+  
+  <use href="#kiln" transform="translate(638 268) scale(1.12)"/>
+  <path fill="var(--flame)" opacity=".5" d="M600 280q34-6 70 0 26 14 36 26-70 14-140 0 10-16 34-26z"/>
+  <g class="copperCaster">
+    <use href="#kiln" transform="translate(806 256) scale(.6)"/>
+    <path stroke="var(--smoke)" stroke-width="7" stroke-linecap="round" opacity=".6" d="M806 166q-10-14 2-26t0-24"/>
+    <use href="#person" transform="translate(752 284) scale(.92)"/>
+    <path stroke="var(--ink)" stroke-width="3" stroke-linecap="round" d="M757 256l24 6"/><path fill="var(--fire)" d="M778 254h14l-3 13h-8z"/><path fill="var(--hot)" d="M778 254h14l-1 3h-12z"/>
+  </g>
+  <g class="kilnKeeper">
+    <use href="#person" transform="translate(538 302) scale(1.06)"/>
+    <path stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" d="M543 270l62 0"/>
+  </g>
+  <use href="#pot" transform="translate(486 278) scale(1.2)"/><use href="#pot" transform="translate(512 288) scale(.95)"/><use href="#pot" transform="translate(462 288) scale(.8)"/>
+  <path fill="var(--mouth)" d="M784 316q8-22 26-24 6-8 16-3 18 4 26 27-34 8-68 0z"/><path fill="var(--clayshade)" d="M794 312q8-14 20-14l-4 8 12-10 6 12-14 4z"/>
+  <g class="castCopper">
+    <path fill="var(--clayshade)" d="M588 326l12-16h108l12 16-6 10H594z"/><path fill="var(--fire)" d="M602 314h26l-3 9h-28zm36 0h26l1 9h-28zm37 0h26l6 9h-30z"/><path fill="var(--hot)" d="M605 315h20l-2 4h-20zm36 0h20l1 4h-21zm37 0h20l3 4h-22z"/>
+    <g fill="var(--metal)"><use href="#bar" x="478" y="326"/><use href="#bar" x="514" y="326"/><use href="#bar" x="496" y="316"/></g>
+    <path fill="var(--metallit)" d="M484 317h21l1 3h-23zm36 0h21l1 3h-23zm-18-10h21l1 3h-23z"/>
+  </g>
+  <g fill="var(--leaf)"><use href="#bush" transform="translate(420 246) scale(1.1)"/><use href="#bush" transform="translate(868 262) scale(1.5)"/><use href="#bush" x="352" y="250"/></g>
+  <path fill="var(--ink)" d="M0 232q70 10 130 34 70 24 160 34 90 8 130 32 200 14 480 4v18H0z"/>
+  <g fill="var(--ink)"><use href="#bush" transform="translate(60 254) scale(2.8)"/><use href="#bush" transform="translate(150 278) scale(2)"/><use href="#bush" transform="translate(16 240) scale(3.4)"/><use href="#bush" transform="translate(262 300) scale(1.4)"/></g>
+</svg>

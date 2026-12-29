@@ -20,6 +20,26 @@
   color: var(--color-ink);
 }
 
+/* later eras share one set of lightness steps, so an era only picks its hues and contrast stays the same */
+[data-era]:not([data-era="paleolithic"], [data-era="neolithic"]) :is(.camp, .modal) {
+  --color-paper: oklch(94% .02 var(--tint));
+  --color-ink: oklch(94% .02 var(--tint));
+  --color-ink-soft: oklch(87% .03 var(--tint));
+  --color-ink-muted: oklch(77% .035 var(--tint));
+  --color-surface-1: oklch(27% .03 var(--tint));
+  --color-surface-2: oklch(33% .035 var(--tint));
+  --color-surface-3: oklch(42% .04 var(--tint));
+  --color-accent: oklch(81% .12 var(--glow));
+  --action: oklch(83% .115 var(--glow));
+  --action-ink: oklch(25% .04 var(--glow));
+  --action-hover: oklch(89% .1 var(--glow));
+  --progress: oklch(74% .1 var(--deep));
+}
+:root:has([data-era="chalcolithic"]) { --tint: 15; --glow: 58; --deep: 175; }
+:root:has([data-era="bronze"]) { --tint: 235; --glow: 78; --deep: 215; }
+:root:has([data-era="iron"]) { --tint: 275; --glow: 48; --deep: 325; }
+:root:has([data-era="classical"]) { --tint: 262; --glow: 90; --deep: 245; }
+
 [data-era="neolithic"] :is(.camp, .modal) {
   --color-paper: #f1efdc;
   --color-ink: #f1efdc;
@@ -36,10 +56,12 @@
 }
 
 body:has(.camp) { --ground: #0c2021; background: var(--ground); }
+body:has([data-era]:not([data-era="paleolithic"], [data-era="neolithic"]) > .camp) { --ground: oklch(22% .03 var(--tint)); }
 body:has([data-era="neolithic"] > .camp) { --ground: #142019; }
 
 @media (prefers-color-scheme: light) {
   body:has(.camp) { --ground: #f0f1eb; }
+  body:has([data-era]:not([data-era="paleolithic"], [data-era="neolithic"]) > .camp) { --ground: oklch(95% .018 var(--tint)); }
   body:has([data-era="neolithic"] > .camp) { --ground: #f3f0e1; }
 
   .camp, .modal {
@@ -58,6 +80,21 @@ body:has([data-era="neolithic"] > .camp) { --ground: #142019; }
     --action-ink: #fffaf0;
     --action-hover: #0c473f;
     --progress: #357667;
+  }
+
+  [data-era]:not([data-era="paleolithic"], [data-era="neolithic"]) :is(.camp, .modal) {
+    --color-paper: oklch(28% .04 var(--tint));
+    --color-ink: oklch(28% .04 var(--tint));
+    --color-ink-soft: oklch(39% .04 var(--tint));
+    --color-ink-muted: oklch(48% .035 var(--tint));
+    --color-surface-1: oklch(99% .006 var(--tint));
+    --color-surface-2: oklch(94.5% .015 var(--tint));
+    --color-surface-3: oklch(89% .025 var(--tint));
+    --color-accent: oklch(48% .11 var(--glow));
+    --action: oklch(42% .09 var(--deep));
+    --action-ink: oklch(98% .012 var(--deep));
+    --action-hover: oklch(36% .085 var(--deep));
+    --progress: oklch(52% .09 var(--deep));
   }
 
   [data-era="neolithic"] :is(.camp, .modal) {
@@ -124,6 +161,7 @@ body:has([data-era="neolithic"] > .camp) { --ground: #142019; }
 .camp .store-row .whitespace-nowrap { white-space: normal; color: var(--color-accent); }
 .camp .worker-count { color: var(--color-ink-soft); }
 .camp .worker-icon { background: transparent; width: 1.75rem; }
+.camp .worker-icon .emoji { font-size: 1.375rem; width: auto; }
 .camp .worker-icon .camp-icon { width: 2rem; height: 2rem; }
 
 .camp .valley {
@@ -217,7 +255,8 @@ body:has([data-era="neolithic"] > .camp) { --ground: #142019; }
 .camp .action-tile:only-child .action-name { grid-area: name; }
 .camp .action-tile:only-child .action-yield { grid-area: yield; }
 .camp .action-icon .camp-icon { width: 3.125rem; height: 3.125rem; }
-.camp .action-tile .action-icon { line-height: 0; font-size: inherit; }
+.camp .action-tile .action-icon { line-height: 1.3; font-size: 2.5rem; }
+.camp .action-icon:has(.camp-icon) { line-height: 0; }
 .camp .action-name { font: 700 1.5rem/1.12 var(--display); margin: 0; color: inherit; }
 .camp .action-yield { font-size: .875rem; line-height: 1.42; color: inherit; }
 .camp .action-gain { display: block; font-size: 1rem; font-weight: 700; }
@@ -251,12 +290,14 @@ body:has([data-era="neolithic"] > .camp) { --ground: #142019; }
   .camp .action-tile { padding: 1rem; }
   .camp .action-tile:only-child { column-gap: .625rem; }
   .camp .action-icon .camp-icon { width: 2.5rem; height: 2.5rem; }
+  .camp .action-tile .action-icon { font-size: 2rem; }
 }
 @media (width < 40rem) {
   .camp .action-grid:has(> :nth-child(3)) {
     .action-tile { padding: .75rem .375rem; }
     .action-key { top: .25rem; left: .25rem; min-width: 1.25rem; font-size: .75rem; line-height: 1.2rem; }
-    .action-name { font-size: 1.25rem; }
+    .action-name { font-size: clamp(.875rem, 4.6vw, 1.25rem); }
+    .action-gain { font-size: clamp(.8125rem, 4.2vw, 1rem); hyphens: auto; overflow-wrap: anywhere; }
     .action-yield { font-size: .8125rem; line-height: 1.35; }
   }
 }
