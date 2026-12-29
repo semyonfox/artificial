@@ -108,7 +108,7 @@
   <p role="status" aria-live="polite" class={atCamp ? 'haul' : 'sr-only'}>
     {#if resultNumber > 0}
       <span class="sr-only">Result {resultNumber}: </span>
-      {#if atCamp}Last haul {/if}{resultMessage}
+      {#if atCamp}{'Last haul '}{/if}{resultMessage}
     {:else if atCamp}
       Gather by hand or hire workers to gather for you.
     {/if}
