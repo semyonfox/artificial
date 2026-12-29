@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 354" fill="none">
+  <title>A star being wrapped in solar panels</title>
+  <style>
+    svg { --sky:#a99bd6; --neb1:#c6acdf; --neb2:#ecc3d8; --dust:#fffaf0; --halo2:#f8d9b8; --halo:#ffc164; --star:#ff9d3b; --core:#ffd877; --core2:#fff1b0; --truss:#6a62a0; --panel:#2f4a8c; --panellit:#5f8ad8; --hull:#8189ae; --hulllit:#e4e8f5; --hullshade:#4c5480; --glow:#ffe28a; --engine:#4fd6e0; --gate:#2c9fb8; --warp:#a86be8; --void:#33245f; --gold:#b9782c; --goldlit:#f0c060; --ink:#2f2756; --limb:#8f7fd0; --crystal:#7a5fc4; --crystallit:#c9b0f2; }
+    @media (prefers-color-scheme:dark) {
+      svg { --sky:#0c0a24; --neb1:#1d1445; --neb2:#361a55; --dust:#e9e2ff; --halo2:#43204a; --halo:#c0572c; --star:#ff8f30; --core:#ffd06a; --core2:#fff1b0; --truss:#4a4a80; --panel:#27407c; --panellit:#5d8ae0; --hull:#4c5380; --hulllit:#8a93bd; --hullshade:#2b3058; --glow:#ffd970; --engine:#62e8f0; --gate:#48c8dc; --warp:#a56bf0; --void:#07051a; --gold:#b87f30; --goldlit:#f0c060; --ink:#05040f; --limb:#5a4aa8; --crystal:#3d2c78; --crystallit:#7a5fc4; }
+    }
+    svg:not(.dysonSwarm) .dysonSwarm, svg:not(.quantumComputing) .quantumComputing, svg:not(.wormholeTheory) .wormholeTheory, svg:not(.antimatterContainment) .antimatterContainment, svg:not(.orbitalFoundry) .orbitalFoundry { display:none; }
+  </style>
+  <defs>
+    <g id="dart"><path fill="var(--engine)" d="M-46-3l-24 5 24 6z"/><path fill="var(--hullshade)" d="M-48 0l22 0 34 26-40-8z"/><path fill="var(--hull)" d="M-50-6q50-10 100 8-50 14-100 8z"/><path fill="var(--hulllit)" d="M-50-6q50-10 100 8-54-4-100 0zM-44-6l10-20 34 22z"/><path fill="var(--glow)" d="M10-2l18 4-20 0z"/></g>
+  </defs>
+  <path fill="var(--sky)" d="M0 0h900v354h-900z"/>
+  <path fill="var(--neb1)" d="M0 60q160-60 300 0 140 50 300-10 160-60 300-10v150q-160 60-320 20-160-30-300 30-140 40-280-10z"/>
+  <path fill="var(--neb2)" d="M0 150q120-50 240-10 120 40 260 0 200-60 400 10v110q-200 50-400 20-140-20-260 30-120 30-240-10z"/>
+  <path fill="var(--dust)" d="M249 161h2v2h-2zM113 208h2v2h-2zM498 85h2v2h-2zM100 40h2v2h-2zM28 211h2v2h-2zM570 154h2v2h-2zM827 36h2v2h-2zM235 272h2v2h-2zM557 190h2v2h-2zM291 94h2v2h-2zM854 60h2v2h-2zM276 115h2v2h-2zM34 139h2v2h-2zM827 145h2v2h-2zM206 90h2v2h-2zM325 154h2v2h-2zM650 196h2v2h-2zM96 178h2v2h-2zM695 204h2v2h-2zM526 133h2v2h-2zM190 132h2v2h-2zM492 149h2v2h-2zM99 286h2v2h-2zM868 159h2v2h-2zM15 155h2v2h-2zM594 165h2v2h-2zM876 266h2v2h-2zM207 217h2v2h-2zM441 153h2v2h-2zM449 237h2v2h-2zM173 125h2v2h-2zM320 138h2v2h-2zM840 28h2v2h-2zM91 29h2v2h-2zM481 149h3v3h-3zM539 279h3v3h-3zM671 247h3v3h-3zM725 181h3v3h-3zM156 106h3v3h-3zM76 217h3v3h-3zM215 231h3v3h-3zM290 100h3v3h-3zM372 229h3v3h-3zM772 170h3v3h-3zM657 107h3v3h-3zM339 57h3v3h-3z"/>
+  <circle cx="640" cy="158" r="104" fill="var(--halo2)"/>
+  <path stroke="var(--truss)" stroke-width="1.6" d="M479 204A168 46 -16 0 1 801 112"/>
+  <path fill="var(--panel)" d="M540 140 546 135 554 136 557 145 550 151 542 150zM701 94 708 89 716 90 718 99 712 104 704 103z"/>
+  <path fill="var(--panellit)" d="M472 183 481 176 492 177 496 190 487 197 476 195zM498 162 506 156 515 157 518 168 511 174 501 173zM592 120 597 115 605 116 607 125 602 130 594 129zM648 104 654 99 661 100 664 109 658 114 650 113zM746 91 753 85 762 86 765 97 758 103 749 102zM776 96 784 89 796 90 799 103 790 110 779 108z"/>
+  <g class="dysonSwarm">
+  <path stroke="var(--truss)" stroke-width="1.6" d="M485 83A172 44 26 0 1 795 233"/>
+  <path fill="var(--panel)" d="M537 69 546 69 551 75 547 84 539 84 533 77zM677 123 684 123 688 129 685 136 678 135 673 130zM780 197 790 198 796 205 791 215 781 214 775 207z"/>
+  <path fill="var(--panellit)" d="M483 68 494 68 502 77 496 88 485 88 477 79zM504 64 514 64 520 72 515 82 505 81 499 74zM580 81 588 81 593 87 589 95 581 94 576 89zM628 100 635 100 640 105 636 112 629 112 625 107zM721 149 728 149 733 155 729 162 722 162 717 156zM756 174 765 175 770 181 766 190 758 189 752 183zM789 215 800 216 808 224 802 236 791 235 784 227z"/>
+  </g>
+  <path fill="var(--halo)" d="M724 158 703 170 710 187 693 194 699 217 676 211 669 228 652 221 640 242 628 221 611 228 604 211 581 217 587 194 570 187 577 170 556 158 577 146 570 129 587 122 581 99 604 105 611 88 628 95 640 74 652 95 669 88 676 105 699 99 693 122 710 129 703 146z"/>
+  <circle cx="640" cy="158" r="61" fill="var(--star)"/>
+  <path fill="var(--core)" d="M590 144q22-34 60-34 24 2 38 18-30-8-52 2-26 8-46 14zM594 174q30 10 54-2 24-8 44-2-10 26-40 34-38 0-58-30z"/>
+  <path stroke="var(--truss)" stroke-width="1.6" d="M479 204A168 46 -16 0 0 801 112"/>
+  <path fill="var(--panel)" d="M788 108 798 100 811 101 815 116 805 124 792 122zM713 168 727 157 745 159 750 178 736 190 719 187zM552 214 565 203 583 205 589 225 575 236 557 234zM465 200 475 192 488 194 492 208 482 216 469 215z"/>
+  <path fill="var(--panellit)" d="M781 125 792 116 807 118 812 134 800 143 785 142zM755 146 767 136 784 138 789 156 776 166 760 164zM661 188 676 176 694 179 700 199 685 211 667 208zM605 204 620 192 638 195 644 215 629 227 611 224zM507 217 520 207 536 209 542 227 529 237 512 235zM477 212 489 203 503 205 508 221 497 230 482 229z"/>
+  <g class="dysonSwarm">
+  <path stroke="var(--truss)" stroke-width="1.6" d="M485 83A172 44 26 0 0 795 233"/>
+  <path fill="var(--panel)" d="M783 227 796 227 804 237 798 250 785 249 777 240zM686 213 702 214 713 227 705 243 689 243 678 230zM545 145 562 146 573 159 564 176 548 175 537 162zM477 79 490 79 498 89 492 102 479 102 471 92z"/>
+  <path fill="var(--panellit)" d="M762 230 776 231 786 242 779 256 764 255 755 245zM729 226 744 226 754 238 747 254 731 253 721 241zM638 195 655 195 666 208 658 226 641 225 630 212zM590 171 607 172 618 185 609 202 592 201 581 189zM510 120 525 121 536 132 528 148 512 148 502 136zM486 97 501 98 510 108 503 123 488 122 479 112z"/>
+  </g>
+  <g class="wormholeTheory">
+  <g transform="translate(392 104) rotate(-14)">
+    <ellipse rx="44" ry="58" fill="var(--void)"/>
+    <path stroke="var(--warp)" stroke-width="5" stroke-linecap="round" d="M-26 30q-14-36 10-60 26-14 36 18 6 34-18 42-22 0-18-28 6-18 18-12 10 12 2 22"/>
+    <ellipse rx="44" ry="58" stroke="var(--gate)" stroke-width="7"/>
+    <path fill="var(--hull)" d="M-52-9h16V9h-16zM36-9h16V9H36zM-8-66H8v16H-8zM-8 50H8v16H-8z"/>
+  </g>
+  </g>
+  <g class="quantumComputing">
+  <g transform="translate(768 62) scale(.9)">
+    <path stroke="var(--gold)" stroke-width="3" d="M0-54v22"/>
+    <path fill="var(--gold)" d="M-34-34h68l-4 9h-60zM-26-8h52l-4 8h-44zM-18 16h36l-3 7h-30zM-9 38H9l-2 7H-7z"/>
+    <path stroke="var(--goldlit)" stroke-width="2.6" d="M-26-25v17m13-17v17m13-17v17m13-17v17m13-17v17M-18 0v16M-6 0v16M6 0v16M18 0v16M-11 23v15M0 23v15m11-15v15"/>
+    <path fill="var(--gate)" d="M-6 48H6v12H-6z"/>
+  </g>
+  </g>
+  <use href="#dart" transform="translate(470 246) scale(1.25)"/>
+  <use href="#dart" transform="translate(540 214) scale(0.55)"/>
+  <use href="#dart" transform="translate(400 216) scale(0.6)"/>
+  <path fill="var(--ink)" d="M0 296q220-34 470-32 240 2 430 38v52H0z"/>
+  <path stroke="var(--limb)" stroke-width="4" d="M0 296q220-34 470-32 240 2 430 38"/>
+  <path fill="var(--glow)" d="M352 293h7v3h-7zM384 293h4v3h-4zM400 292h7v3h-7zM434 290h4v3h-4zM461 291h7v3h-7zM503 295h4v3h-4zM520 294h7v3h-7zM544 296h11v3h-11zM591 291h7v3h-7zM619 293h7v3h-7zM639 292h7v3h-7zM672 292h7v3h-7zM708 290h7v3h-7zM721 297h4v3h-4zM761 295h7v3h-7zM798 291h7v3h-7zM816 296h4v3h-4zM843 290h4v3h-4zM331 310h11v3h-11zM381 310h11v3h-11zM391 316h7v3h-7zM438 311h7v3h-7zM451 309h11v3h-11zM489 314h11v3h-11zM516 315h4v3h-4zM547 315h7v3h-7zM585 308h4v3h-4zM613 315h4v3h-4zM650 314h4v3h-4zM675 311h4v3h-4zM691 312h7v3h-7zM727 316h4v3h-4zM774 311h7v3h-7zM788 310h7v3h-7zM811 313h11v3h-11zM843 314h11v3h-11zM350 326h7v3h-7zM372 327h7v3h-7zM396 328h7v3h-7zM429 333h11v3h-11zM460 332h11v3h-11zM486 330h7v3h-7zM522 333h4v3h-4zM548 329h4v3h-4zM582 328h7v3h-7zM621 326h4v3h-4zM652 333h11v3h-11zM675 332h7v3h-7zM696 326h4v3h-4zM725 326h11v3h-11zM758 327h7v3h-7zM805 332h4v3h-4zM827 326h4v3h-4zM845 331h11v3h-11z"/>
+  <path stroke="var(--limb)" stroke-width="1.6" opacity=".6" d="M330 318q200-30 570 20M430 354q40-50 60-90M640 354q0-40-20-84M800 354q-20-36-50-66"/>
+  <g class="antimatterContainment">
+  <g transform="translate(584 270)">
+    <path fill="var(--hullshade)" d="M-30 36l7-12h46l7 12zM-24-38h48l-6 12h-36z"/>
+    <path fill="var(--void)" d="M-18-26h36v50h-36z"/>
+    <circle r="14" cy="-1" fill="var(--warp)"/>
+    <path fill="var(--core2)" d="M0-14L3-4 13-1 3 2 0 12-3 2-13-1-3-4z"/>
+    <path stroke="var(--gate)" stroke-width="3" d="M-20-26v50m40-50v50"/>
+    <path fill="var(--hulllit)" d="M-30 36l7-12h10l-7 12zM-24-38h12l5 12h-11z"/>
+  </g>
+  </g>
+  <g class="orbitalFoundry">
+  <g transform="translate(748 268)">
+    <path fill="var(--hullshade)" d="M-50-4H50v10H-50z"/>
+    <path fill="var(--hull)" d="M-44-20h20v40h-20zM24-20h20v40H24zM-10-26h20v52h-20z"/>
+    <path fill="var(--hulllit)" d="M-44-20h6v40h-6zM24-20h6v40h-6zM-10-26h6v52h-6z"/>
+    <path fill="var(--star)" d="M-20 6h8v14h-8zM14 6h8v14h-8z"/>
+  </g>
+  </g>
+  <path fill="var(--ink)" d="M0 230l26-30 34-10 40 24 36 40 54 20 70 26 60 40 40 14H0z"/>
+  <path fill="var(--crystal)" d="M40 200l8-54 14-22 12 26 2 56zM92 226l10-34 14-12 8 20 0 44z"/>
+  <path fill="var(--crystallit)" d="M40 200l8-54 14-22-4 78zM92 226l10-34 14-12-6 56z"/>
+
+</svg>

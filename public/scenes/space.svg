@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 354" fill="none">
+  <title>A rocket on a Mars base</title>
+  <style>
+    svg { --sky:#eab08d; --band:#f5cda6; --blush:#fbe3c0; --star:#fff6e4; --earth:#4f9dc4; --land:#a6cf9a; --earthshade:#33739c; --far:#c4745a; --farlit:#de957a; --soil:#c05c40; --soillit:#dc7f58; --crater:#8f3f33; --hull:#e9ecee; --hulllit:#ffffff; --hullshade:#8d9cae; --glass:#bfe6ea; --green:#5a9f66; --red:#d8453a; --solar:#2f4f86; --glow:#ffe08a; --plasma:#ff7ac0; --hot:#fff3d6; --smoke:#fff1de; --ink:#4a2430; }
+    @media (prefers-color-scheme:dark) {
+      svg { --sky:#0d1230; --band:#241d48; --blush:#4b2a55; --star:#fff3d0; --earth:#3b86b4; --land:#7fb487; --earthshade:#1d4a72; --far:#43254a; --farlit:#5d3354; --soil:#5a2c3c; --soillit:#7a3d42; --crater:#35192c; --hull:#9aa3b8; --hulllit:#c9cfdd; --hullshade:#525c78; --glass:#6fb7c4; --green:#4a8a62; --red:#c2413a; --solar:#35589a; --glow:#ffd46a; --plasma:#ff6fbf; --hot:#ffeccb; --smoke:#8c7a94; --ink:#120a1e; }
+    }
+    svg:not(.rocketry) .rocketry, svg:not(.orbitalHab) .orbitalHab, svg:not(.fusionResearch) .fusionResearch, svg:not(.spaceRobotics) .spaceRobotics { display:none; }
+  </style>
+  <defs>
+    <g id="astro"><path fill="var(--hulllit)" d="M-9 0v-16h7V0zM2 0v-16h7V0zM-11-38q11-5 22 0l1 24h-24z"/><path fill="var(--hullshade)" d="M-15-36h5v18h-5z"/><circle cy="-46" r="10" fill="var(--hulllit)"/><path fill="var(--solar)" d="M-3-50q6-4 11 1 1 7-5 9-7-1-6-10z"/><path stroke="var(--hulllit)" stroke-width="5" stroke-linecap="round" d="M9-32l12-12"/><path fill="var(--red)" d="M-9-34h7v4h-7z"/></g>
+  </defs>
+  <path fill="var(--sky)" d="M0 0h900v354h-900z"/>
+  <path fill="var(--band)" d="M0 110q220-30 460-14 220 10 440-14v110H0z"/>
+  <path fill="var(--blush)" d="M0 160q220-24 460-10 230 8 440-12v80H0z"/>
+  <circle cx="60" cy="40" r="1.6" fill="var(--star)"/>
+  <circle cx="140" cy="84" r="1.2" fill="var(--star)"/>
+  <circle cx="210" cy="30" r="2" fill="var(--star)"/>
+  <circle cx="300" cy="60" r="1.4" fill="var(--star)"/>
+  <circle cx="330" cy="24" r="1.2" fill="var(--star)"/>
+  <circle cx="470" cy="30" r="1.8" fill="var(--star)"/>
+  <circle cx="520" cy="74" r="1.2" fill="var(--star)"/>
+  <circle cx="560" cy="22" r="1.4" fill="var(--star)"/>
+  <circle cx="740" cy="24" r="1.4" fill="var(--star)"/>
+  <circle cx="690" cy="60" r="1.2" fill="var(--star)"/>
+  <circle cx="880" cy="60" r="1.6" fill="var(--star)"/>
+  <circle cx="850" cy="24" r="1.2" fill="var(--star)"/>
+  <circle cx="260" cy="110" r="1.2" fill="var(--star)"/>
+  <circle cx="180" cy="130" r="1.4" fill="var(--star)"/>
+  <circle cx="392" cy="72" r="32" fill="var(--earth)"/>
+  <path fill="var(--land)" d="M372 58q10-16 26-14-2 12-10 14-4 14-14 12zM392 82q14-10 24-4-4 16-16 20-10-4-8-16z"/>
+  <path fill="var(--earthshade)" d="M400 41a32 32 0 0 1 0 62q22-28 0-62z"/>
+  <g class="orbitalHab">
+  <g transform="translate(784 66) rotate(-18)">
+  <ellipse rx="58" ry="17" stroke="var(--hullshade)" stroke-width="9"/>
+  <ellipse rx="58" ry="17" stroke="var(--hull)" stroke-width="5"/>
+  <path stroke="var(--hullshade)" stroke-width="3" d="M-56 0H56M0-16v32"/>
+  <path fill="var(--hull)" d="M-8-24H8v48H-8z"/>
+  <path fill="var(--glow)" d="M-4 -16h8v4h-8zM-4 -7h8v4h-8zM-4 2h8v4h-8zM-4 11h8v4h-8z"/>
+  <path fill="var(--solar)" d="M-34 -46h26v14h-26zM8 -46h26v14h-26z"/>
+  <path stroke="var(--hull)" stroke-width="2.5" d="M-8-39H8M0-46v24"/>
+  </g>
+  </g>
+  <path fill="var(--far)" d="M0 226l60-50 40 18 50-52 60 48 40-22 70 52 90-30 60 26 60-50 50 30 50-20 70 40 90-46 60 34 50-26v70H0z"/>
+  <path fill="var(--farlit)" d="M150 142l60 48-30 6-20-20-26 24zM530 166l50 30-26 6-16-14-18 12z"/>
+  <path fill="var(--soil)" d="M0 238q160-30 330-20 180 12 330-2 140-6 240 8v130H0z"/>
+  <path fill="var(--soillit)" d="M330 262q120-32 330-30 140 2 240 14v14q-160-12-300 4-170 14-270-2z"/>
+  <path fill="var(--crater)" d="M352 282q34-14 72 0-34 14-72 0zM820 300q30-12 64 0-30 12-64 0z"/>
+  <path fill="var(--soillit)" d="M352 282q34-14 72 0-36-6-72 0zM820 300q30-12 64 0-32-5-64 0z"/>
+  <path fill="var(--hullshade)" d="M458 262q0-54 52-54t52 54z"/>
+  <path fill="var(--glass)" d="M466 258q2-42 44-42t44 42z"/>
+  <path fill="var(--green)" d="M478 258q-2-20 12-18 6-14 18-4 16-8 18 8 14-2 14 14z"/>
+  <path stroke="var(--hull)" stroke-width="3" d="M466 258q2-42 44-42t44 42M510 216v42M484 224q-8 14-8 34m60-34q8 14 8 34"/>
+  <path fill="var(--hull)" d="M452 258h116v10h-116z"/>
+  <path fill="var(--hullshade)" d="M552 240h34v24h-34z"/>
+  <path fill="var(--hull)" d="M552 240h34v6h-34z"/>
+  <g class="fusionResearch">
+  <path fill="var(--hullshade)" d="M746 262v-30q40-30 80 0v30z"/>
+  <path fill="var(--hull)" d="M746 262v-30q8-8 18-11v41z"/>
+  <ellipse cx="786" cy="222" rx="36" ry="12" stroke="var(--hull)" stroke-width="9"/>
+  <ellipse cx="786" cy="222" rx="36" ry="12" stroke="var(--plasma)" stroke-width="4"/>
+  <circle cx="786" cy="220" r="9" fill="var(--plasma)"/>
+  <circle cx="786" cy="220" r="5" fill="var(--hot)"/>
+  <path stroke="var(--plasma)" stroke-width="3" stroke-linecap="round" d="M786 210v-24"/>
+  <path fill="var(--glow)" d="M774 244h6v9h-6zM784 244h6v9h-6zM794 244h6v9h-6z"/>
+  </g>
+  <path fill="var(--hullshade)" d="M610 268h90v8h-90zM604 276h102l8 10H596z"/>
+  <path stroke="var(--hullshade)" stroke-width="4" d="M600 276V130m-12 146V130m0 12h12m-12 22h12m-12 22h12m-12 22h12m-12 22h12m-12 22h12"/>
+  <path stroke="var(--hullshade)" stroke-width="4" d="M600 160h26m-26 54h26"/>
+  <path fill="var(--hull)" d="M632 252V126q2-46 24-72 22 26 24 72v126z"/>
+  <path fill="var(--hulllit)" d="M632 252V126q2-46 24-72-10 34-10 72v126z"/>
+  <path fill="var(--red)" d="M638 96q6-26 18-42 12 16 18 42zM632 200l-20 44v22l20-14zM680 200l20 44v22l-20-14zM632 176h48v8h-48z"/>
+  <path fill="var(--hullshade)" d="M642 252h28l6 14h-40zM668 84q6 18 6 42v126h6V126q-2-24-12-42z"/>
+  <circle cx="656" cy="124" r="9" fill="var(--glass)"/>
+  <circle cx="656" cy="124" r="9" stroke="var(--hullshade)" stroke-width="3"/>
+  <path fill="var(--red)" d="M653 200h6v64h-6z"/>
+  <g class="rocketry">
+  <path fill="var(--smoke)" d="M590 300q-24-4-20-18 2-14 20-12 6-12 22-8 12-8 22 2h44q10-10 22-2 18-4 22 10 18 0 18 14-2 12-20 14z"/>
+  <path fill="var(--plasma)" d="M640 266h32q2 18-16 38-18-20-16-38z"/>
+  <path fill="var(--hot)" d="M647 266h18q0 12-9 24-9-12-9-24z"/>
+  <path stroke="var(--smoke)" stroke-width="4" stroke-linecap="round" opacity=".5" d="M500 60q40-24 60-44"/>
+  </g>
+  <use href="#astro" transform="translate(560 300) scale(1.05)"/>
+  <g class="spaceRobotics">
+  <g transform="translate(748 312)">
+  <path fill="var(--hull)" d="M-40-20h60l8 12h-74z"/>
+  <path fill="var(--solar)" d="M-44-36l54-4 4 8-56 6z"/>
+  <path stroke="var(--hullshade)" stroke-width="4" d="M10-20l12-30 26 6 10 18"/>
+  <path fill="var(--red)" d="M52-28h12v8H52z"/>
+  <path fill="var(--ink)" d="M-42-2a10 10 0 1 1 20 0 10 10 0 1 1-20 0zm24 0a10 10 0 1 1 20 0 10 10 0 1 1-20 0zm24 0a10 10 0 1 1 20 0 10 10 0 1 1-20 0z"/>
+  <path fill="var(--hull)" d="M-35-2a3 3 0 1 1 6 0 3 3 0 1 1-6 0zm24 0a3 3 0 1 1 6 0 3 3 0 1 1-6 0zm24 0a3 3 0 1 1 6 0 3 3 0 1 1-6 0z"/>
+  <path stroke="var(--hullshade)" stroke-width="3" d="M-22-32v-18"/>
+  <circle cx="-22" cy="-52" r="5" fill="var(--glow)"/>
+  </g>
+  </g>
+  <path fill="var(--ink)" d="M0 262l40-14 50 10 40 26 70 8 60 26 120 12 200 8 320 4v12H0zM-10 270l20-70 34-24 30 30 24 50 12 30zM150 298l14-28 24-8 20 24 6 22z"/>
+
+</svg>

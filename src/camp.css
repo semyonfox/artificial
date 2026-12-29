@@ -43,6 +43,12 @@
 :root:has([data-era="renaissance"]) { --tint: 20; --glow: 75; --deep: 195; }
 :root:has([data-era="enlightenment"]) { --tint: 295; --glow: 85; --deep: 290; }
 :root:has([data-era="industrial"]) { --tint: 55; --glow: 70; --deep: 165; }
+:root:has([data-era="electric"]) { --tint: 200; --glow: 88; --deep: 190; }
+:root:has([data-era="atomic"]) { --tint: 195; --glow: 75; --deep: 28; }
+:root:has([data-era="information"]) { --tint: 250; --glow: 62; --deep: 255; }
+:root:has([data-era="space"]) { --tint: 320; --glow: 45; --deep: 30; }
+:root:has([data-era="galactic"]) { --tint: 300; --glow: 72; --deep: 300; }
+:root:has([data-era="universal"]) { --tint: 185; --glow: 350; --deep: 320; }
 
 [data-era="neolithic"] :is(.camp, .modal) {
   --color-paper: #f1efdc;
@@ -241,6 +247,7 @@ body:has([data-era="neolithic"] > .camp) { --ground: #142019; }
   .action-name { grid-area: name; align-self: center; }
   .action-yield { grid-area: yield; }
   .action-icon .camp-icon { width: 2.25rem; height: 2.25rem; }
+  .action-icon:not(:has(.camp-icon)) { font-size: 1.625rem; }
 }
 @media (height < 30rem) and (width >= 40rem) {
   .camp .phone .action-grid:has(> :nth-child(4)) .action-name { font-size: 1.125rem; }
