@@ -12,8 +12,12 @@ export class OfflineManager {
     }
   }
 
-  recordLastActive() {
-    this.persistence.writeLastActive(Date.now());
+  recordLastActive(now = Date.now()) {
+    try {
+      this.persistence.writeLastActive(now);
+    } catch (error) {
+      console.error("Failed to record last active time:", error);
+    }
   }
 
   splitOfflineDuration(offlineMs, offlineCfg) {
@@ -30,20 +34,20 @@ export class OfflineManager {
     const now = Date.now();
     const savedLastActive = this.persistence.readLastActive();
     if (!savedLastActive) {
-      this.persistence.writeLastActive(now);
+      this.recordLastActive(now);
       return null;
     }
 
     const lastActive = Number(savedLastActive);
     if (!Number.isFinite(lastActive) || lastActive <= 0 || lastActive > now) {
-      this.persistence.writeLastActive(now);
+      this.recordLastActive(now);
       return null;
     }
 
     const savedAt = this.gameState.data.lastSave || lastActive;
     const productionStart = Math.max(lastActive, savedAt);
     const offlineMs = now - productionStart;
-    this.persistence.writeLastActive(now);
+    this.recordLastActive(now);
     const eventManager = gameManager.systems?.eventManager;
     // a close timestamp can be newer than the save that supplied the event timers
     eventManager?.advanceTime(productionStart - savedAt);
