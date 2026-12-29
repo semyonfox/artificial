@@ -2,12 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  formatCost,
   formatNumber,
   formatResourceName,
   getEraProgressPercent,
   getRelevantResources,
-  getResourceIcon,
 } from '../src/lib/utils/gameFormatting.js';
 
 test('formatNumber abbreviates thousands and millions', () => {
@@ -21,11 +19,6 @@ test('formatNumber abbreviates thousands and millions', () => {
 test('formatResourceName converts camel-case resource keys into labels', () => {
   assert.equal(formatResourceName('cookedMeat'), 'Cooked Meat');
   assert.equal(formatResourceName('stone'), 'Stone');
-});
-
-test('formatCost renders configured resource icons with fallbacks', () => {
-  assert.equal(formatCost({ cookedMeat: 2, unknownThing: 3 }), '2 🍖, 3 unknownThing');
-  assert.equal(getResourceIcon('missingResource', 'fallback-icon'), 'fallback-icon');
 });
 
 test('getRelevantResources accumulates resources through the current era', () => {

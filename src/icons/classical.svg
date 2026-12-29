@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="engineering" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M14 44L32 5M38 44L32 5M18 36h18" fill="none" stroke="#50321f" stroke-width="5.5"/>
+    <path d="M14 44L32 5M38 44L32 5M18 36h18" fill="none" stroke="#d29550" stroke-width="2.4"/>
+    <path d="M32 6Q14 8 10 20" fill="none" stroke="#8a5526" stroke-width="1.8"/>
+    <path d="M3 20h15v11H3z" fill="#efe6d2"/>
+    <path d="M5 22h11v3H5z" fill="#fffaf0" stroke="none"/><circle cx="27" cy="32" r="5" fill="#c98946"/><circle cx="32" cy="6" r="3" fill="#f2c352"/>
+  </symbol>
+  <symbol id="aqueducts" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M2 12h44v31h-6V32q-5-7-10 0v11h-5V32q-5-7-10 0v11H9V32q-3-5-7 0z" fill="#e5cfa0"/>
+    <path d="M2 7h44v6H2z" fill="#4fa3c7"/>
+    <path d="M4 8h24v2H4z" fill="#c4ebf5" stroke="none"/>
+    <path d="M2 21h44M8 13v8m10-8v8m10-8v8m10-8v8" fill="none" stroke="#a88a56" stroke-width="1.6"/>
+  </symbol>
+  <symbol id="philosophy" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M4 27q14-3 20 2 9 0 18-9 4 1 3 5-6 14-18 15H15Q5 38 4 27z" fill="#c8713c"/>
+    <path d="M8 29q9-1 14 3l-4 4q-8-1-10-7z" fill="#f0b27b" stroke="none"/>
+    <path d="M15 40h13l3 5H12z" fill="#a9552e"/><g transform="translate(24.5 0) scale(.48)"><g transform="translate(0 0) scale(1)"><path d="M22 4q13 5 10 17l6-6c12 21-4 29-15 29C9 44 2 30 12 17l3 6Q24 14 22 4z" fill="#df692b" stroke="#743622" stroke-width="2"/>
+    <path d="M25 14q-1 9-8 15c-10 14 19 19 17 2l-1-5-5 5z" fill="#ffc65d"/>
+    <path d="M24 28c6 7 7 12 0 13-6-1-4-6 0-13z" fill="#fff3c9"/></g></g><path d="M5 28q-4-8 5-6" fill="none" stroke="#50321f" stroke-width="3"/>
+  </symbol>
+  <symbol id="mathematics" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M4 43V14l29 29z" fill="#d99a3e"/>
+    <path d="M11 36v-7l7 7z" fill="#f7ecd0"/>
+    <path d="M27 8L15 40M29 8l13 32" fill="none" stroke="#263b40" stroke-width="5"/>
+    <path d="M27 8L15 40M29 8l13 32" fill="none" stroke="#c5d3d6" stroke-width="2.2"/><circle cx="28" cy="8" r="5" fill="#f2c352"/>
+    <path d="M20 27q9 5 17 0" fill="none" stroke="#ad4f35" stroke-width="2.2"/>
+  </symbol>
+  <symbol id="medicine" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 5v40" fill="none" stroke="#50321f" stroke-width="6"/>
+    <path d="M24 5v40" fill="none" stroke="#d29550" stroke-width="2.8"/>
+    <path d="M20 43q11-3 9-8-2-3-9-5-5-4 0-8 9-3 9-6 0-5-8-4" fill="none" stroke="#1f5a4a" stroke-width="6.5"/>
+    <path d="M20 43q11-3 9-8-2-3-9-5-5-4 0-8 9-3 9-6 0-5-8-4" fill="none" stroke="#63b98f" stroke-width="3.2"/><circle cx="18" cy="12" r="4" fill="#63b98f"/><circle cx="17" cy="11" r="1.1" fill="#50321f" stroke="none"/><circle cx="24" cy="5" r="3.5" fill="#f2c352"/>
+  </symbol>
+  <symbol id="art" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M7 7q17 7 34 0 3 21-5 31-5 6-12 6t-12-6Q4 28 7 7z" fill="#f4ead2"/>
+    <path d="M10 11q7 3 13 3v27q-6 0-10-6-5-9-3-24z" fill="#fffaf0" stroke="none"/>
+    <path d="M12 19q5-4 9 1-4 4-9-1zm15 1q4-5 9-1-5 5-9 1zM14 29q10 5 20 0-2 11-10 11t-10-11z" fill="#7c3b20"/>
+    <path d="M7 9Q3 5 3 14m38-5q4-4 4 5" fill="none" stroke="#ad4f35" stroke-width="3"/>
+  </symbol>
+  <symbol id="classical-study" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(8 0) scale(0.833)" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M10 8h26v32H10z" fill="#f3dcae"/>
+    <path d="M6 5h34q4 0 4 4t-4 4H6q4-4 0-8zm36 30H8q-4 0-4 4t4 4h34q-4-4 0-8z" fill="#dcb87a"/>
+    <path d="M15 19h7m4 0h6M15 25h11m4 0h2M15 31h4m4 0h9" fill="none" stroke="#6b3019" stroke-width="2.4"/></g>
+    <path d="M2 24h22v18H2z" fill="#c98946"/>
+    <path d="M5 27h16v12H5z" fill="#54443a"/>
+    <path d="M8 31h9m-9 4h6" fill="none" stroke="#f3dcae" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="classical-build" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M4 19L24 5l20 14z" fill="#f4ead2"/>
+    <path d="M6 19h36v4H6zm-2 20h40v5H4z" fill="#e5cfa0"/>
+    <path d="M9 23h6v16H9zm12 0h6v16h-6zm12 0h6v16h-6z" fill="#fffaf0"/><circle cx="24" cy="14" r="3" fill="#d99a3e"/>
+  </symbol>
+  <symbol id="classical-heal" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M7 20h34q-2 20-17 20T7 20z" fill="#e9e0cd"/>
+    <path d="M11 23h9q0 9 5 14-11-1-14-14z" fill="#fffaf0" stroke="none"/><ellipse cx="24" cy="20" rx="17" ry="5" fill="#63b98f"/>
+    <path d="M27 20L40 4l5 4-12 14z" fill="#cfc4ab"/>
+    <path d="M17 40h14l2 4H15z" fill="#cdbf9f"/>
+    <path d="M10 17Q8 7 18 6q3 9-8 11zm9 1q2-8 9-7 0 7-9 7z" fill="#5aa578"/>
+  </symbol>
+  <symbol id="silk" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M9 19h30v18q-4 6-8 1-4 6-8 1-4 6-8 0-4 3-6 0z" fill="#c9568f"/>
+    <path d="M11 21h9v15q-4 3-7 0l-2-1z" fill="#f2a5c8" stroke="none"/>
+    <path d="M23 24v13m8-13v13" fill="none" stroke="#8a2f5e" stroke-width="1.6"/>
+    <path d="M8 7h32v13H8z" fill="#e07fb0"/>
+    <path d="M10 9h28v3H10z" fill="#fbd3e5" stroke="none"/><ellipse cx="8" cy="13.5" rx="4" ry="6.5" fill="#fbeccb"/><circle cx="8" cy="13.5" r="1.6" fill="#8a5526" stroke="none"/>
+    <path d="M40 13.5h5" fill="none" stroke="#50321f" stroke-width="3.5"/>
+  </symbol>
+</svg>

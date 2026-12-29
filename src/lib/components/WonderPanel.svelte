@@ -1,11 +1,12 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
+  import CampIcon from './CampIcon.svelte';
   import {
     formatNamedCost,
     formatCivName,
     formatEraName,
     getPurchaseButtonClasses,
-    getResourceIcon,
+    formatResourceName,
   } from '../utils/gameFormatting.js';
 
   let availableWonders = $derived($gameStore.availableWonders);
@@ -74,7 +75,7 @@
                 <span class="font-semibold">Bonuses:</span>
                 {#each Object.entries(wonder.bonuses || {}) as [resource, mult]}
                   <span class="inline-block bg-paper/10 rounded px-1 mr-1">
-                    {getResourceIcon(resource)} ×{mult}
+                    <CampIcon name={resource} /> {formatResourceName(resource)} ×{mult}
                   </span>
                 {/each}
               </div>

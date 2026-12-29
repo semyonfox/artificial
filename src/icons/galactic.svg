@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="antimatter" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M11 10h26v28H11z" fill="#3a2f66"/><circle cx="24" cy="24" r="9" fill="#c07bff"/><circle cx="24" cy="24" r="4" fill="#fff"/>
+    <path d="M13 17q11-8 22 0M13 31q11 8 22 0" fill="none" stroke="#8fe3f0" stroke-width="2"/>
+    <path d="M7 3h34v8H7zm0 34h34v8H7z" fill="#8f9bb0"/>
+    <path d="M11 6h16M11 40h16" fill="none" stroke="#e6ecf5" stroke-width="2"/>
+    <path d="M12 12v24M36 12v24" fill="none" stroke="#a9cdf0" stroke-width="2"/>
+  </symbol>
+  <symbol id="darkMatter" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="24" cy="24" r="20" fill="#2b2350"/>
+    <path d="M24 24q9-3 7 5-4 8-13 4-10-7-3-17 10-9 21 0 6 7 3 15" fill="none" stroke="#8f6fd6" stroke-width="3.2"/><circle cx="24" cy="24" r="5" fill="#0f0b22" stroke="none"/><circle cx="12" cy="12" r="1.8" fill="#fff3b8" stroke="none"/><circle cx="37" cy="34" r="1.8" fill="#fff3b8" stroke="none"/><circle cx="30" cy="10" r="1.3" fill="#fff" stroke="none"/><circle cx="13" cy="34" r="1.3" fill="#fff" stroke="none"/>
+  </symbol>
+  <symbol id="wormholes" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="24" cy="24" r="20" fill="#8f9bb0"/><circle cx="24" cy="24" r="15" fill="#2d1f5c"/>
+    <path d="M24 24q4-2 4 2-2 5-7 2-5-5 0-10 8-5 13 3 3 9-5 15" fill="none" stroke="#b97bff" stroke-width="3"/>
+    <path d="M8 17q4-9 13-11" fill="none" stroke="#e6ecf5" stroke-width="2.2"/>
+    <path d="M20 1h8v6h-8zm0 40h8v6h-8zM1 20h6v8H1zm40 0h6v8h-6z" fill="#4fc3c9"/>
+  </symbol>
+  <symbol id="dysonSpheres" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="24" cy="24" r="12" fill="#ffb83d"/>
+    <path d="M16 22q2-8 10-7-3 7-10 7z" fill="#fff0b5" stroke="none"/><g transform="rotate(-22 24 24)"><path d="M1 20h8v7h-8z" fill="#4a78c9"/>
+    <path d="M10 30h8v7h-8z" fill="#4a78c9"/>
+    <path d="M20 34h8v7h-8z" fill="#4a78c9"/>
+    <path d="M30 30h8v7h-8z" fill="#4a78c9"/>
+    <path d="M39 20h8v7h-8z" fill="#4a78c9"/>
+    <path d="M29 8h8v7h-8z" fill="#4a78c9"/>
+    <path d="M11 8h8v7h-8z" fill="#4a78c9"/></g><path d="M6 15l3 2M42 33l-3-2" fill="none" stroke="#ffe08a" stroke-width="2.2"/>
+  </symbol>
+  <symbol id="quantumComputers" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M7 3h34v5H7zm3 10h28v4H10zm4 10h20v4H14z" fill="#f2c352"/>
+    <path d="M12 8v5m8-5v5m8-5v5m8-5v5M16 17v6m8-6v6m8-6v6M20 27v6m8-6v6" fill="none" stroke="#50321f" stroke-width="3.5"/>
+    <path d="M12 8v5m8-5v5m8-5v5m8-5v5M16 17v6m8-6v6m8-6v6M20 27v6m8-6v6" fill="none" stroke="#dc8449" stroke-width="1.5"/>
+    <path d="M17 33h14v11H17z" fill="#6a56b8"/>
+    <path d="M21 36h6v5h-6z" fill="#a7f0f5" stroke="none"/>
+    <path d="M10 5h14" fill="none" stroke="#fff3b8" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="galactic-harvest" viewBox="0 0 48 48"><use href="#dysonSpheres" width="48" height="48"/></symbol>
+  <symbol id="galactic-compute" viewBox="0 0 48 48"><use href="#quantumComputers" width="48" height="48"/></symbol>
+  <symbol id="galactic-contain" viewBox="0 0 48 48"><use href="#antimatter" width="48" height="48"/></symbol>
+  <symbol id="galactic-foldSpace" viewBox="0 0 48 48"><use href="#wormholes" width="48" height="48"/></symbol>
+</svg>

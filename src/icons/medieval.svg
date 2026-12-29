@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="agriculture" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M2 34q22-9 44 0v10H2z" fill="#8a5526"/>
+    <path d="M6 40q18-7 36 0M14 44q10-3 20 0" fill="none" stroke="#c98946" stroke-width="2"/>
+    <path d="M24 33V17" fill="none" stroke="#2f6b3f" stroke-width="3.5"/>
+    <path d="M24 21Q7 22 7 7q17-1 17 14zm0-3Q24 3 41 4q1 15-17 14z" fill="#76b65a"/>
+    <path d="M12 11q7 2 10 8m14-11q-8 2-10 8" fill="none" stroke="#d3eda5" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="mills" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M16 20h16l5 24H11z" fill="#efe0c0"/>
+    <path d="M14 21q10-14 20 0z" fill="#ad4f35"/>
+    <path d="M20 44V34q4-5 8 0v10z" fill="#6b3f22"/><g transform="rotate(20 24 19)"><g transform="rotate(0 24 19)"><path d="M24 19V1h8v13h-8" fill="#fbeccb"/>
+    <path d="M28 2v11m-4-6h7" fill="none" stroke="#50321f" stroke-width="1"/></g><g transform="rotate(90 24 19)"><path d="M24 19V1h8v13h-8" fill="#fbeccb"/>
+    <path d="M28 2v11m-4-6h7" fill="none" stroke="#50321f" stroke-width="1"/></g><g transform="rotate(180 24 19)"><path d="M24 19V1h8v13h-8" fill="#fbeccb"/>
+    <path d="M28 2v11m-4-6h7" fill="none" stroke="#50321f" stroke-width="1"/></g><g transform="rotate(270 24 19)"><path d="M24 19V1h8v13h-8" fill="#fbeccb"/>
+    <path d="M28 2v11m-4-6h7" fill="none" stroke="#50321f" stroke-width="1"/></g></g><circle cx="24" cy="19" r="3" fill="#d29550"/>
+  </symbol>
+  <symbol id="guilds" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M4 6h40" fill="none" stroke="#50321f" stroke-width="5"/>
+    <path d="M5 6h38" fill="none" stroke="#8598a0" stroke-width="2"/>
+    <path d="M13 7v5m22-5v5" fill="none" stroke="#50321f" stroke-width="2"/>
+    <path d="M7 11h34v16q-2 13-17 18Q9 40 7 27z" fill="#ad4f35"/>
+    <path d="M10 14h14v28Q12 37 10 26z" fill="#cf6a4a" stroke="none"/>
+    <path d="M16 35l15-17" fill="none" stroke="#50321f" stroke-width="5"/>
+    <path d="M16 35l15-17" fill="none" stroke="#f0bd7a" stroke-width="2.2"/>
+    <path d="M24 15l5-4 9 9-4 5z" fill="#e3ebe8"/>
+  </symbol>
+  <symbol id="manuscripts" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M2 12q12-5 22 1 10-6 22-1v28q-12-4-22 2-10-6-22-2z" fill="#8b3b2c"/>
+    <path d="M5 9q11-4 19 3 8-7 19-3v27q-11-3-19 3-8-6-19-3z" fill="#fbeccb"/>
+    <path d="M24 12v27" fill="none" stroke="#50321f" stroke-width="1.8"/>
+    <path d="M8 14h7v7H8z" fill="#4a86a8" stroke="none"/>
+    <path d="M10 16h3v3h-3z" fill="#f2c352" stroke="none"/>
+    <path d="M18 16l2 1M18 20h2M9 25q6-1 11 2M9 30q6-1 11 2m8-15q6-3 11-2m-11 7q6-3 11-2m-11 7q6-3 11-2" fill="none" stroke="#8a5526" stroke-width="1.7"/>
+    <path d="M32 34h5v10l-2.5-3-2.5 3z" fill="#c84a3a"/>
+  </symbol>
+  <symbol id="religion" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M8 45V20Q10 8 24 3q14 5 16 17v25z" fill="#a9b4b0"/>
+    <path d="M13 42V21q2-9 11-13 9 4 11 13v21z" fill="#3a6f9e"/>
+    <path d="M14 22q1-8 9-12v12zM25 32h9v9h-9z" fill="#c84a3a" stroke="none"/>
+    <path d="M25 10q8 4 9 12h-9zM14 32h9v9h-9z" fill="#f2c352" stroke="none"/>
+    <path d="M24 8v34M13 22h22M13 32h22" fill="none" stroke="#263b40" stroke-width="2.2"/><circle cx="24" cy="25" r="5" fill="#f7ecd0"/>
+  </symbol>
+  <symbol id="medieval-plow" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M1 38q22-7 46 0v7H1z" fill="#8a5526"/>
+    <path d="M6 7l15 24 22-9" fill="none" stroke="#50321f" stroke-width="6"/>
+    <path d="M6 7l15 24 22-9" fill="none" stroke="#d29550" stroke-width="2.8"/>
+    <path d="M15 5l7 15" fill="none" stroke="#50321f" stroke-width="5"/>
+    <path d="M15 5l7 15" fill="none" stroke="#d29550" stroke-width="2.2"/>
+    <path d="M16 27l15 2-9 14q-9-4-6-16z" fill="#aabdbb"/>
+    <path d="M18 29l8 1-5 8q-4-3-3-9z" fill="#eef3ee" stroke="none"/><circle cx="41" cy="31" r="6" fill="#c98946"/><circle cx="41" cy="31" r="2" fill="#50321f" stroke="none"/>
+  </symbol>
+  <symbol id="medieval-transcribe" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(0 6) scale(0.875)" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M10 8h26v32H10z" fill="#f3dcae"/>
+    <path d="M6 5h34q4 0 4 4t-4 4H6q4-4 0-8zm36 30H8q-4 0-4 4t4 4h34q-4-4 0-8z" fill="#dcb87a"/>
+    <path d="M15 19h7m4 0h6M15 25h11m4 0h2M15 31h4m4 0h9" fill="none" stroke="#6b3019" stroke-width="2.4"/></g>
+    <path d="M19 34Q21 13 44 2q2 19-20 28z" fill="#e9f0ee"/>
+    <path d="M16 40l8-10Q31 18 42 5" fill="none" stroke="#4d6a72" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="medieval-craft" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M10 43L32 14" fill="none" stroke="#50321f" stroke-width="6"/>
+    <path d="M10 43L32 14" fill="none" stroke="#d29550" stroke-width="2.8"/>
+    <path d="M24 7l5-5 15 13-5 6-5-3-7-6z" fill="#8598a0"/>
+    <path d="M38 43L18 17" fill="none" stroke="#50321f" stroke-width="6"/>
+    <path d="M38 43L18 17" fill="none" stroke="#d29550" stroke-width="2.8"/>
+    <path d="M22 17L15 24Q5 23 4 11q6 2 11-3z" fill="#c5d3d6"/>
+  </symbol>
+  <symbol id="spices" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M6 25h36q-2 18-18 18T6 25z" fill="#c8713c"/>
+    <path d="M8 25Q14 8 24 6q10 2 16 19z" fill="#d9482f"/>
+    <path d="M14 23q4-11 10-14l-2 14z" fill="#f58a4e" stroke="none"/>
+    <path d="M10 30h28" fill="none" stroke="#fbe4b6" stroke-width="2"/>
+  </symbol>
+  <symbol id="porcelain" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M18 4h12v6q10 6 10 18 0 11-8 16H16Q8 39 8 28 8 16 18 10z" fill="#f4f8f8"/>
+    <path d="M14 28q4-9 10 0t10 0M17 9h14M15 38h18M24 28v7" fill="none" stroke="#3f6fae" stroke-width="2.5"/>
+  </symbol>
+  <symbol id="ivory" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M5 8q2 26 38 34 3-1 1-4Q20 28 17 6q-6-4-12 2z" fill="#f7ecd0"/>
+    <path d="M9 9q5 20 28 28" fill="none" stroke="#fff" stroke-width="2.6"/>
+    <path d="M4 7q6-6 14-1l0 5q-6-3-13 1z" fill="#d99a3e"/>
+  </symbol>
+  <symbol id="gold" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M3 41l5-12h15l5 12zm17 0l5-12h13l7 12z" fill="#e5a92e"/>
+    <path d="M12 27l5-13h14l5 13z" fill="#f7c93f"/>
+    <path d="M18 16h10l2 4H16zM9 31h11l2 4H8zm19 0h9l2 4H27z" fill="#fff3b8" stroke="none"/>
+  </symbol>
+  <symbol id="salt" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M5 40q6-20 19-28 13 8 19 28z" fill="#e6eef0"/>
+    <path d="M10 37q5-14 14-21l-4 21z" fill="#fff" stroke="none"/>
+    <path d="M29 27l3 3m-8 1l3 3m8 1l2 2" fill="none" stroke="#8fa3aa" stroke-width="2.2"/><circle cx="38" cy="13" r="4" fill="#fff"/>
+    <path d="M4 41h40" fill="none" stroke="#263b40" stroke-width="3"/>
+  </symbol>
+  <symbol id="medieval-buildMill" viewBox="0 0 48 48"><use href="#mills" width="48" height="48"/></symbol>
+</svg>

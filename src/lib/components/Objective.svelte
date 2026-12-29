@@ -1,6 +1,6 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
-  import ResourceIcon from './ResourceIcon.svelte';
+  import CampIcon from './CampIcon.svelte';
   import { isEraUnlocked } from '../../../js/core/data/eras.js';
   import { formatNumber, formatResourceName } from '../utils/gameFormatting.js';
 
@@ -21,7 +21,7 @@
 {#snippet requirement(req, showCost = false)}
   <div class="flex items-center justify-between gap-2 text-xs">
     <span class="flex items-center gap-1.5 {req.complete ? 'text-success' : 'text-ink-soft'}">
-      <ResourceIcon name={req.resource} />
+      <CampIcon name={req.resource} />
       {formatResourceName(req.resource)}
     </span>
     <span class="tabular-nums {req.complete ? 'text-success' : 'text-ink-muted'}">

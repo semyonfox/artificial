@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="steam" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="24" cy="29" r="15" fill="#d99a3e"/><circle cx="24" cy="29" r="11" fill="#fffaf0"/>
+    <path d="M15 33a10 10 0 0 1 2-11m14 0a10 10 0 0 1 2 11" fill="none" stroke="#263b40" stroke-width="1.8"/>
+    <path d="M24 29l6-6" fill="none" stroke="#c84a3a" stroke-width="2.6"/><circle cx="24" cy="29" r="2.2" fill="#263b40" stroke="none"/>
+    <path d="M19 43h10v4H19z" fill="#8a5526"/>
+    <path d="M12 14q-7-1-5-6 2-4 7-3 2-5 8-3 5-3 8 1 7-2 8 3 1 6-7 5-5 4-9 1-5 4-10 2z" fill="#eef3f3"/>
+  </symbol>
+  <symbol id="factories" viewBox="0 0 48 48" stroke="#56291a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M8 26l2-21h7l2 21z" fill="#a9553a"/>
+    <path d="M22 24l1-14h6l1 14z" fill="#a9553a"/>
+    <path d="M3 44V25l13-7v7l13-7v7l15-7v26z" fill="#c8713c"/>
+    <path d="M8 31h6v6H8zm10 0h6v6h-6zm10 0h6v6h-6z" fill="#ffd277" stroke="none"/>
+    <path d="M10 7h5v3h-5z" fill="#efc6a4" stroke="none"/>
+    <path d="M36 34h6v10h-6z" fill="#56291a"/>
+    <path d="M14 3q4-3 8 0 5 2 9-1" fill="none" stroke="#cfd6d6" stroke-width="3"/>
+  </symbol>
+  <symbol id="electricity" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M28 2L8 27h13l-4 19 23-27H26z" fill="#f7c93f"/>
+    <path d="M26 7L13 25h8z" fill="#fff3b8" stroke="none"/>
+  </symbol>
+  <symbol id="industrial-shovelCoal" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(0 20) scale(.58)"><g transform="translate(0 0) scale(1)" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 38l3-13 9-5 4-10 13-1 6 11 5 5-1 14-18 3z" fill="#46525c"/>
+    <path d="M9 27l8-5 5 6-9 6zm13-15l10-1-4 9-8 0z" fill="#9aa8b0" stroke="none"/>
+    <path d="M28 24l10-1 2 8-9 4z" fill="#6f7e88" stroke="none"/>
+    <path d="M17 36l8-5 5 6-8 3z" fill="#4a5660" stroke="none"/></g></g><g transform="translate(20 20) scale(.58)"><g transform="translate(0 0) scale(1)" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 38l3-13 9-5 4-10 13-1 6 11 5 5-1 14-18 3z" fill="#46525c"/>
+    <path d="M9 27l8-5 5 6-9 6zm13-15l10-1-4 9-8 0z" fill="#9aa8b0" stroke="none"/>
+    <path d="M28 24l10-1 2 8-9 4z" fill="#6f7e88" stroke="none"/>
+    <path d="M17 36l8-5 5 6-8 3z" fill="#4a5660" stroke="none"/></g></g><path d="M44 4L24 25" fill="none" stroke="#50321f" stroke-width="6"/>
+    <path d="M44 4L24 25" fill="none" stroke="#d29550" stroke-width="2.8"/>
+    <path d="M39 1l8 7" fill="none" stroke="#50321f" stroke-width="4"/>
+    <path d="M27 17l5 6-8 12q-9 2-13-3-2-6 4-12z" fill="#aabdbb"/>
+    <path d="M24 21l3 3-7 8q-4 0-6-2 1-5 10-9z" fill="#eef3ee" stroke="none"/>
+  </symbol>
+  <symbol id="industrial-operate" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(12 24 24)"><path d="M21 4h6l1 5 4 2 5-3 4 5-3 4 2 4 5 1v5l-5 1-2 4 3 5-4 4-5-3-4 2-1 5h-6l-1-5-4-2-5 3-4-4 3-5-2-4-5-1v-5l5-1 2-4-3-4 4-5 5 3 4-2z" fill="#7f8f96"/></g><circle cx="24" cy="24" r="11" fill="#4a5660"/>
+    <path d="M24 24L38 9" fill="none" stroke="#263b40" stroke-width="6"/>
+    <path d="M24 24L38 9" fill="none" stroke="#c84a3a" stroke-width="3"/><circle cx="39" cy="8" r="4.5" fill="#c84a3a"/><circle cx="24" cy="24" r="4" fill="#f2c352"/>
+  </symbol>
+  <symbol id="industrial-wire" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 6v40" fill="none" stroke="#50321f" stroke-width="6.5"/>
+    <path d="M24 6v40" fill="none" stroke="#c98946" stroke-width="3"/>
+    <path d="M7 13h34M11 23h26" fill="none" stroke="#50321f" stroke-width="6"/>
+    <path d="M8 13h32M12 23h24" fill="none" stroke="#d29550" stroke-width="2.6"/>
+    <path d="M1 9q6 4 9 0m28 0q3 4 9 0M1 19q7 5 12 0m22 0q5 5 12 0" fill="none" stroke="#263b40" stroke-width="1.5"/>
+    <path d="M8 5h5v6H8zm27 0h5v6h-5zM12 15h5v6h-5zm19 0h5v6h-5z" fill="#a9daea"/><g transform="translate(25 22) scale(.52)"><use href="#electricity" width="48" height="48"/></g>
+  </symbol>
+  <symbol id="oil" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M8 8h32v34q-16 6-32 0z" fill="#4f7f9b"/><ellipse cx="24" cy="8" rx="16" ry="5" fill="#7eb0c8"/>
+    <path d="M8 19q16 6 32 0M8 31q16 6 32 0" fill="none" stroke="#263b40" stroke-width="2"/>
+    <path d="M11 14h4v26l-4-1z" fill="#a9daea" stroke="none"/>
+    <path d="M27 21q7 9 0 11-7-2 0-11z" fill="#263238"/><circle cx="18" cy="8" r="2.5" fill="#263b40" stroke="none"/>
+  </symbol>
+</svg>

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="reason" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(12 -3) scale(.5)"><g transform="translate(0 0) scale(1)"><path d="M22 4q13 5 10 17l6-6c12 21-4 29-15 29C9 44 2 30 12 17l3 6Q24 14 22 4z" fill="#df692b" stroke="#743622" stroke-width="2"/>
+    <path d="M25 14q-1 9-8 15c-10 14 19 19 17 2l-1-5-5 5z" fill="#ffc65d"/>
+    <path d="M24 28c6 7 7 12 0 13-6-1-4-6 0-13z" fill="#fff3c9"/></g></g><path d="M19 18h10v17H19z" fill="#fbeccb"/>
+    <path d="M19 19h3v11h-3z" fill="#fff" stroke="none"/>
+    <path d="M24 18v-3" fill="none" stroke="#50321f" stroke-width="2"/>
+    <path d="M7 34h34q-3 10-17 10T7 34z" fill="#d99a3e"/>
+    <path d="M11 36h20" fill="none" stroke="#fdeaa6" stroke-width="2"/>
+    <path d="M41 36q6-1 4 4-2 3-7 1" fill="none" stroke="#50321f" stroke-width="2.6"/>
+  </symbol>
+  <symbol id="academies" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M13 17q0-11 11-12 11 1 11 12z" fill="#5a9589"/>
+    <path d="M16 16q1-8 7-9v9z" fill="#a4d5ba" stroke="none"/>
+    <path d="M24 5V1" fill="none" stroke="#263b40" stroke-width="2.5"/>
+    <path d="M4 24h40v-6H4z" fill="#f4ead2"/>
+    <path d="M7 24h34v15H7z" fill="#c3b38f"/>
+    <path d="M9 24h5v15H9zm8 0h5v15h-5zm9 0h5v15h-5zm8 0h5v15h-5z" fill="#fffaf0"/>
+    <path d="M3 39h42v5H3z" fill="#e5cfa0"/>
+  </symbol>
+  <symbol id="clockwork" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="24" cy="27" r="18" fill="#d99a3e"/><circle cx="24" cy="27" r="13.5" fill="#fffaf0"/>
+    <path d="M20 3h8v6h-8z" fill="#f2c352"/>
+    <path d="M24 16v2m0 18v2M13 27h2m18 0h2M24 27v-8m0 8l6 4" fill="none" stroke="#50321f" stroke-width="2.3"/><circle cx="24" cy="27" r="2.2" fill="#ad4f35" stroke="none"/>
+    <path d="M11 20q3-6 9-8" fill="none" stroke="#fdeaa6" stroke-width="2"/>
+  </symbol>
+  <symbol id="naturalHistory" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M23 22Q8 2 3 10q-2 12 12 16-11 3-7 13 9 5 15-11zm2 0Q40 2 45 10q2 12-12 16 11 3 7 13-9 5-15-11z" fill="#4a86a8"/>
+    <path d="M18 20Q9 9 7 12q0 7 11 8zm12 0q9-11 11-8 0 7-11 8z" fill="#a9daea" stroke="none"/><circle cx="13" cy="34" r="3" fill="#f2c352" stroke="none"/><circle cx="35" cy="34" r="3" fill="#f2c352" stroke="none"/>
+    <path d="M24 18v22" fill="none" stroke="#50321f" stroke-width="5"/>
+    <path d="M23 17Q21 9 16 8m9 9q2-8 7-9" fill="none" stroke="#50321f" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="calculus" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M3 5h42v34H3z" fill="#c98946"/>
+    <path d="M7 9h34v26H7z" fill="#2f5a4c"/>
+    <path d="M18 14q-4-2-4 4v8q0 6-4 4" fill="none" stroke="#f7ecd0" stroke-width="2.5"/>
+    <path d="M22 31V13m0 18h16M23 29q8 0 14-14" fill="none" stroke="#f7ecd0" stroke-width="1.8"/>
+    <path d="M25 24l4-1" fill="none" stroke="#f2c352" stroke-width="2"/>
+    <path d="M14 39l-3 6m23-6l3 6" fill="none" stroke="#50321f" stroke-width="4"/>
+  </symbol>
+  <symbol id="colonialGoods" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M5 20h38v24H5z" fill="#c98946"/>
+    <path d="M3 16h42v7H3z" fill="#e0a965"/>
+    <path d="M5 33h38M16 23v21m16-21v21" fill="none" stroke="#50321f" stroke-width="1.8"/>
+    <path d="M24 17Q8 18 9 5q14-2 15 12zm0 0q-1-14 14-14 2 13-14 14z" fill="#5aa578"/>
+    <path d="M13 8q7 3 11 9 3-7 10-11" fill="none" stroke="#c9efb4" stroke-width="1.6"/>
+    <path d="M20 29h8v8h-8z" fill="#ad4f35" stroke="none"/>
+  </symbol>
+  <symbol id="enlightenment-tinker" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="scale(.8)"><path d="M21 4h6l1 5 4 2 5-3 4 5-3 4 2 4 5 1v5l-5 1-2 4 3 5-4 4-5-3-4 2-1 5h-6l-1-5-4-2-5 3-4-4 3-5-2-4-5-1v-5l5-1 2-4-3-4 4-5 5 3 4-2z" fill="#d99a3e"/><circle cx="24" cy="24" r="7" fill="#7a5320"/></g><g transform="translate(24 23) scale(.5)"><path d="M21 4h6l1 5 4 2 5-3 4 5-3 4 2 4 5 1v5l-5 1-2 4 3 5-4 4-5-3-4 2-1 5h-6l-1-5-4-2-5 3-4-4 3-5-2-4-5-1v-5l5-1 2-4-3-4 4-5 5 3 4-2z" fill="#f2c352"/><circle cx="24" cy="24" r="7" fill="#7a5320"/></g><path d="M28 20L44 4" fill="none" stroke="#50321f" stroke-width="6"/>
+    <path d="M28 20l8-8" fill="none" stroke="#c5d3d6" stroke-width="2.6"/>
+    <path d="M37 11l7-7" fill="none" stroke="#c84a3a" stroke-width="3.2"/>
+  </symbol>
+  <symbol id="enlightenment-research" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(28 24 20)"><path d="M20 3h9v7h-9zm-1 7h11v16H19z" fill="#d99a3e"/>
+    <path d="M21 26h7v6h-7z" fill="#a8642a"/>
+    <path d="M21 12h3v12h-3z" fill="#fdeaa6" stroke="none"/></g><path d="M33 13q12 12 1 25" fill="none" stroke="#50321f" stroke-width="5.5"/>
+    <path d="M33 13q12 12 1 25" fill="none" stroke="#f2c352" stroke-width="2.4"/>
+    <path d="M9 33h20v4H9zm-1 6h33v5H8z" fill="#a9713f"/>
+  </symbol>
+  <symbol id="enlightenment-colonize" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(0 0) scale(0.708)" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M24 3v32M11 9v24m26-21v20" fill="none" stroke="#50321f" stroke-width="2.6"/>
+    <path d="M14 8q11 4 19 0 3 9 0 16-9-4-19 0 3-8 0-16z" fill="#fbeccb"/>
+    <path d="M4 13q5 2 10 0v12q-5-2-10 0zm30 2q5 2 10-1-1 6 1 11-6-1-11 0z" fill="#ecd7a6"/>
+    <path d="M2 31l10 2h22l12-5q-2 15-12 16H14Q5 43 2 31z" fill="#a9713f"/>
+    <path d="M7 38h33" fill="none" stroke="#efc27d" stroke-width="1.8"/>
+    <path d="M24 3l9-2v5l-9 1z" fill="#c84a3a"/>
+    <path d="M24 11v8m-4-4h8" fill="none" stroke="#c84a3a" stroke-width="2.6"/></g>
+    <path d="M24 47q0-8 11-8t11 8z" fill="#e0c07c"/>
+    <path d="M36 41q-2-7 1-13" fill="none" stroke="#8a5526" stroke-width="3"/>
+    <path d="M37 28q-9-5-11 3 7-3 11-3zm0 0q0-9 9-6-4 3-9 6zm0 0q8-1 8 7-3-5-8-7z" fill="#5aa578"/>
+  </symbol>
+  <symbol id="enlightenment-reason" viewBox="0 0 48 48"><use href="#reason" width="48" height="48"/></symbol>
+</svg>

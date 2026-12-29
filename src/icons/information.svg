@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="silicon" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="24" cy="24" r="20" fill="#8f86c9"/>
+    <path d="M10 14Q20 3 34 8L12 33q-6-9-2-19z" fill="#c9c2f2" stroke="none"/>
+    <path d="M9 17h30M5 25h38M8 33h32M17 7v34M25 4v40M33 7v34" fill="none" stroke="#54498c" stroke-width="1.5"/>
+    <path d="M26 26h6v6h-6zM18 18h6v6h-6z" fill="#f2c352" stroke="none"/>
+  </symbol>
+  <symbol id="computers" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M5 5h38v28H5z" fill="#dcd5c3"/>
+    <path d="M9 9h30v20H9z" fill="#23495c"/>
+    <path d="M13 14h9m-9 5h15m-15 5h6" fill="none" stroke="#7fe0a8" stroke-width="2.3"/>
+    <path d="M17 33h14v4H17zM4 38h40v6H4z" fill="#c9c0aa"/>
+    <path d="M9 41h22m4 0h4" fill="none" stroke="#263b40" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="data" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M7 9v30q17 9 34 0V9z" fill="#3f7d94"/>
+    <path d="M10 13h6v28l-6-2z" fill="#8fd0de" stroke="none"/>
+    <path d="M7 19q17 9 34 0M7 29q17 9 34 0" fill="none" stroke="#263b40" stroke-width="2"/><ellipse cx="24" cy="9" rx="17" ry="6" fill="#7ec3d4"/><circle cx="34" cy="20" r="2" fill="#a7f0b8" stroke="none"/><circle cx="34" cy="30" r="2" fill="#a7f0b8" stroke="none"/><circle cx="34" cy="40" r="2" fill="#f2c352" stroke="none"/>
+  </symbol>
+  <symbol id="software" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M5 5h33l5 6v32H5z" fill="#4a6fb0"/>
+    <path d="M13 5h20v13H13z" fill="#c5d3d6"/>
+    <path d="M26 7h4v9h-4z" fill="#263b40" stroke="none"/>
+    <path d="M11 25h26v18H11z" fill="#fbf6e8"/>
+    <path d="M15 31h18m-18 6h12" fill="none" stroke="#c84a3a" stroke-width="2"/>
+    <path d="M7 7h3v34H7z" fill="#93b4e6" stroke="none"/>
+  </symbol>
+  <symbol id="internet" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="24" cy="24" r="18" fill="#4fa3c7"/>
+    <path d="M10 16q4-7 12-8l-9 21q-6-5-3-13z" fill="#bfe8f2" stroke="none"/>
+    <path d="M6 24h36M24 6v36M24 6q-15 18 0 36 15-18 0-36M10 13q14 7 28 0M10 35q14-7 28 0" fill="none" stroke="#1f5a72" stroke-width="1.7"/><circle cx="9" cy="11" r="4" fill="#f2c352"/><circle cx="40" cy="17" r="4" fill="#f2843c"/><circle cx="33" cy="41" r="4" fill="#7fd08a"/>
+  </symbol>
+  <symbol id="information-fabricate" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M10 10h28v28H10z" fill="#3b4a52"/>
+    <path d="M16 16h16v16H16z" fill="#8f86c9"/>
+    <path d="M18 18h7l-7 8z" fill="#d8d2f7" stroke="none"/>
+    <path d="M16 10V3m8 7V3m8 7V3M16 45v-7m8 7v-7m8 7v-7M3 16h7m-7 8h7m-7 8h7m28-16h7m-7 8h7m-7 8h7" fill="none" stroke="#263b40" stroke-width="4.5"/>
+    <path d="M16 9V4m8 5V4m8 5V4M16 44v-5m8 5v-5m8 5v-5M4 16h5m-5 8h5m-5 8h5m30-16h5m-5 8h5m-5 8h5" fill="none" stroke="#f2c352" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="information-powerGrid" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 3L13 45M24 3l11 42M4 14h40M8 24h32M19 24l13 11m-3-11L16 35" fill="none" stroke="#263b40" stroke-width="4.5"/>
+    <path d="M24 3L13 45M24 3l11 42M4 14h40M8 24h32M19 24l13 11m-3-11L16 35" fill="none" stroke="#c5d3d6" stroke-width="1.8"/><g transform="translate(23 20) scale(.55)"><g transform="translate(0 0) scale(1)" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M28 2L8 27h13l-4 19 23-27H26z" fill="#f7c93f"/>
+    <path d="M26 7L13 25h8z" fill="#fff3b8" stroke="none"/></g></g>
+  </symbol>
+  <symbol id="information-code" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M7 6h34v26H7z" fill="#aab8bd"/>
+    <path d="M10 9h28v20H10z" fill="#23394a"/>
+    <path d="M1 35h46l-4 8H5z" fill="#d7e2e4"/>
+    <path d="M18 14l-5 5 5 5m12-10l5 5-5 5" fill="none" stroke="#7fe0a8" stroke-width="2.6"/>
+    <path d="M26 12l-4 14" fill="none" stroke="#f2c352" stroke-width="2.4"/>
+    <path d="M19 38h10" fill="none" stroke="#263b40" stroke-width="2"/>
+  </symbol>
+  <symbol id="satellites" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(-35 24 24)"><path d="M1 17h14v14H1zm32 0h14v14H33z" fill="#3f6fae"/>
+    <path d="M8 17v14M1 24h14m25-7v14m-7-7h14" fill="none" stroke="#a9cdf0" stroke-width="1.6"/>
+    <path d="M15 24h18" fill="none" stroke="#263b40" stroke-width="3.5"/>
+    <path d="M18 14h12v20H18z" fill="#f2c352"/>
+    <path d="M20 16h3v16h-3z" fill="#fff0b5" stroke="none"/>
+    <path d="M17 38q7-7 14 0z" fill="#eef3ee"/></g>
+  </symbol>
+  <symbol id="information-connect" viewBox="0 0 48 48"><use href="#internet" width="48" height="48"/></symbol>
+</svg>

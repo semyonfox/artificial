@@ -27,21 +27,8 @@ export function formatCivName(id) {
   return civNameLookup.get(id) || formatResourceName(id);
 }
 
-export function getResourceIcon(resource, fallback = resource) {
-  return config.resourceIcons[resource] || fallback;
-}
-
 function formatAmount(amount) {
   return Math.abs(amount) >= 1_000 ? formatNumber(amount) : `${amount}`;
-}
-
-export function formatCost(cost = {}) {
-  return Object.entries(cost)
-    .map(
-      ([resource, amount]) =>
-        `${formatAmount(amount)} ${getResourceIcon(resource)}`,
-    )
-    .join(", ");
 }
 
 const irregularSingulars = { cities: "City", factories: "Factory", academies: "Academy" };

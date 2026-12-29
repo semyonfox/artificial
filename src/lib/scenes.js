@@ -16,5 +16,3 @@ export const scenes = {
   galactic: '/scenes/galactic.svg',
   universal: '/scenes/universal.svg',
 };
-
-export const drawnIcons = new Set(['paleolithic', 'neolithic']);

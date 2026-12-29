@@ -171,7 +171,6 @@ body:has([data-era="neolithic"] > .camp) { --ground: #142019; }
 .camp .store-row .whitespace-nowrap { white-space: normal; color: var(--color-accent); }
 .camp .worker-count { color: var(--color-ink-soft); }
 .camp .worker-icon { background: transparent; width: 1.75rem; }
-.camp .worker-icon .emoji { font-size: 1.375rem; width: auto; }
 .camp .worker-icon .camp-icon { width: 2rem; height: 2rem; }
 
 .camp .valley {
@@ -269,8 +268,7 @@ body:has([data-era="neolithic"] > .camp) { --ground: #142019; }
 .camp .action-tile:only-child .action-name { grid-area: name; }
 .camp .action-tile:only-child .action-yield { grid-area: yield; }
 .camp .action-icon .camp-icon { width: 3.125rem; height: 3.125rem; }
-.camp .action-tile .action-icon { line-height: 1.3; font-size: 2.5rem; }
-.camp .action-icon:has(.camp-icon) { line-height: 0; }
+.camp .action-tile .action-icon { line-height: 0; }
 .camp .action-name { font: 700 1.5rem/1.12 var(--display); margin: 0; color: inherit; }
 .camp .action-yield { font-size: .875rem; line-height: 1.42; color: inherit; }
 .camp .action-gain { display: block; font-size: 1rem; font-weight: 700; }
@@ -304,7 +302,6 @@ body:has([data-era="neolithic"] > .camp) { --ground: #142019; }
   .camp .action-tile { padding: 1rem; }
   .camp .action-tile:only-child { column-gap: .625rem; }
   .camp .action-icon .camp-icon { width: 2.5rem; height: 2.5rem; }
-  .camp .action-tile .action-icon { font-size: 2rem; }
 }
 @media (width < 40rem) {
   .camp .action-grid:has(> :nth-child(3)) {

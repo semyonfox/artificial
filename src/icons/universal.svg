@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="realityEngines" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 2l17 11v22L24 46 7 35V13z" fill="#5d4a9c"/>
+    <path d="M24 5l14 9-14 9-14-9z" fill="#b9a5f0" stroke="none"/>
+    <path d="M9 17l13 8v17L9 33z" fill="#8469c9" stroke="none"/><ellipse cx="24" cy="24" rx="22" ry="7" fill="none"/>
+    <path d="M2 24q0 7 22 7t22-7" fill="none" stroke="#f2c352" stroke-width="2.6"/><circle cx="24" cy="24" r="6" fill="#ffd6f3"/><circle cx="24" cy="24" r="2.5" fill="#fff" stroke="none"/>
+  </symbol>
+  <symbol id="universalConstants" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 2l19 11v22L24 46 5 35V13z" fill="#2f7f7a"/>
+    <path d="M24 5l16 9.5V24L8 15z" fill="#8fd6c8" stroke="none"/>
+    <path d="M12 19q3-4 7-3h16M20 17q0 10-4 16m13-16v12q0 5 5 3" fill="none" stroke="#fff7dc" stroke-width="3.6"/>
+  </symbol>
+  <symbol id="existentialEnergy" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 1q2 18 22 23-20 4-22 23-3-19-22-23Q21 19 24 1z" fill="#f7c93f"/>
+    <path d="M24 11q1 11 12 13-11 2-12 12-2-10-12-12 10-2 12-13z" fill="#fff7d6" stroke="none"/><circle cx="39" cy="8" r="2.6" fill="#e88ac8" stroke="none"/><circle cx="9" cy="39" r="2.6" fill="#e88ac8" stroke="none"/><circle cx="40" cy="40" r="1.8" fill="#8fd6c8" stroke="none"/>
+  </symbol>
+  <symbol id="consciousnessTransfer" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M14 45v-8Q3 30 6 17 10 4 24 4q14 1 16 14l4 8-4 2v7q-1 3-9 2v8z" fill="#6a4f9e"/>
+    <path d="M16 23q-4-7 4-9 3-5 8-1 7 0 5 7 1 6-6 5-7 4-11-2zm4-3q4-2 5 2m3-6q-2 3 1 5" fill="none" stroke="#ffd6f3" stroke-width="2.2"/><circle cx="36" cy="8" r="2" fill="#f2c352" stroke="none"/><circle cx="43" cy="13" r="1.8" fill="#f2c352" stroke="none"/><circle cx="42" cy="4" r="2.4" fill="#f2c352" stroke="none"/>
+  </symbol>
+  <symbol id="multiverseAccess" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M9 46V19Q10 3 24 3t15 16v27z" fill="#c9b6ea"/>
+    <path d="M14 46V20q1-12 10-12t10 12v26z" fill="#2b2350"/>
+    <path d="M14 38q10-9 20-3v11H14z" fill="#2f7f7a" stroke="none"/><circle cx="26" cy="20" r="5" fill="#f2a93c"/><circle cx="18" cy="28" r="1.4" fill="#fff" stroke="none"/><circle cx="20" cy="16" r="1.4" fill="#fff" stroke="none"/><circle cx="30" cy="31" r="1.4" fill="#fff" stroke="none"/>
+    <path d="M4 46h40" fill="none" stroke="#263b40" stroke-width="3"/>
+  </symbol>
+  <symbol id="cosmicStrings" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M3 12q11 24 21 6T45 8M3 25q11 20 21 3T45 21M3 38q11 14 21 1T45 34" fill="none" stroke="#263b40" stroke-width="6"/>
+    <path d="M3 12q11 24 21 6T45 8" fill="none" stroke="#e88ac8" stroke-width="2.8"/>
+    <path d="M3 25q11 20 21 3T45 21" fill="none" stroke="#8fd6c8" stroke-width="2.8"/>
+    <path d="M3 38q11 14 21 1T45 34" fill="none" stroke="#f2c352" stroke-width="2.8"/><circle cx="24" cy="18" r="2.4" fill="#fff" stroke="none"/><circle cx="24" cy="28" r="2.4" fill="#fff" stroke="none"/><circle cx="24" cy="39" r="2.4" fill="#fff" stroke="none"/>
+  </symbol>
+  <symbol id="universal-navigate" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="24" cy="24" r="20" fill="#2b2350"/>
+    <path d="M24 4v6m0 28v6M4 24h6m28 0h6" fill="none" stroke="#c9b6ea" stroke-width="2.2"/>
+    <path d="M34 13l-6 15-8-8z" fill="#e88ac8"/>
+    <path d="M14 35l6-15 8 8z" fill="#8fd6c8"/><circle cx="24" cy="24" r="2.2" fill="#fff" stroke="none"/><circle cx="14" cy="14" r="1.4" fill="#fff" stroke="none"/><circle cx="36" cy="33" r="1.4" fill="#fff" stroke="none"/>
+  </symbol>
+  <symbol id="universal-engineer" viewBox="0 0 48 48"><use href="#realityEngines" width="48" height="48"/></symbol>
+  <symbol id="universal-transfer" viewBox="0 0 48 48"><use href="#consciousnessTransfer" width="48" height="48"/></symbol>
+</svg>

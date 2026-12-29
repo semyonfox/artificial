@@ -1,8 +1,7 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
-  import { scenes } from '../scenes.js';
-  import ResourceIcon from './ResourceIcon.svelte';
-  import { formatCost, formatNamedCost, formatResourceName } from '../utils/gameFormatting.js';
+  import CampIcon from './CampIcon.svelte';
+  import { formatNamedCost, formatResourceName } from '../utils/gameFormatting.js';
 
   let workers = $derived($gameStore.workerViews);
   let supportLabel = $derived($gameStore.populationView.supportResources.map(formatResourceName).join(' or '));
@@ -40,12 +39,12 @@
           onclick={() => gameStore.hireWorker(worker.id)}
         >
           <span class="worker-icon" aria-hidden="true">
-            <ResourceIcon name={Object.keys(worker.produces)[0]} />
+            <CampIcon name={Object.keys(worker.produces)[0]} />
           </span>
           <span class="min-w-0 flex-1">
             <span class="block text-sm font-semibold text-paper">{worker.name}</span>
             <span class="block text-xs tabular-nums {worker.canAfford ? 'text-ink-soft' : 'text-ink-muted'}">
-              {blocked ?? (scenes[$gameStore.currentEra] ? formatNamedCost(worker.cost).toLowerCase() : formatCost(worker.cost))}
+              {blocked ?? formatNamedCost(worker.cost).toLowerCase()}
             </span>
             {#if state}
               <span class="block text-xs {state.tone === 'danger' ? 'text-danger' : 'text-warning'}">{state.text}</span>

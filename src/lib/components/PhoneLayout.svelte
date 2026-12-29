@@ -1,12 +1,10 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
   import { formatNumber, getEraProgressPercent } from '../utils/gameFormatting.js';
-  import { scenes } from '../scenes.js';
   import { getMenu } from '../utils/menu.js';
   import { getStock } from '../utils/stock.js';
   import CampIcon from './CampIcon.svelte';
   import Objective from './Objective.svelte';
-  import ResourceIcon from './ResourceIcon.svelte';
   import ResourcePanel from './ResourcePanel.svelte';
   import Scene from './Scene.svelte';
   import Stage from './Stage.svelte';
@@ -15,7 +13,6 @@
 
   let { onOpen } = $props();
   let tab = $state('play');
-  let scene = $derived(scenes[$gameStore.currentEra]);
   let menu = $derived(getMenu($gameStore));
   let stock = $derived(getStock($gameStore));
   let population = $derived($gameStore.populationView);
@@ -38,13 +35,13 @@
 </script>
 
 <div class="phone">
-  {#if scene}<Scene class="backdrop" />{/if}
+  <Scene class="backdrop" />
   <header>
     <h1 class="sr-only">Artificial, era {$gameStore.eraNumber} of {$gameStore.eraCount}</h1>
     <button class="stock-strip" aria-label="Open stockpile" onclick={() => show('stock')}>
-      <span><ResourceIcon name="population" /> {formatNumber(population.pop)}/{formatNumber(population.cap)}</span>
+      <span><CampIcon name="population" /> {formatNumber(population.pop)}/{formatNumber(population.cap)}</span>
       {#each [...stock.resources, ...stock.currencies] as entry (entry.key)}
-        <span><ResourceIcon name={entry.key} fallback="?" /> {formatNumber(entry.value)}</span>
+        <span><CampIcon name={entry.key} /> {formatNumber(entry.value)}</span>
       {/each}
     </button>
     <div class="progress-bar" role="progressbar" aria-label="Era progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(progress)}>

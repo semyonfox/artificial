@@ -1,61 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg">
-  <symbol id="sticks" viewBox="0 0 48 48">
-    <g stroke="#452e23" stroke-width="1.7" stroke-linejoin="round">
-      <path d="M5 32L27 8l5-3 3 2-6 7-5 9-14 15z" fill="#bf7341"/>
-      <path d="M12 37l10-17 2-12 3 1 1 8 9-11 4 4-9 12-10 14-5 6z" fill="#df9a54"/>
-      <path d="M18 37l13-13 9-3 4-4-1 6-7 4-14 16z" fill="#b56634"/>
-      <path d="M13 21l17 11-2 4-17-11z" fill="#f3cf86"/>
-      <path d="M15 19l17 10-2 4-18-10z" fill="#f9d991"/>
-      <path d="M5 32l5 2 1 4-6-1zm7 5l6 1-1 4-6-1zm6 1l4 1v4l-4-1z" fill="#ffe2a8"/>
-    </g>
-    <path d="M26 23l10-13m-9 23l-4 5m-8-7l2-3" stroke="#fff1b7" stroke-width="2"/>
-  </symbol>
-  <symbol id="stones" viewBox="0 0 48 48">
-    <path d="M5 31l5-14 12-8 12 3 9 13-1 11-13 5-18-2z" fill="#596b70" stroke="#263b40" stroke-width="2"/>
-    <path d="M6 30l5-12 12-8 10 3-11 11z" fill="#d2dbd8"/>
-    <path d="M22 24l11-11 8 13-10 5z" fill="#95a7a5"/>
-    <path d="M6 30l16-6-6 12z" fill="#a2b3b1"/>
-    <path d="M31 31l10-5v9l-12 4z" fill="#344b54"/>
-    <path d="M15 18l7-5 5 1-6 3z" fill="#f4f3df"/>
-  </symbol>
-  <symbol id="population" viewBox="0 0 48 48">
-    <path d="M3 40v-7c0-6 9-10 13-10s13 4 13 10v7z" fill="#c88747" stroke="#664426" stroke-width="2"/>
-    <circle cx="16" cy="14" r="8" fill="#f0bd80" stroke="#664426" stroke-width="2"/>
-    <path d="M19 41v-6c0-6 8-10 13-10s12 4 12 10v6z" fill="#5a9589" stroke="#204c4c" stroke-width="2"/>
-    <circle cx="32" cy="17" r="7" fill="#a4d5ba" stroke="#204c4c" stroke-width="2"/>
-  </symbol>
-  <symbol id="bones" viewBox="0 0 48 48">
-    <path d="M29 12C26 1 40 1 39 10c10-1 9 12-2 10L19 37c3 9-10 11-10 2-10 0-8-14 2-10z" fill="#eee2be" stroke="#745c43" stroke-width="2.5"/>
-    <path d="M10 35l4-1 19-17 6 1-5 1-18 17-2 4z" fill="#c5a677"/>
-  </symbol>
-  <symbol id="fur" viewBox="0 0 48 48">
-    <path d="M17 7l7 3 7-4 11 8-4 6-4-2v9l7 9-6 5-9-5-8 2-6 4-6-6 7-9v-9l-4 2-4-6z" fill="#a95b37" stroke="#522f22" stroke-width="2"/>
-    <path d="M17 11l6 4 6-3 6 3-5 4-1 8 4 7-8-4-10 4 3-7-1-8-5-3z" fill="#e1a15b"/>
-    <path d="M23 15l4 5-3 11-3-7z" fill="#bb7445"/>
-  </symbol>
-  <symbol id="meat" viewBox="0 0 48 48">
-    <path d="M6 20Q11 3 28 7c17 3 22 22 8 30-7 4-20 1-26-1Q1 33 6 20z" fill="#984133" stroke="#66261d" stroke-width="2"/>
-    <path d="M7 22Q14 5 29 10c9 3 17 13 9 20-9 6-14-2-22 0Q4 32 7 22z" fill="#df7560" stroke="#fdd2a5" stroke-width="3"/>
-    <ellipse cx="22" cy="19" rx="6" ry="5" fill="#ffdbb0"/>
-  </symbol>
-  <symbol id="cookedMeat" viewBox="0 0 48 48">
-    <path d="M8 32l10-9 7 7-10 8c0 8-9 7-8 2-6-1-6-9 1-8z" fill="#f7e9c6" stroke="#664227" stroke-width="2"/>
-    <path d="M13 24C15 10 26 3 35 7c11 5 12 24-10 27-6 0-12-5-12-10z" fill="#ad5428" stroke="#68341d" stroke-width="2"/>
-    <path d="M16 22c4-12 13-15 20-11l3 5-8-2-8 9z" fill="#f7a94a"/>
-    <path d="M20 14l6 7m0-12l6 7" stroke="#7d3624" stroke-width="2.5"/>
-  </symbol>
-  <symbol id="hunt" viewBox="0 0 48 48">
-    <path d="M4 40L30 14l4 4L8 44z" fill="#ecaf60" stroke="#482d24" stroke-width="2"/>
-    <path d="M22 16L44 4l-9 23-5-6z" fill="#aabdbb" stroke="#183735" stroke-width="2"/>
-    <path d="M30 20L42 7 24 16z" fill="#f5edcd"/>
-    <path d="M21 19l8 7m-11-4l8 7" stroke="#563521" stroke-width="3"/>
-  </symbol>
-  <symbol id="cook" viewBox="0 0 48 48">
-    <path d="M22 4q13 5 10 17l6-6c12 21-4 29-15 29C9 44 2 30 12 17l3 6Q24 14 22 4z" fill="#df692b" stroke="#743622" stroke-width="2"/>
-    <path d="M25 14q-1 9-8 15c-10 14 19 19 17 2l-1-5-5 5z" fill="#ffc65d"/>
-    <path d="M24 28c6 7 7 12 0 13-6-1-4-6 0-13z" fill="#fff3c9"/>
-  </symbol>
-  <symbol id="forage" viewBox="0 0 48 48"><use href="#sticks" width="48" height="48"/></symbol>
   <symbol id="grain" viewBox="0 0 48 48">
     <path d="M24 46V20M24 46Q21 32 12 26M24 46q3-14 12-20" fill="none" stroke="#7a5320" stroke-width="2.6" stroke-linecap="round"/>
     <g stroke="#6b461b" stroke-width="1.6" stroke-linejoin="round">
@@ -64,7 +7,7 @@
     </g>
     <path d="M24 5v7m-6-3l4 4m8-4l-4 4m-9 4l5 4m9-4l-5 4" stroke="#fdeaa6" stroke-width="1.3" stroke-linecap="round"/>
   </symbol>
-  <symbol id="farm" viewBox="0 0 48 48">
+  <symbol id="neolithic-farm" viewBox="0 0 48 48">
     <path d="M8 45l7-15Q10 11 26 5q13-4 19 9-13-4-19 4-4 5-3 13l-8 15z" fill="#d29550" stroke="#50321f" stroke-width="2" stroke-linejoin="round"/>
     <path d="M44 14q-12-3-18 4-4 5-3 12l5-3v-4l4-1 1-4 4 1 2-4z" fill="#eef1e6" stroke="#50321f" stroke-width="1.6" stroke-linejoin="round"/>
     <path d="M37 46V28" stroke="#50321f" stroke-width="5"/>
@@ -77,7 +20,7 @@
     <path d="M20 18q4-3 8 0M10 28q2-3 5-3" stroke="#f9c08e" stroke-width="2" stroke-linecap="round" fill="none"/>
     <path d="M24 33q8 4 16-1m-28 5q5 2 9 1" stroke="#7a3a21" stroke-width="2" stroke-linecap="round" fill="none"/>
   </symbol>
-  <symbol id="digClay" viewBox="0 0 48 48">
+  <symbol id="neolithic-digClay" viewBox="0 0 48 48">
     <path d="M3 40q3-8 12-8 3-6 11-4 6 2 7 7 9-1 11 5-2 5-20 5T3 40z" fill="#a5562f" stroke="#56291a" stroke-width="2"/>
     <path d="M7 38q3-4 9-3 4-6 11-3-3 3-5 6z" fill="#dd8a55"/>
     <path d="M17 28L38 3l5 4-21 25z" fill="#c98946" stroke="#50321f" stroke-width="2" stroke-linejoin="round"/>
@@ -110,7 +53,7 @@
     <path d="M14 26.5h20" stroke="#a88f5e" stroke-width="1.6" stroke-dasharray="3 2.5"/>
     <path d="M6 5v10M42 5v10" stroke="#50321f" stroke-width="3" stroke-linecap="round"/>
   </symbol>
-  <symbol id="shear" viewBox="0 0 48 48">
+  <symbol id="neolithic-shear" viewBox="0 0 48 48">
     <path d="M6 34q-3-9 6-11 2-9 11-7 7-5 12 2 8 0 8 8 4 6-2 10-4 6-11 3-6 5-12 0-10 3-12-5z" fill="#efe4c9" stroke="#5d4934" stroke-width="2"/>
     <path d="M8 34q5 3 9-1 6 5 12 0 7 4 14-4 1 7-5 9-5 3-9 1-6 5-12 0-8 2-9-5z" fill="#c7b48f"/>
     <path d="M23 26L33 4q5-1 4 4L27 28zm4 1L42 9q5 1 2 5L30 29z" fill="#aabdbb" stroke="#263b40" stroke-width="1.8" stroke-linejoin="round"/>
@@ -133,7 +76,7 @@
     </g>
     <path d="M10 19h12m-6-6v12M31 30v10m-5-3h10M8 37h6m15-23l6 2" stroke="#fbe4b6" stroke-width="2" stroke-linecap="round"/>
   </symbol>
-  <symbol id="recordGrain" viewBox="0 0 48 48">
+  <symbol id="neolithic-recordGrain" viewBox="0 0 48 48">
     <path d="M9 7q14-4 27-1 4 1 4 6 1 14-1 27 0 4-5 4-12 2-23 0-4 0-5-5-2-13 0-26 0-4 3-5z" fill="#cd7f48" stroke="#56291a" stroke-width="2"/>
     <path d="M10 10q12-3 25-1 2 0 2 4l-28 1q-1-3 1-4z" fill="#f0b27b"/>
     <path d="M13 20h6m4 0h9M13 27h4m5 0h10M13 34h9m4 0h4" stroke="#6b3019" stroke-width="2.6" stroke-linecap="round"/>
@@ -152,38 +95,25 @@
     </g>
     <path d="M19 9h13l2 4H17zM8 27h13l1 6H5zm21 0h12l2 6H27z" fill="#f7b27c"/>
   </symbol>
-  <symbol id="production" viewBox="0 0 24 24">
-    <path d="M3 4v16h18M7 16v-5m6 5V5m6 11V8"/>
+  <symbol id="chalcolithic-gatherKilnClay" viewBox="0 0 48 48" stroke="#56291a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <use href="#grain" width="30" height="30"/><use href="#grain" x="17" width="30" height="30"/>
+    <path d="M4 23h40l-5 21H9z" fill="#c98946"/>
+    <path d="M7 25h34l-1 5H8z" fill="#eebf78" stroke="none"/>
+    <path d="M14 25l3 18m7-18v18m10-18l-3 18M8 35h32" fill="none" stroke="#56291a" stroke-width="1.6"/>
   </symbol>
-  <symbol id="prestige" viewBox="0 0 24 24">
-    <path d="M4 10a8.5 8.5 0 1 1 2 8M4 4v6h6M12 8l1.5 3 3 1-3 1.5L12 17l-1.5-3.5L8 12l2.5-1z"/>
+  <symbol id="chalcolithic-fireCrucible" viewBox="0 0 48 48" stroke="#56291a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(2 20) scale(0.583)"><path d="M22 4q13 5 10 17l6-6c12 21-4 29-15 29C9 44 2 30 12 17l3 6Q24 14 22 4z" fill="#df692b" stroke="#743622" stroke-width="2"/>
+    <path d="M25 14q-1 9-8 15c-10 14 19 19 17 2l-1-5-5 5z" fill="#ffc65d"/>
+    <path d="M24 28c6 7 7 12 0 13-6-1-4-6 0-13z" fill="#fff3c9"/></g><g transform="translate(18 20) scale(0.583)"><path d="M22 4q13 5 10 17l6-6c12 21-4 29-15 29C9 44 2 30 12 17l3 6Q24 14 22 4z" fill="#df692b" stroke="#743622" stroke-width="2"/>
+    <path d="M25 14q-1 9-8 15c-10 14 19 19 17 2l-1-5-5 5z" fill="#ffc65d"/>
+    <path d="M24 28c6 7 7 12 0 13-6-1-4-6 0-13z" fill="#fff3c9"/></g><use href="#crucibles" x="7" width="34" height="34"/>
   </symbol>
-  <symbol id="achievements" viewBox="0 0 24 24">
-    <path d="M7 3h10v5c0 4-2 7-5 7S7 12 7 8zM7 5H3v2q0 5 5 5m9-7h4v2q0 5-5 5m-4 3v5m-5 1h10"/>
-  </symbol>
-  <symbol id="log" viewBox="0 0 24 24">
-    <path d="M5 3h15v18H5q-2 0-2-2V5q0-2 2-2Zm3 0v18m4-13h4m-4 4h3"/>
-  </symbol>
-  <symbol id="settings" viewBox="0 0 24 24">
-    <path d="M10 2h4l.7 2.8 2 .9 2.5-1.3 2.2 3.5-2 2v3.7l2 2-2.2 3.6-2.7-1-2 .9L14 22h-4l-.7-2.9-2-.9-2.6 1L2.5 16l2.1-2.1v-3.8L2.5 8l2.2-3.5L7.3 6l2-.9z"/>
-    <circle cx="12" cy="12" r="3.3"/>
-  </symbol>
-  <symbol id="civilization" viewBox="0 0 24 24">
-    <path d="M3 9l9-6 9 6zM5 9v9m5-9v9m4-9v9m5-9v9M3 21h18"/>
-  </symbol>
-  <symbol id="gather" viewBox="0 0 24 24">
-    <path d="M7 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-3a1.5 1.5 0 0 1 3 0v6q0 7-7 7-4 0-6-4l-3-5a1.5 1.5 0 0 1 2.5-1.5z"/>
-  </symbol>
-  <symbol id="store" viewBox="0 0 24 24">
-    <path d="M5 8h14l1 13H4zM8.5 11V6.5a3.5 3.5 0 0 1 7 0V11"/>
-  </symbol>
-  <symbol id="stock" viewBox="0 0 24 24">
-    <path d="M3 8l9-5 9 5v9l-9 5-9-5zm0 0 9 5 9-5m-9 5v9"/>
-  </symbol>
-  <symbol id="more" viewBox="0 0 24 24">
-    <path d="M4 6h16M4 12h16M4 18h16"/>
-  </symbol>
-  <symbol id="close" viewBox="0 0 24 24">
-    <path d="M6 6l12 12M18 6L6 18"/>
+  <symbol id="chalcolithic-smeltCopper" viewBox="0 0 48 48" stroke="#56291a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M6 44q0-22 12-31V6h12v7q12 9 12 31z" fill="#b9622f"/>
+    <path d="M10 42q0-20 11-27l3 0q-9 10-9 27z" fill="#e79a5c" stroke="none"/>
+    <path d="M15 44q0-16 9-16t9 16z" fill="#3b211a"/><g transform="translate(14 25) scale(0.417)"><path d="M22 4q13 5 10 17l6-6c12 21-4 29-15 29C9 44 2 30 12 17l3 6Q24 14 22 4z" fill="#df692b" stroke="#743622" stroke-width="2"/>
+    <path d="M25 14q-1 9-8 15c-10 14 19 19 17 2l-1-5-5 5z" fill="#ffc65d"/>
+    <path d="M24 28c6 7 7 12 0 13-6-1-4-6 0-13z" fill="#fff3c9"/></g>
+    <path d="M20 5q-2-3 1-4" fill="none" stroke="#e8d9c0" stroke-width="2"/>
   </symbol>
 </svg>

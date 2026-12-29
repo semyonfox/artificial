@@ -5,7 +5,6 @@
   import { GameManager } from '../js/GameManager.js';
   import { downloadText } from './lib/utils/download.js';
   import { telemetry } from './lib/utils/telemetry.js';
-  import { scenes } from './lib/scenes.js';
   import PrivacySettings from './lib/components/PrivacySettings.svelte';
 
   import DesktopLayout from './lib/components/DesktopLayout.svelte';
@@ -29,7 +28,6 @@
   let manager;
   let menu = $state(null);
   let achievementCategory = $state('all');
-  let scene = $derived(scenes[$gameStore.currentEra]);
   const menuTitles = {
     civilization: 'Civilization',
     production: 'Production planner',
@@ -129,7 +127,7 @@
   </div>
 {:else}
   <div data-era={$gameStore.currentEra}>
-    <div class={{ camp: scene }}>
+    <div class="camp">
       {#if roomy.current}
         <DesktopLayout onOpen={openMenu} />
       {:else}

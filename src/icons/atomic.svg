@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="uranium" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M6 34l5-17 12-10 14 5 6 17-9 13H15z" fill="#4d6b50"/>
+    <path d="M10 32l4-14 9-8 3 10-8 14z" fill="#a5dd6a" stroke="none"/>
+    <path d="M28 12l8 3 4 13-10-6z" fill="#7fc155" stroke="none"/>
+    <path d="M20 35l9-11 9 6-6 9H18z" fill="#6aa84d" stroke="none"/>
+    <path d="M3 14l3 2M41 5l-3 3M44 40l-3-2" fill="none" stroke="#c8f28d" stroke-width="2.6"/>
+  </symbol>
+  <symbol id="nuclear" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 6a8 18 0 1 0 .1 0z" fill="none" stroke="#263b40" stroke-width="5.5"/><g transform="rotate(60 24 24)"><path d="M24 6a8 18 0 1 0 .1 0z" fill="none" stroke="#263b40" stroke-width="5.5"/></g><g transform="rotate(120 24 24)"><path d="M24 6a8 18 0 1 0 .1 0z" fill="none" stroke="#263b40" stroke-width="5.5"/></g><g transform="rotate(0 24 24)"><path d="M24 6a8 18 0 1 0 .1 0z" fill="none" stroke="#8fd6e0" stroke-width="2.4"/></g><g transform="rotate(60 24 24)"><path d="M24 6a8 18 0 1 0 .1 0z" fill="none" stroke="#8fd6e0" stroke-width="2.4"/></g><g transform="rotate(120 24 24)"><path d="M24 6a8 18 0 1 0 .1 0z" fill="none" stroke="#8fd6e0" stroke-width="2.4"/></g><circle cx="24" cy="24" r="5" fill="#f2843c"/><circle cx="24" cy="6" r="2.8" fill="#fff3b8" stroke="none"/><circle cx="39" cy="33" r="2.8" fill="#fff3b8" stroke="none"/><circle cx="9" cy="33" r="2.8" fill="#fff3b8" stroke="none"/>
+  </symbol>
+  <symbol id="aircraft" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(45 24 24)"><path d="M21 6q3-7 6 0v10l18 11v5l-18-5v9l6 5v4l-9-3-9 3v-4l6-5v-9L3 32v-5l18-11z" fill="#d7e2e4"/>
+    <path d="M22 7h2v35l-1 0z" fill="#fff" stroke="none"/>
+    <path d="M22 9q2-3 4 0v4h-4z" fill="#4a86a8"/>
+    <path d="M9 27l5-3m25 3l-5-3" fill="none" stroke="#c84a3a" stroke-width="3"/></g>
+  </symbol>
+  <symbol id="plastics" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M10 4q14-4 27 0 1 13-1 20H11Q9 14 10 4z" fill="#f2843c"/>
+    <path d="M13 6q6-2 11-2v17H13q-1-8 0-15z" fill="#ffc08a" stroke="none"/>
+    <path d="M8 23h32q2 5-2 7H10q-4-2-2-7z" fill="#d96a28"/>
+    <path d="M13 30L8 45m27-15l5 15M18 30l-1 11m13-11l1 11" fill="none" stroke="#263b40" stroke-width="2.8"/>
+  </symbol>
+  <symbol id="television" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 11L14 1m10 10L34 1" fill="none" stroke="#263b40" stroke-width="2.6"/>
+    <path d="M11 40l-4 6m30-6l4 6" fill="none" stroke="#50321f" stroke-width="3.5"/>
+    <path d="M3 11h42v30H3z" fill="#b9793f"/>
+    <path d="M7 15h26v22H7z" fill="#e8e2cf"/>
+    <path d="M9 18q11-3 22 0 2 8 0 16-11 3-22 0-2-8 0-16z" fill="#4fa3b7"/>
+    <path d="M12 20q6-2 10-1l-9 9q-2-4-1-8z" fill="#d3f1f3" stroke="none"/><circle cx="39" cy="20" r="2.8" fill="#f2c352"/><circle cx="39" cy="28" r="2.8" fill="#f2c352"/>
+    <path d="M36 35h6" fill="none" stroke="#50321f" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="radar" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M17 45l6-17h4l6 17z" fill="#7f8f96"/>
+    <path d="M6 8q0 24 27 27Q26 24 6 8z" fill="#c5d3d6"/>
+    <path d="M6 8Q23 4 33 35 14 26 6 8z" fill="#eef3ee"/>
+    <path d="M20 22L33 9" fill="none" stroke="#263b40" stroke-width="3"/><circle cx="34" cy="8" r="3" fill="#c84a3a"/>
+    <path d="M38 15q3-4 1-9m4 12q5-7 2-15" fill="none" stroke="#4fa3b7" stroke-width="2.3"/>
+  </symbol>
+  <symbol id="atomic-mine" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(22 24) scale(.5)"><use href="#uranium" width="48" height="48"/></g><path d="M8 44L30 14" fill="none" stroke="#50321f" stroke-width="6"/>
+    <path d="M8 44L30 14" fill="none" stroke="#d29550" stroke-width="2.6"/>
+    <path d="M12 9Q30 3 44 24q-3 2-4 3Q30 13 13 14z" fill="#aabdbb"/>
+    <path d="M16 10q14-2 23 11-10-9-23-8z" fill="#eef3ee" stroke="none"/>
+  </symbol>
+  <symbol id="atomic-refine" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M8 8h32v34q-16 6-32 0z" fill="#f2c33c"/><ellipse cx="24" cy="8" rx="16" ry="5" fill="#ffe08a"/><circle cx="24" cy="27" r="12" fill="#fff3c4"/><g transform="rotate(0 24 27)"><path d="M20.7 21.3L18.5 17.5q5.5-3 11 0l-2.2 3.8q-3.3-1.7-6.6 0z" fill="#263b40" stroke="none"/></g><g transform="rotate(120 24 27)"><path d="M20.7 21.3L18.5 17.5q5.5-3 11 0l-2.2 3.8q-3.3-1.7-6.6 0z" fill="#263b40" stroke="none"/></g><g transform="rotate(240 24 27)"><path d="M20.7 21.3L18.5 17.5q5.5-3 11 0l-2.2 3.8q-3.3-1.7-6.6 0z" fill="#263b40" stroke="none"/></g><circle cx="24" cy="27" r="2.6" fill="#263b40" stroke="none"/>
+  </symbol>
+  <symbol id="atomic-drill" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 5L10 44M24 5l14 39M19 19h10M15 31h18M19 19l14 12m-4-12L15 31" fill="none" stroke="#263b40" stroke-width="4.5"/>
+    <path d="M24 5L10 44M24 5l14 39M19 19h10M15 31h18M19 19l14 12m-4-12L15 31" fill="none" stroke="#f2c352" stroke-width="1.8"/>
+    <path d="M4 42h40v4H4z" fill="#7f8f96"/>
+    <path d="M24 0q7 8 0 10-7-2 0-10z" fill="#33404a"/>
+  </symbol>
+  <symbol id="atomic-broadcast" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <use href="#television" y="14" width="34" height="34"/>
+    <path d="M37 46V16" fill="none" stroke="#263b40" stroke-width="4"/>
+    <path d="M37 45V17" fill="none" stroke="#c84a3a" stroke-width="1.8"/><circle cx="37" cy="14" r="3.5" fill="#f2c352"/>
+    <path d="M31 19q-4-5 0-10m12 10q4-5 0-10M27 22q-6-8 0-16m20 16q6-8 0-16" fill="none" stroke="#4fa3b7" stroke-width="2.3"/>
+  </symbol>
+  <symbol id="atomic-fly" viewBox="0 0 48 48"><use href="#aircraft" width="48" height="48"/></symbol>
+  <symbol id="atomic-mold" viewBox="0 0 48 48"><use href="#plastics" width="48" height="48"/></symbol>
+</svg>
