@@ -21,12 +21,12 @@
     return 'Forage and hunt to build shelters for a growing population.';
   });
 
-  async function buy() {
+  async function buy({ currentTarget }) {
     if (!goal?.canBuy || !gameStore.buyUpgrade(goal.id)) return;
     chosen = '';
     await tick();
-    document.getElementById('goal-picker')?.focus();
-    if (!goal) document.getElementById('objective-title')?.focus();
+    if (goal) currentTarget.scrollIntoView({ block: 'nearest' });
+    else document.getElementById('objective-title')?.focus();
   }
 </script>
 
@@ -62,7 +62,7 @@
           Requires {prerequisite.name}
         {/if}
       </span>
-      <button class="btn" aria-disabled={!goal.canBuy} aria-describedby="goal-hint goal-cost" onclick={buy}>
+      <button class="btn scroll-mb-4" aria-disabled={!goal.canBuy} aria-describedby="goal-hint goal-cost" onclick={buy} onkeydown={event => { if (event.repeat && event.key === 'Enter') event.preventDefault(); }}>
         Buy {goal.name}
       </button>
     </div>
