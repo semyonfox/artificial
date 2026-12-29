@@ -292,11 +292,12 @@ body:has(.camp) { --ground: #0c2021; background: var(--ground); }
   .camp .materials li { font-size: .85rem; gap: .4375rem .25rem; }
   .camp .materials .camp-icon { width: 1.25rem; height: 1.25rem; }
   .camp .goal-purchase .btn { width: 100%; }
-  .camp .goal-purchase { justify-content: center; }
+  .camp .goal-purchase { justify-content: center; text-align: center; }
 }
 @media (max-width: 22.5rem) {
   .camp .topbar nav { flex: 1 0 100%; justify-content: space-around; }
   .camp .materials { grid-template-columns: minmax(0, 1fr); }
+  .camp .goal-choice select { font-size: max(1rem, 6vw); }
 }
 @media (height < 30rem) {
   .camp .valley img { width: auto; height: 30vh; margin-left: auto; mask-image: linear-gradient(90deg, transparent, #000 30%); }
