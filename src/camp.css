@@ -21,10 +21,10 @@
   padding-block: 0 2rem;
 }
 
-body:has(.camp) { background: #0c2021; }
+body:has(.camp) { --ground: #0c2021; background: var(--ground); }
 
 @media (prefers-color-scheme: light) {
-  body:has(.camp) { background: #f0f1eb; }
+  body:has(.camp) { --ground: #f0f1eb; background: var(--ground); }
 
   .camp {
     color-scheme: light;
@@ -301,8 +301,31 @@ body:has(.camp) { background: #0c2021; }
 @media (height < 30rem) {
   .camp .valley img { width: auto; height: 30vh; margin-left: auto; mask-image: linear-gradient(90deg, transparent, #000 30%); }
 }
+@media (height < 30rem) and (40rem <= width < 54rem) {
+  .camp .menu-btn { width: 2.75rem; padding: 0; justify-content: center; }
+  .camp .menu-btn > .hidden { display: none; }
+}
 @media (width < 40rem) or (height < 30rem) {
-  .camp > [role=status] { top: .75rem; bottom: auto; }
+  html:has(.camp) { scroll-padding-top: 5rem; }
+  .camp .topbar {
+    position: sticky;
+    top: -.5rem;
+    z-index: 40;
+    background: var(--ground);
+    box-shadow: 0 0 0 100vmax var(--ground);
+    clip-path: inset(0 -100vmax);
+  }
+  .camp > [role=status] {
+    display: grid;
+    top: .125rem;
+    bottom: auto;
+    overflow: clip;
+    overflow-clip-margin: .375rem;
+  }
+  .camp > [role=status] > button { grid-area: 1 / 1; padding-block: .25rem; box-shadow: none; }
+}
+@media (width < 24.375rem) {
+  .camp .topbar { top: -3.4375rem; }
 }
 @media (pointer: coarse) {
   .camp .action-key { display: none; }
