@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 354" fill="none">
+  <title>Cooling towers above a desert diner</title>
+  <style>
+    svg { --sky:#79cdc6; --band:#b5e3d0; --blush:#fbe3b8; --sun:#fff8dc; --far:#e39a7b; --farlit:#f2b691; --cloud:#fdf8ea; --steel:#c5cfcd; --steellit:#edf0e6; --steelshade:#8fa3a8; --glass:#bdeae4; --red:#e5533f; --sand:#eec07f; --sandlit:#f8d9a2; --sandshade:#c08c57; --roadc:#6f7278; --cream:#fff4d8; --teal:#1d8c8c; --gold:#f3b03c; --pink:#f08a86; --pinklit:#ffc0b2; --green:#4f8a63; --ink:#27454d; }
+    @media (prefers-color-scheme:dark) {
+      svg { --sky:#123a4a; --band:#1f5a62; --blush:#8c5a52; --sun:#ffe0a0; --far:#5a3c48; --farlit:#77504f; --cloud:#7fa0a2; --steel:#5d7278; --steellit:#84979a; --steelshade:#3a4d57; --glass:#ffd277; --red:#d84f40; --sand:#5d4a45; --sandlit:#77604f; --sandshade:#40353a; --roadc:#2a333d; --cream:#dccfae; --teal:#1f7a7c; --gold:#f0b045; --pink:#a85a62; --pinklit:#cf8480; --green:#2f5a4b; --ink:#0b1f29; }
+    }
+    svg:not(.nuclearFission) .nuclearFission, svg:not(.jetPropulsion) .jetPropulsion, svg:not(.polymerScience) .polymerScience, svg:not(.radarTechnology) .radarTechnology, svg:not(.transistor) .transistor { display:none; }
+  </style>
+  <defs>
+    <g id="cool"><path fill="var(--steellit)" d="M-52 0q22-62 12-120h80q-10 58 12 120-52 12-104 0z"/><path fill="var(--steelshade)" d="M40-120q-10 58 12 120-14 4-36 5 12-60 4-125z"/><path fill="var(--steel)" d="M8-120h14q8 66-6 125h-22q16-66 14-125z"/><path fill="var(--ink)" d="M-40-120q40-10 80 0-40 9-80 0z"/><path fill="var(--red)" d="M-39-108q39 9 78 0v9q-39 9-78 0z"/></g>
+    <path id="star" fill="var(--gold)" d="M0-24L4-7 18-16 9-2 26 2 9 6 16 20 3 10 0 26-4 10-17 19-9 6-26 1-9-2-17-16-4-7z"/>
+    <g id="auto"><path fill="var(--teal)" d="M-54-8q-2-12 10-14l24-2q10-13 22-13h20q10 2 18 13 14-1 22-8l-2 24z"/><path fill="var(--cream)" d="M-50-12h108l-1 4H-52z"/><path fill="var(--glass)" d="M-14-24q8-9 16-9v9zm20 0v-9h14q8 2 14 9z"/><circle cx="-32" cy="-6" r="10" fill="var(--ink)"/><circle cx="36" cy="-6" r="10" fill="var(--ink)"/><circle cx="-32" cy="-6" r="4.500" fill="var(--cream)"/><circle cx="36" cy="-6" r="4.500" fill="var(--cream)"/><path fill="var(--red)" d="M55-22h5v8h-5z"/></g>
+    <path id="cactusink" d="M-5 0v-22h-9q-7 0-7-8v-12h7v10q0 3 3 3h6v-31q0-7 5-7t5 7v24h6q3 0 3-3v-14h7v16q0 8-7 8H5V0z"/>
+    <g id="cactus" fill="var(--green)"><use href="#cactusink"/></g>
+  </defs>
+  <path fill="var(--sky)" d="M0 0h900v354h-900z"/>
+  <path fill="var(--band)" d="M0 96q220-26 460-14 220 10 440-12v120H0z"/>
+  <path fill="var(--blush)" d="M0 146q220-20 460-10 230 8 440-10v90H0z"/>
+  <circle cx="402" cy="92" r="40" fill="var(--sun)"/>
+  <path fill="var(--far)" d="M0 206v-26l50-6 20-46h70l22 46 60 4 26-28h60l24 30 80 2 16-20h40l12 20 420-4v170H0z"/>
+  <path fill="var(--farlit)" d="M70 128h26l-8 46-36 4zM248 150h22l-10 30-34 0z"/>
+  <g class="jetPropulsion">
+  <path fill="var(--cloud)" d="M250 72l250-34 2 5-252 36z"/>
+  <path fill="var(--steel)" d="M494 40q18-14 52-10 12 2 18 8-8 7-20 7l-40 1zM516 40l-22 26h12l34-24zM496 40l-14-18h10l18 16z"/>
+  <path fill="var(--red)" d="M546 30q12 2 18 8-8 7-18 7z"/>
+  </g>
+  <g class="nuclearFission">
+  <path fill="var(--cloud)" d="M556 76q-18-8-10-24 0-18 22-18 8-20 32-14 20-14 36 4 18 0 16 18 10 14-8 22-12 16-34 12zM704 92q-14-6-8-20 0-14 18-14 6-16 26-12 18-10 30 4 16 2 14 16 8 14-10 20-10 12-28 8z"/>
+  </g>
+  <use href="#cool" transform="translate(604 232) scale(1.2)"/>
+  <use href="#cool" transform="translate(736 232) scale(1.02)"/>
+  <path fill="var(--steelshade)" d="M652 196h48v36h-48z"/>
+  <path fill="var(--steel)" d="M646 198q30-46 60 0z"/>
+  <path fill="var(--steellit)" d="M646 198q10-20 28-23-10 10-12 23z"/>
+  <path fill="var(--glass)" d="M658 206h6v7h-6zM668 206h6v7h-6zM678 206h6v7h-6zM688 206h6v7h-6zM658 218h6v7h-6zM668 218h6v7h-6zM678 218h6v7h-6zM688 218h6v7h-6z"/>
+  <path fill="var(--sand)" d="M230 354q100-100 230-118 60-10 150-12 170 2 290 18v112H230z"/>
+  <path fill="var(--sandlit)" d="M400 262q100-30 250-30 100 2 160 10-120 4-190 20-120 12-220 0z"/>
+  <path fill="var(--roadc)" d="M560 354q20-60 110-84 90-22 230-22v14q-130 4-190 26-50 24-44 66z"/>
+  <path stroke="var(--cream)" stroke-width="3" stroke-dasharray="16 12" d="M612 342q16-42 90-62 70-18 190-24"/>
+  <g class="radarTechnology">
+  <path stroke="var(--ink)" stroke-width="4" d="M838 236l12-54 12 54m-20-18h16"/>
+  <path fill="var(--steel)" d="M814 142q-4 40 40 44 10 0 16-4z"/>
+  <path fill="var(--steelshade)" d="M814 142q30 8 56 40-34-2-56-40z"/>
+  <path stroke="var(--ink)" stroke-width="2.5" d="M842 164l20-22"/>
+  <circle cx="863" cy="141" r="4" fill="var(--red)"/>
+  <path stroke="var(--red)" stroke-width="2" stroke-linecap="round" d="M872 128q10 8 8 20m0-30q16 14 14 34"/>
+  </g>
+  <path fill="var(--teal)" d="M398 254l24-38h140l-14 38z"/>
+  <path fill="var(--glass)" d="M430 232h106v24h-106z"/>
+  <path fill="var(--ink)" d="M430 254h112v4h-112zM456 232h3v24h-3zm26 0h3v24h-3zm26 0h3v24h-3z"/>
+  <path fill="var(--cream)" d="M392 220l12-12h176l-22 12z"/>
+  <path fill="var(--red)" d="M404 208h176l-3 2H402z"/>
+  <path fill="var(--sandshade)" d="M410 254h150v8h-150z"/>
+  <path stroke="var(--ink)" stroke-width="4" d="M418 256v-116m18 116v-116"/>
+  <path fill="var(--red)" d="M388 150l60-24 26 16-60 26z"/>
+  <path fill="var(--cream)" d="M398 150l48-18 16 10-48 19z"/>
+  <use href="#star" transform="translate(434 112) scale(1)"/>
+  <g class="polymerScience">
+  <path fill="var(--pink)" d="M462 300q0-42 46-42t46 42z"/>
+  <path fill="var(--pinklit)" d="M470 296q2-28 28-34-14 14-14 34z"/>
+  <path fill="var(--glass)" d="M498 300v-18q10-14 20 0v18z"/>
+  <path stroke="var(--cream)" stroke-width="2" d="M462 300h92"/>
+  <path fill="var(--teal)" d="M566 300v-16l-6-10h22l-6 10v16z"/>
+  <path fill="var(--red)" d="M586 300v-10h16v10z"/>
+  </g>
+  <g class="transistor">
+  <path stroke="var(--ink)" stroke-width="3" d="M520 208v-46m-16 6h32m-26 9h20m-14 9h9"/>
+  <path fill="var(--cream)" d="M790 312v-26q0-6 6-6h42q6 0 6 6v26z"/>
+  <path fill="var(--teal)" d="M796 306v-20h28v20z"/>
+  <circle cx="834" cy="290" r="3" fill="var(--red)"/>
+  <circle cx="834" cy="300" r="3" fill="var(--ink)"/>
+  <path stroke="var(--ink)" stroke-width="2" d="M816 280l-12-20m12 20l12-20m-30 52v8m40-8v8"/>
+  </g>
+  <use href="#auto" transform="translate(700 326) scale(1.15)"/>
+  <use href="#cactus" transform="translate(872 300) scale(1.3)"/>
+  <use href="#cactus" transform="translate(378 292) scale(1)"/>
+  <path fill="var(--ink)" d="M0 250q80 6 140 34 80 36 220 46 240 12 540 10v14H0z"/>
+  <g fill="var(--ink)">  <use href="#cactusink" transform="translate(70 280) scale(3.4)"/>
+  <use href="#cactusink" transform="translate(160 300) scale(1.9)"/>
+  </g>
+
+</svg>

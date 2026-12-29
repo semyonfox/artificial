@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="sticks" viewBox="0 0 48 48">
+    <g stroke="#452e23" stroke-width="1.7" stroke-linejoin="round">
+      <path d="M5 32L27 8l5-3 3 2-6 7-5 9-14 15z" fill="#bf7341"/>
+      <path d="M12 37l10-17 2-12 3 1 1 8 9-11 4 4-9 12-10 14-5 6z" fill="#df9a54"/>
+      <path d="M18 37l13-13 9-3 4-4-1 6-7 4-14 16z" fill="#b56634"/>
+      <path d="M13 21l17 11-2 4-17-11z" fill="#f3cf86"/>
+      <path d="M15 19l17 10-2 4-18-10z" fill="#f9d991"/>
+      <path d="M5 32l5 2 1 4-6-1zm7 5l6 1-1 4-6-1zm6 1l4 1v4l-4-1z" fill="#ffe2a8"/>
+    </g>
+    <path d="M26 23l10-13m-9 23l-4 5m-8-7l2-3" stroke="#fff1b7" stroke-width="2"/>
+  </symbol>
+  <symbol id="stones" viewBox="0 0 48 48">
+    <path d="M5 31l5-14 12-8 12 3 9 13-1 11-13 5-18-2z" fill="#596b70" stroke="#263b40" stroke-width="2"/>
+    <path d="M6 30l5-12 12-8 10 3-11 11z" fill="#d2dbd8"/>
+    <path d="M22 24l11-11 8 13-10 5z" fill="#95a7a5"/>
+    <path d="M6 30l16-6-6 12z" fill="#a2b3b1"/>
+    <path d="M31 31l10-5v9l-12 4z" fill="#344b54"/>
+    <path d="M15 18l7-5 5 1-6 3z" fill="#f4f3df"/>
+  </symbol>
+  <symbol id="population" viewBox="0 0 48 48">
+    <path d="M3 40v-7c0-6 9-10 13-10s13 4 13 10v7z" fill="#c88747" stroke="#664426" stroke-width="2"/>
+    <circle cx="16" cy="14" r="8" fill="#f0bd80" stroke="#664426" stroke-width="2"/>
+    <path d="M19 41v-6c0-6 8-10 13-10s12 4 12 10v6z" fill="#5a9589" stroke="#204c4c" stroke-width="2"/>
+    <circle cx="32" cy="17" r="7" fill="#a4d5ba" stroke="#204c4c" stroke-width="2"/>
+  </symbol>
+  <symbol id="bones" viewBox="0 0 48 48">
+    <path d="M29 12C26 1 40 1 39 10c10-1 9 12-2 10L19 37c3 9-10 11-10 2-10 0-8-14 2-10z" fill="#eee2be" stroke="#745c43" stroke-width="2.5"/>
+    <path d="M10 35l4-1 19-17 6 1-5 1-18 17-2 4z" fill="#c5a677"/>
+  </symbol>
+  <symbol id="fur" viewBox="0 0 48 48">
+    <path d="M17 7l7 3 7-4 11 8-4 6-4-2v9l7 9-6 5-9-5-8 2-6 4-6-6 7-9v-9l-4 2-4-6z" fill="#a95b37" stroke="#522f22" stroke-width="2"/>
+    <path d="M17 11l6 4 6-3 6 3-5 4-1 8 4 7-8-4-10 4 3-7-1-8-5-3z" fill="#e1a15b"/>
+    <path d="M23 15l4 5-3 11-3-7z" fill="#bb7445"/>
+  </symbol>
+  <symbol id="meat" viewBox="0 0 48 48">
+    <path d="M6 20Q11 3 28 7c17 3 22 22 8 30-7 4-20 1-26-1Q1 33 6 20z" fill="#984133" stroke="#66261d" stroke-width="2"/>
+    <path d="M7 22Q14 5 29 10c9 3 17 13 9 20-9 6-14-2-22 0Q4 32 7 22z" fill="#df7560" stroke="#fdd2a5" stroke-width="3"/>
+    <ellipse cx="22" cy="19" rx="6" ry="5" fill="#ffdbb0"/>
+  </symbol>
+  <symbol id="cookedMeat" viewBox="0 0 48 48">
+    <path d="M8 32l10-9 7 7-10 8c0 8-9 7-8 2-6-1-6-9 1-8z" fill="#f7e9c6" stroke="#664227" stroke-width="2"/>
+    <path d="M13 24C15 10 26 3 35 7c11 5 12 24-10 27-6 0-12-5-12-10z" fill="#ad5428" stroke="#68341d" stroke-width="2"/>
+    <path d="M16 22c4-12 13-15 20-11l3 5-8-2-8 9z" fill="#f7a94a"/>
+    <path d="M20 14l6 7m0-12l6 7" stroke="#7d3624" stroke-width="2.5"/>
+  </symbol>
+  <symbol id="paleolithic-hunt" viewBox="0 0 48 48">
+    <path d="M4 40L30 14l4 4L8 44z" fill="#ecaf60" stroke="#482d24" stroke-width="2"/>
+    <path d="M22 16L44 4l-9 23-5-6z" fill="#aabdbb" stroke="#183735" stroke-width="2"/>
+    <path d="M30 20L42 7 24 16z" fill="#f5edcd"/>
+    <path d="M21 19l8 7m-11-4l8 7" stroke="#563521" stroke-width="3"/>
+  </symbol>
+  <symbol id="paleolithic-cook" viewBox="0 0 48 48">
+    <path d="M22 4q13 5 10 17l6-6c12 21-4 29-15 29C9 44 2 30 12 17l3 6Q24 14 22 4z" fill="#df692b" stroke="#743622" stroke-width="2"/>
+    <path d="M25 14q-1 9-8 15c-10 14 19 19 17 2l-1-5-5 5z" fill="#ffc65d"/>
+    <path d="M24 28c6 7 7 12 0 13-6-1-4-6 0-13z" fill="#fff3c9"/>
+  </symbol>
+  <symbol id="paleolithic-forage" viewBox="0 0 48 48"><use href="#sticks" width="48" height="48"/></symbol>
+  <symbol id="defense" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 3q9 5 18 5 1 26-18 37Q5 34 6 8q9 0 18-5z" fill="#d99a3e"/>
+    <path d="M24 9q6 3 12 4 0 18-12 26Q12 31 12 13q6-1 12-4z" fill="#4a86a8"/>
+    <path d="M24 9v30Q12 31 12 13q6-1 12-4z" fill="#a9daea" stroke="none"/><circle cx="24" cy="22" r="4.5" fill="#f2c352"/>
+  </symbol>
+</svg>

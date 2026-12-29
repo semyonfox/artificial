@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="printing" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M6 4h7v40H6zm29 0h7v40h-7z" fill="#b9793f"/>
+    <path d="M4 4h40v7H4z" fill="#d29550"/>
+    <path d="M24 11v10" fill="none" stroke="#263b40" stroke-width="6"/>
+    <path d="M24 11v10" fill="none" stroke="#aabdbb" stroke-width="2.5"/>
+    <path d="M14 15h22" fill="none" stroke="#50321f" stroke-width="4"/>
+    <path d="M15 15h20" fill="none" stroke="#f0bd7a" stroke-width="1.5"/>
+    <path d="M14 21h20v5H14z" fill="#6b3f22"/>
+    <path d="M10 33h28v5H10z" fill="#d29550"/>
+    <path d="M14 28h20v5H14z" fill="#fbeccb"/>
+    <path d="M17 30.5h14" fill="none" stroke="#263b40" stroke-width="1.6"/>
+    <path d="M4 44h40" fill="none" stroke="#50321f" stroke-width="3"/>
+  </symbol>
+  <symbol id="exploration" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="24" cy="26" r="19" fill="#d99a3e"/><circle cx="24" cy="26" r="14" fill="#f7ecd0"/>
+    <path d="M24 14v3m0 18v3M12 26h3m18 0h3" fill="none" stroke="#50321f" stroke-width="2"/>
+    <path d="M31 15l-3 14-8-5z" fill="#c84a3a"/>
+    <path d="M17 37l3-13 8 5z" fill="#4a86a8"/><circle cx="24" cy="4" r="3" fill="#f2c352"/>
+    <path d="M12 17q4-6 10-6" fill="none" stroke="#fdeaa6" stroke-width="2"/>
+  </symbol>
+  <symbol id="banking" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M4 22Q4 8 24 8t20 14v4H4z" fill="#a9713f"/>
+    <path d="M4 26h40v17H4z" fill="#8a5526"/>
+    <path d="M7 20q1-9 15-10v10z" fill="#d29550" stroke="none"/>
+    <path d="M10 9h5v34h-5zm23 0h5v34h-5z" fill="#aabdbb"/><ellipse cx="20" cy="24" rx="5" ry="3" fill="#f2c352"/><ellipse cx="28" cy="24" rx="5" ry="3" fill="#f2c352"/>
+    <path d="M19 26h10v10H19z" fill="#f2c352"/>
+    <path d="M24 30v3" fill="none" stroke="#50321f" stroke-width="2.5"/>
+  </symbol>
+  <symbol id="navigation" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 2v44M2 24h44M8.5 8.5l31 31m0-31l-31 31" fill="none" stroke="#50321f" stroke-width="6"/>
+    <path d="M24 3v42M3 24h42M9 9l30 30m0-30L9 39" fill="none" stroke="#d29550" stroke-width="2.6"/><circle cx="24" cy="24" r="15" fill="#a9713f"/><circle cx="24" cy="24" r="10" fill="#f0d5a0"/>
+    <path d="M24 14v20M14 24h20" fill="none" stroke="#a9713f" stroke-width="3"/><circle cx="24" cy="24" r="4.5" fill="#f2c352"/>
+    <path d="M12 20q3-6 9-8" fill="none" stroke="#f0bd7a" stroke-width="2"/>
+  </symbol>
+  <symbol id="ships" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 3v32M11 9v24m26-21v20" fill="none" stroke="#50321f" stroke-width="2.6"/>
+    <path d="M14 8q11 4 19 0 3 9 0 16-9-4-19 0 3-8 0-16z" fill="#fbeccb"/>
+    <path d="M4 13q5 2 10 0v12q-5-2-10 0zm30 2q5 2 10-1-1 6 1 11-6-1-11 0z" fill="#ecd7a6"/>
+    <path d="M2 31l10 2h22l12-5q-2 15-12 16H14Q5 43 2 31z" fill="#a9713f"/>
+    <path d="M7 38h33" fill="none" stroke="#efc27d" stroke-width="1.8"/>
+    <path d="M24 3l9-2v5l-9 1z" fill="#c84a3a"/>
+    <path d="M24 11v8m-4-4h8" fill="none" stroke="#c84a3a" stroke-width="2.6"/>
+  </symbol>
+  <symbol id="renaissance-invest" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M19 13Q3 24 5 36q2 8 19 8t19-8Q45 24 29 13z" fill="#a9713f"/>
+    <path d="M18 17Q8 26 9 35q2 4 7 5-3-12 6-23z" fill="#d29550" stroke="none"/>
+    <path d="M15 4q9 5 18 0l-4 9H19z" fill="#c98946"/>
+    <path d="M17 13h14" fill="none" stroke="#c84a3a" stroke-width="3.5"/><circle cx="25" cy="29" r="8" fill="#f2c352"/>
+    <path d="M25 24v10m-5-5h10" fill="none" stroke="#8a5526" stroke-width="2.4"/>
+  </symbol>
+  <symbol id="renaissance-copy" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(0 8) scale(0.833)" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M10 8h26v32H10z" fill="#f3dcae"/>
+    <path d="M6 5h34q4 0 4 4t-4 4H6q4-4 0-8zm36 30H8q-4 0-4 4t4 4h34q-4-4 0-8z" fill="#dcb87a"/>
+    <path d="M15 19h7m4 0h6M15 25h11m4 0h2M15 31h4m4 0h9" fill="none" stroke="#6b3019" stroke-width="2.4"/></g>
+    <path d="M20 32Q23 12 45 2q1 20-20 27z" fill="#d8e8ee"/>
+    <path d="M16 40l9-10Q32 17 42 5" fill="none" stroke="#4d6a72" stroke-width="1.8"/>
+    <path d="M34 33h11v10H34z" fill="#4a5660"/>
+    <path d="M37 30h5v4h-5z" fill="#263b40" stroke="none"/>
+  </symbol>
+  <symbol id="tea" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M8 20h26v10q-1 12-13 12T8 30z" fill="#f4f8f8"/>
+    <path d="M34 23q9-1 8 5-1 6-9 6" fill="none" stroke="#263b40" stroke-width="3"/><ellipse cx="21" cy="20" rx="13" ry="4" fill="#7fa04c"/>
+    <path d="M16 13q-3-4 1-8m8 8q-3-4 1-8" fill="none" stroke="#aab8bd" stroke-width="2.3"/>
+    <path d="M3 42h36v3H3z" fill="#c5d3d6"/>
+  </symbol>
+  <symbol id="coffee" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M8 10q16-9 24 3 8 16-6 27Q9 43 5 28 3 16 8 10z" fill="#7c4a2a"/>
+    <path d="M11 10q2 9 8 13 8 6 6 16" fill="none" stroke="#e0b080" stroke-width="2.6"/>
+    <path d="M9 14q-4 8 1 16 0-9-1-16z" fill="#b57a4c" stroke="none"/>
+    <path d="M36 24q9 1 9 11-5 9-14 6 8-7 5-17z" fill="#8f5a35"/>
+  </symbol>
+  <symbol id="renaissance-print" viewBox="0 0 48 48"><use href="#printing" width="48" height="48"/></symbol>
+  <symbol id="renaissance-explore" viewBox="0 0 48 48"><use href="#exploration" width="48" height="48"/></symbol>
+</svg>

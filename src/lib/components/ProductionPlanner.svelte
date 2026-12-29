@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { gameStore } from '../stores/gameStore.js';
   import { formatEraName, formatNumber, formatResourceName } from '../utils/gameFormatting.js';
-  import ResourceIcon from './ResourceIcon.svelte';
+  import CampIcon from './CampIcon.svelte';
 
   let plan = $state(null);
 
@@ -102,7 +102,7 @@
           <li class="py-2">
             <div class="flex items-start justify-between gap-3 text-sm">
               <div class="min-w-0">
-                <ResourceIcon name={row.resource} />
+                <CampIcon name={row.resource} />
                 <span class="font-semibold text-paper">{formatResourceName(row.resource)}</span>
               </div>
               <span class="shrink-0 font-semibold tabular-nums" class:text-success={row.rate > 0} class:text-warning={row.rate < 0}>

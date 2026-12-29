@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="iron" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M4 41l6-15h12l5 15zm18 0l6-15h11l6 15z" fill="#5d6a72"/>
+    <path d="M12 26l6-15h13l6 15z" fill="#6f7d86"/>
+    <path d="M19 13h10l2 4H17zM11 28h9l1 4H9zm18 0h9l1 4H27z" fill="#b4c1c6" stroke="none"/>
+    <path d="M14 36h7v3h-8zm18 0h7l1 3h-9z" fill="#a4583a" stroke="none"/>
+  </symbol>
+  <symbol id="coal" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M4 38l3-13 9-5 4-10 13-1 6 11 5 5-1 14-18 3z" fill="#46525c"/>
+    <path d="M9 27l8-5 5 6-9 6zm13-15l10-1-4 9-8 0z" fill="#9aa8b0" stroke="none"/>
+    <path d="M28 24l10-1 2 8-9 4z" fill="#6f7e88" stroke="none"/>
+    <path d="M17 36l8-5 5 6-8 3z" fill="#4a5660" stroke="none"/>
+  </symbol>
+  <symbol id="steel" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(-24 24 24)"><path d="M3 12h42v8H3zm0 16h42v8H3z" fill="#8fb0c2"/>
+    <path d="M3 20h42v8H3z" fill="#6d8fa3"/>
+    <path d="M5 14h38v2H5zm0 16h38v2H5z" fill="#f0f8fa" stroke="none"/>
+    <path d="M12 10h5v28h-5zm19 0h5v28h-5z" fill="#c98946"/></g>
+  </symbol>
+  <symbol id="coins" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="18" cy="38" rx="14" ry="6" fill="#d99a3e"/><ellipse cx="18" cy="32" rx="14" ry="6" fill="#f2c352"/><ellipse cx="18" cy="26" rx="14" ry="6" fill="#d99a3e"/><ellipse cx="18" cy="20" rx="14" ry="6" fill="#f2c352"/><circle cx="34" cy="16" r="11" fill="#f2c352"/>
+    <path d="M34 9l2 5 5 0-4 3 2 5-5-3-5 3 2-5-4-3 5 0z" fill="none" stroke="#a8642a" stroke-width="1.6"/>
+    <path d="M8 19q5-4 13-3l-9 5z" fill="#fdeaa6" stroke="none"/>
+  </symbol>
+  <symbol id="roads" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M19 6h10l16 37H3z" fill="#8d9a99"/>
+    <path d="M20 8h4l-6 33H7z" fill="#c9d2cc" stroke="none"/>
+    <path d="M17 13h14M13 22h22M9 32h30M24 7v6m-3 0l-1 9m9-9l1 9m-6 0v10m-8 0l-2 10m18-10l3 10" fill="none" stroke="#263b40" stroke-width="1.7"/>
+    <path d="M37 9q4-5 8 0v13h-8z" fill="#e6e0cc"/>
+  </symbol>
+  <symbol id="cities" viewBox="0 0 48 48" stroke="#56291a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M14 16l10-11 10 11v26H14z" fill="#efd9ae"/>
+    <path d="M12 17L24 4l12 13z" fill="#ad4f35"/>
+    <path d="M3 23h13v20H3zm29 0h13v20H32z" fill="#dcb87a"/>
+    <path d="M1 24l8-7 8 7zm30 0l8-7 8 7z" fill="#c8713c"/>
+    <path d="M19 43V33q5-6 10 0v10z" fill="#6b3019"/>
+    <path d="M20 20h3v5h-3zm5 0h3v5h-3zM7 28h4v5H7zm30 0h4v5h-4z" fill="#4a86a8" stroke="none"/>
+  </symbol>
+  <symbol id="knowledge" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M8 8l7 4h18l7-4q3 12 2 20-3 15-18 16Q9 43 6 28 5 20 8 8z" fill="#a9713f"/>
+    <path d="M16 28q8 6 16 0 2 9-8 14-10-5-8-14z" fill="#efd9ae"/><circle cx="16" cy="20" r="8" fill="#fbeccb"/><circle cx="32" cy="20" r="8" fill="#fbeccb"/><circle cx="17" cy="20" r="3.6" fill="#50321f" stroke="none"/><circle cx="31" cy="20" r="3.6" fill="#50321f" stroke="none"/><circle cx="18" cy="19" r="1.2" fill="#fff" stroke="none"/><circle cx="32" cy="19" r="1.2" fill="#fff" stroke="none"/>
+    <path d="M21 25h6l-3 6z" fill="#f2a93c"/>
+    <path d="M20 34l4 3 4-3" fill="none" stroke="#50321f" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="iron-mineIron" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(22 24) scale(.5)"><use href="#iron" width="48" height="48"/></g><path d="M8 44L30 14" fill="none" stroke="#50321f" stroke-width="6"/>
+    <path d="M8 44L30 14" fill="none" stroke="#d29550" stroke-width="2.6"/>
+    <path d="M12 9Q30 3 44 24q-3 2-4 3Q30 13 13 14z" fill="#aabdbb"/>
+    <path d="M16 10q14-2 23 11-10-9-23-8z" fill="#eef3ee" stroke="none"/>
+  </symbol>
+  <symbol id="iron-forge" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M4 26h31q0-3 9-3-2 9-13 10l1 5h6v6H11v-6h6l1-5Q5 33 4 26z" fill="#6f7d86"/>
+    <path d="M7 27h29l-1 2H8z" fill="#c5d0d3" stroke="none"/>
+    <path d="M12 20l22-4 2 6-23 3z" fill="#ff9a3c"/><g transform="rotate(24 30 10)"><path d="M20 2h18v10H20z" fill="#8598a0"/>
+    <path d="M38 5h9v4h-9z" fill="#c98946"/></g><path d="M8 13l4 3M6 19h4M16 9l1 4" fill="none" stroke="#ffd277" stroke-width="2.4"/>
+  </symbol>
+  <symbol id="iron-mint" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <use href="#coins" y="10" width="38" height="38"/><g transform="rotate(20 36 14)"><path d="M29 3h15v10H29z" fill="#8598a0"/>
+    <path d="M34 13h5v17h-5z" fill="#c98946"/>
+    <path d="M31 5h11v2H31z" fill="#e6ede6" stroke="none"/></g>
+  </symbol>
+</svg>

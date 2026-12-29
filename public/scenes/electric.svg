@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 354" fill="none">
+  <title>An art deco street with a tram</title>
+  <style>
+    svg { --sky:#a8d8c8; --band:#d6ecc4; --blush:#f8e8ab; --sun:#fffbe0; --far:#8dbcb0; --mid:#5e9a96; --win:#cfe9d4; --tower:#e8d6a6; --towerlit:#fbeec8; --towershade:#bfa275; --towerwin:#7b8f8a; --gold:#d99a2b; --hot:#fff3a8; --shop:#b45540; --shopshade:#7e3a37; --glass:#ffe9a6; --neon:#ea5a4c; --kerb:#d9ccb0; --road:#54666b; --dash:#f2e6bc; --tram:#c23f34; --tramlit:#f3b53f; --cream:#fbf0d2; --roof:#6b3431; --auto:#1f7a78; --autolit:#4fb3a6; --ink:#1d3a42; --chem:#c9d2cc; --chemlit:#eef3ea; --smoke:#f6f3dc; }
+    @media (prefers-color-scheme:dark) {
+      svg { --sky:#0f2c3b; --band:#17434e; --blush:#2c6260; --sun:#f6ecc0; --far:#153a46; --mid:#113440; --win:#f1c557; --tower:#6d6a5a; --towerlit:#8d8566; --towershade:#444a48; --towerwin:#2b3a40; --gold:#e0a53a; --hot:#ffe27d; --shop:#6d3634; --shopshade:#42262c; --glass:#ffcf63; --neon:#ff6a55; --kerb:#4d5a59; --road:#1c2d36; --dash:#a89a63; --tram:#a8382f; --tramlit:#e5a637; --cream:#d9cba6; --roof:#40252a; --auto:#1b6a69; --autolit:#3b938a; --ink:#07161f; --chem:#5f7577; --chemlit:#82989a; --smoke:#5d7b80; }
+    }
+    svg:not(.electricalGrid) .electricalGrid, svg:not(.telephony) .telephony, svg:not(.organicChemistry) .organicChemistry, svg:not(.internalCombustion) .internalCombustion, svg:not(.assemblyLine) .assemblyLine { display:none; }
+  </style>
+  <defs>
+    <g id="car"><path fill="var(--ink)" d="M-46-6h92v5h-92z"/><path fill="var(--auto)" d="M-48-6v-9q2-9 16-10l14-2 8-14h30l10 16q16 0 18 10v9z"/><path fill="var(--autolit)" d="M-46-16q4-7 14-8l24-2-2 8z"/><path fill="var(--hot)" d="M-14-26l7-11h10v11zm21 0v-11h9l7 11z"/><path fill="var(--ink)" d="M-41-3a11 11 0 1 1 22 0 11 11 0 1 1-22 0zm62 0a11 11 0 1 1 22 0 11 11 0 1 1-22 0z"/><circle cx="-30" cy="-3" r="5" fill="var(--cream)"/><circle cx="32" cy="-3" r="5" fill="var(--cream)"/><circle cx="-48" cy="-13" r="4" fill="var(--hot)"/></g>
+  </defs>
+  <path fill="var(--sky)" d="M0 0h900v354h-900z"/>
+  <path fill="var(--band)" d="M0 110q220-24 460-12 220 8 440-10v110H0z"/>
+  <path fill="var(--blush)" d="M0 156q220-16 450-8 230 6 450-8v80H0z"/>
+  <circle cx="392" cy="84" r="34" fill="var(--sun)"/>
+  <path fill="var(--far)" d="M0 214v-70h38v-24h34v40h26v-62h12v-14h8v14h12v50h40v26h30v-52h44v64h34v-38h30v50h52v-66h40v32h30v50h470v30H0z"/>
+  <path fill="var(--mid)" d="M430 236V122h20v-14h34v14h16v114zM790 236V96h16V80h36v16h16v140zM858 236v-96h42v96z"/>
+  <path fill="var(--win)" d="M454 132h6v8h-6zM468 132h6v8h-6zM482 132h6v8h-6zM440 147h6v8h-6zM454 147h6v8h-6zM468 147h6v8h-6zM482 147h6v8h-6zM440 162h6v8h-6zM454 162h6v8h-6zM482 162h6v8h-6zM440 177h6v8h-6zM454 177h6v8h-6zM468 177h6v8h-6zM482 177h6v8h-6zM454 192h6v8h-6zM468 192h6v8h-6zM482 192h6v8h-6zM440 207h6v8h-6zM454 207h6v8h-6zM468 207h6v8h-6zM482 207h6v8h-6zM813 106h6v8h-6zM826 106h6v8h-6zM839 106h6v8h-6zM800 121h6v8h-6zM813 121h6v8h-6zM826 121h6v8h-6zM839 121h6v8h-6zM800 136h6v8h-6zM813 136h6v8h-6zM839 136h6v8h-6zM800 151h6v8h-6zM813 151h6v8h-6zM826 151h6v8h-6zM839 151h6v8h-6zM813 166h6v8h-6zM826 166h6v8h-6zM839 166h6v8h-6zM800 181h6v8h-6zM813 181h6v8h-6zM826 181h6v8h-6zM839 181h6v8h-6zM800 196h6v8h-6zM813 196h6v8h-6zM839 196h6v8h-6zM800 211h6v8h-6zM813 211h6v8h-6zM826 211h6v8h-6zM839 211h6v8h-6zM878 150h6v8h-6zM890 150h6v8h-6zM866 165h6v8h-6zM878 165h6v8h-6zM890 165h6v8h-6zM866 180h6v8h-6zM878 180h6v8h-6zM866 195h6v8h-6zM878 195h6v8h-6zM890 195h6v8h-6zM878 210h6v8h-6zM890 210h6v8h-6z"/>
+  <path fill="var(--tower)" d="M584 240V128h16V84h14V54h12V34h28v20h12v30h14v44h16v112z"/>
+  <path fill="var(--towerlit)" d="M584 240V128h16V84h14V54h12V34h8v206z"/>
+  <path fill="var(--towershade)" d="M666 54v30h14v44h16v112h-22V128h-10V54z"/>
+  <path fill="var(--gold)" d="M626 36q14-34 28 0zM638 14l2-22h1l2 22zM612 82h56v4h-56zM598 126h84v4h-84zM582 160h116v3h-116z"/>
+  <path stroke="var(--gold)" stroke-width="2.5" d="M626 36l14-22 14 22m-20 0l6-14 6 14"/>
+  <path fill="var(--towerwin)" d="M618.5 136h5v10h-5zM631.0 136h5v10h-5zM643.5 136h5v10h-5zM656.0 136h5v10h-5zM606.0 152h5v10h-5zM618.5 152h5v10h-5zM631.0 152h5v10h-5zM656.0 152h5v10h-5zM668.5 152h5v10h-5zM606.0 168h5v10h-5zM631.0 168h5v10h-5zM643.5 168h5v10h-5zM656.0 168h5v10h-5zM668.5 168h5v10h-5zM606.0 184h5v10h-5zM618.5 184h5v10h-5zM631.0 184h5v10h-5zM643.5 184h5v10h-5zM668.5 184h5v10h-5zM606.0 200h5v10h-5zM618.5 200h5v10h-5zM643.5 200h5v10h-5zM656.0 200h5v10h-5zM668.5 200h5v10h-5zM618.5 216h5v10h-5zM631.0 216h5v10h-5zM643.5 216h5v10h-5zM656.0 216h5v10h-5zM618 90h5v11h-5zM630 90h5v11h-5zM642 90h5v11h-5zM654 90h5v11h-5zM618 107h5v11h-5zM630 107h5v11h-5zM642 107h5v11h-5zM654 107h5v11h-5zM630 60h5v12h-5zM642 60h5v12h-5z"/>
+  <g class="electricalGrid">
+  <path fill="var(--hot)" d="M606.0 136h5v10h-5zM668.5 136h5v10h-5zM643.5 152h5v10h-5zM618.5 168h5v10h-5zM656.0 184h5v10h-5zM631.0 200h5v10h-5zM606.0 216h5v10h-5zM668.5 216h5v10h-5zM440 132h6v8h-6zM468 162h6v8h-6zM440 192h6v8h-6zM800 106h6v8h-6zM826 136h6v8h-6zM800 166h6v8h-6zM826 196h6v8h-6z"/>
+  <path stroke="var(--ink)" stroke-width="2.6" d="M746 226l18-130 18 130m-34-24l32-22m-28-8l22-22m-2 74l-28-22m24-8l-18-22M742 116h44m-38 18h32m-16-38v-6"/>
+  <path stroke="var(--ink)" stroke-width="1.2" d="M786 116q60 24 114 0M742 116q-24 16-58 18"/>
+  </g>
+  <path fill="var(--shopshade)" d="M470 196h430v46h-430z"/>
+  <path fill="var(--shop)" d="M470 196h110v46h-110zM700 196h96v46h-96z"/>
+  <path fill="var(--gold)" d="M470 192h430v5h-430z"/>
+  <path fill="var(--glass)" d="M480 210h40v32h-40zM526 210h44v32h-44zM708 210h36v32h-36zM750 210h38v32h-38zM806 210h38v32h-38zM850 210h44v32h-44z"/>
+  <path fill="var(--neon)" d="M476 200h48l-6 12h-42zM704 200h44v12h-38zM802 200h46v12h-46z"/>
+  <path fill="var(--shopshade)" d="M488 200h8l-3 12h-9zm17 0h8l-4 12h-8zm211 0h8v12h-8zm17 0h8v12h-8zm81 0h8v12h-8zm18 0h8v12h-8z"/>
+  <path fill="var(--kerb)" d="M300 242h600v10h-600z"/>
+  <path fill="var(--road)" d="M280 252h620v102H200z"/>
+  <path stroke="var(--dash)" stroke-width="3" d="M420 322h40m30 0h40m30 0h40m30 0h40m30 0h40m30 0h40m30 0h40"/>
+  <path stroke="var(--ink)" stroke-width="2" d="M330 292h570m-590 10h590"/>
+  <g class="assemblyLine">
+  <path fill="var(--mid)" d="M330 204h84v38h-84zM330 206l16-16v14l16-14v14l16-14v14l16-14v14l20-14v18z"/>
+  <path fill="var(--towershade)" d="M396 192l3-52h9l3 52z"/>
+  <path stroke="var(--smoke)" stroke-width="7" stroke-linecap="round" opacity=".6" d="M403 134q-9-12 2-22t0-20"/>
+  <path fill="var(--win)" d="M338 214h8v12h-8zM353 214h8v12h-8zM368 214h8v12h-8zM383 214h8v12h-8zM398 214h8v12h-8z"/>
+  </g>
+  <g class="organicChemistry">
+  <path fill="var(--towershade)" d="M858 176h4v20h-4zM888 176h4v20h-4z"/>
+  <path fill="var(--chem)" d="M848 160q28-12 54 0v22q-26 8-54 0z"/>
+  <path fill="var(--chemlit)" d="M848 160q10-6 18-6v29q-10-1-18-1z"/>
+  <path stroke="var(--ink)" stroke-width="2" d="M875 154v-20m-6 0h12"/>
+  </g>
+  <g class="telephony">
+  <path stroke="var(--ink)" stroke-width="3.5" d="M452 252v-104m-18 10h36m-32 12h28"/>
+  <path stroke="var(--ink)" stroke-width="1.2" d="M300 156q70 24 134 2m36 0q60 26 114 12M300 170q70 22 138 0m28 0q60 24 118 12"/>
+  <path fill="var(--neon)" d="M484 214h18v28h-18z"/>
+  <path fill="var(--hot)" d="M487 218h12v12h-12z"/>
+  <path fill="var(--gold)" d="M483 210h20v5h-20z"/>
+  </g>
+  <path fill="var(--ink)" d="M556 292v-6h146v6zM572 290a8 8 0 1 0 16 0zm26 0a8 8 0 1 0 16 0zm46 0a8 8 0 1 0 16 0zm26 0a8 8 0 1 0 16 0z"/>
+  <path fill="var(--tram)" d="M552 286v-46q0-8 8-8h138q8 0 8 8v46z"/>
+  <path fill="var(--tramlit)" d="M552 266h154v5H552z"/>
+  <path fill="var(--cream)" d="M552 262v-22q0-8 8-8h138q8 0 8 8v22z"/>
+  <path fill="var(--roof)" d="M560 232q4-8 14-8h110q10 0 14 8z"/>
+  <path fill="var(--hot)" d="M562 239h15v17h-15zM582 239h15v17h-15zM602 239h15v17h-15zM622 239h15v17h-15zM642 239h15v17h-15zM662 239h15v17h-15zM682 239h15v17h-15z"/>
+  <circle cx="556" cy="276" r="4" fill="var(--hot)"/>
+  <path stroke="var(--ink)" stroke-width="2" d="M618 224l12-24 12 24m-22-24h20"/>
+  <path stroke="var(--ink)" stroke-width="1.2" d="M300 200h600"/>
+  <path fill="var(--ink)" d="M566 248q0-6 4-6t4 6v8h-8zm60 0q0-6 4-6t4 6v8h-8zm40 0q0-6 4-6t4 6v8h-8z"/>
+  <path stroke="var(--ink)" stroke-width="3.5" d="M530 252v-52m218 52v-52m120 52v-52"/>
+  <circle cx="530" cy="196" r="6" fill="var(--hot)"/>
+  <circle cx="748" cy="196" r="6" fill="var(--hot)"/>
+  <circle cx="868" cy="196" r="6" fill="var(--hot)"/>
+  <g class="internalCombustion">
+  <use href="#car" transform="translate(596 332) scale(1.1)"/>
+  <use href="#car" transform="translate(800 334) scale(1.2)"/>
+  </g>
+  <path fill="var(--ink)" d="M0 250h190q60 0 90 40 40 48 110 52l510 4v8H0zM0 260V96h16V80h58v16h16v164zM96 260V150h64v110zM20 80l25-26 25 26z"/>
+  <path fill="var(--win)" d="M14 129h8v11h-8zM32 129h8v11h-8zM50 129h8v11h-8zM68 129h8v11h-8zM14 148h8v11h-8zM32 148h8v11h-8zM50 148h8v11h-8zM68 148h8v11h-8zM14 186h8v11h-8zM32 186h8v11h-8zM50 186h8v11h-8zM68 186h8v11h-8zM14 205h8v11h-8zM32 205h8v11h-8zM50 205h8v11h-8zM68 205h8v11h-8zM106 164h8v11h-8zM140 164h8v11h-8zM123 183h8v11h-8zM140 183h8v11h-8zM106 202h8v11h-8zM123 202h8v11h-8zM106 221h8v11h-8zM140 221h8v11h-8z"/>
+
+</svg>

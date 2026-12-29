@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="dynamo" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M6 38h36v6H6z" fill="#4a5660"/><circle cx="24" cy="23" r="18" fill="#5f8f8c"/><circle cx="24" cy="23" r="12" fill="#33424a"/>
+    <path d="M24 11v24M12 23h24M15.5 14.5l17 17m0-17l-17 17" fill="none" stroke="#dc8449" stroke-width="4"/><circle cx="24" cy="23" r="5" fill="#f2c352"/>
+    <path d="M11 15q4-7 11-8" fill="none" stroke="#bfe0d8" stroke-width="2.2"/>
+    <path d="M41 19h6v8h-6z" fill="#aabdbb"/>
+  </symbol>
+  <symbol id="telephone" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M11 45q1-8 13-8t13 8z" fill="#d99a3e"/>
+    <path d="M20 14h8v24h-8z" fill="#e9b659"/>
+    <path d="M22 16h2v20h-2z" fill="#fff0b5" stroke="none"/>
+    <path d="M14 6l14-3v13l-14-3z" fill="#6d7f88"/>
+    <path d="M28 6h5v7h-5z" fill="#d99a3e"/>
+    <path d="M27 22h9" fill="none" stroke="#263b40" stroke-width="3"/>
+    <path d="M35 15h7v5l-1 5 3 8h-9l2-8-2-5z" fill="#6d7f88"/>
+    <path d="M39 33q3 9-5 10" fill="none" stroke="#a8642a" stroke-width="2"/>
+  </symbol>
+  <symbol id="automobile" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M10 20V6h27v3h-3l2 11z" fill="#5a6a73"/>
+    <path d="M14 10h8v10h-8zm12 0h5l1 10h-6z" fill="#cfe9ee"/>
+    <path d="M4 21h31l10 3v9H4z" fill="#b8483a"/>
+    <path d="M6 23h28v3H6z" fill="#e88e74" stroke="none"/>
+    <path d="M2 34h44" fill="none" stroke="#263b40" stroke-width="2.6"/><circle cx="12" cy="36" r="8.5" fill="#f7ecd0"/><circle cx="37" cy="36" r="8.5" fill="#f7ecd0"/>
+    <path d="M12 29v14M5 36h14m18-7v14m-7-7h14" fill="none" stroke="#a8642a" stroke-width="1.7"/><circle cx="12" cy="36" r="2.3" fill="#263b40" stroke="none"/><circle cx="37" cy="36" r="2.3" fill="#263b40" stroke="none"/><circle cx="45" cy="25" r="2.3" fill="#ffe08a"/>
+  </symbol>
+  <symbol id="chemicals" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M18 4h12v3h-2v11l13 21q1 5-4 5H11q-5 0-4-5l13-21V7h-2z" fill="#dbeff0"/>
+    <path d="M14 30h20l5 9q1 3-3 3H12q-4 0-3-3z" fill="#5aa578" stroke="none"/><circle cx="20" cy="36" r="2.5" fill="#c9efb4" stroke="none"/><circle cx="28" cy="34" r="1.8" fill="#c9efb4" stroke="none"/><circle cx="25" cy="25" r="2" fill="#5aa578" stroke="none"/>
+    <path d="M21 19l-6 10" fill="none" stroke="#fff" stroke-width="2"/>
+  </symbol>
+  <symbol id="massProduction" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M6 40h36" fill="none" stroke="#263b40" stroke-width="10"/>
+    <path d="M6 40h36" fill="none" stroke="#7f8f96" stroke-width="6"/><circle cx="8" cy="40" r="2.5" fill="#263b40" stroke="none"/><circle cx="24" cy="40" r="2.5" fill="#263b40" stroke="none"/><circle cx="40" cy="40" r="2.5" fill="#263b40" stroke="none"/>
+    <path d="M3 22h12v12H3zm15 0h12v12H18zm15 0h12v12H33z" fill="#d99a3e"/>
+    <path d="M9 22v5m15-5v5m15-5v5" fill="none" stroke="#fbeccb" stroke-width="3"/>
+    <path d="M18 3h12v7l-3 3v5h-6v-5l-3-3z" fill="#b8483a"/>
+  </symbol>
+  <symbol id="skyscrapers" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M22 9l2-8 2 8v6h-4z" fill="#f2c352"/>
+    <path d="M18 13h12v9H18z" fill="#e5cfa0"/>
+    <path d="M13 21h22v24H13z" fill="#efe0c0"/>
+    <path d="M3 30h10v15H3zm32-4h10v19H35z" fill="#5f8f8c"/>
+    <path d="M18 26v16m6-26v26m6-16v16" fill="none" stroke="#4a86a8" stroke-width="2.8"/>
+    <path d="M7 34v8m34-12v12" fill="none" stroke="#ffe08a" stroke-width="2.5"/>
+  </symbol>
+  <symbol id="electric-generate" viewBox="0 0 48 48" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <use href="#dynamo" y="8" width="40" height="40"/><g transform="translate(22 -1) scale(.54)"><g transform="translate(0 0) scale(1)" stroke="#50321f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M28 2L8 27h13l-4 19 23-27H26z" fill="#f7c93f"/>
+    <path d="M26 7L13 25h8z" fill="#fff3b8" stroke="none"/></g></g>
+  </symbol>
+  <symbol id="electric-synthesize" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <use href="#chemicals" x="12" y="12" width="36" height="36"/>
+    <path d="M4 3h11v4h-2v16q-3.5 5-7 0V7H4z" fill="#dbeff0"/>
+    <path d="M7 13h5v10q-2.5 3-5 0z" fill="#f2a93c" stroke="none"/>
+  </symbol>
+  <symbol id="electric-call" viewBox="0 0 48 48"><use href="#telephone" width="48" height="48"/></symbol>
+  <symbol id="electric-drive" viewBox="0 0 48 48"><use href="#automobile" width="48" height="48"/></symbol>
+</svg>

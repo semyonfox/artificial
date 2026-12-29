@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="rockets" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(35 24 24)"><path d="M17 27L8 37v8l10-5zm14 0l9 10v8l-10-5z" fill="#c84a3a"/>
+    <path d="M24 1q12 13 7 39H17Q12 14 24 1z" fill="#eef3ee"/>
+    <path d="M23 6q-8 12-4 32h4z" fill="#fff" stroke="none"/>
+    <path d="M24 1q6 6 7.5 12h-15Q18 7 24 1z" fill="#c84a3a"/><circle cx="24" cy="21" r="4.5" fill="#4fa3c7"/>
+    <path d="M19 40h10l-5 7z" fill="#f2a93c"/></g>
+  </symbol>
+  <symbol id="spaceStations" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="24" cy="26" rx="21" ry="10" fill="#d7e2e4"/><ellipse cx="24" cy="26" rx="13" ry="5" fill="#2c2f4a"/>
+    <path d="M5 23q8-8 24-7" fill="none" stroke="#fff" stroke-width="2"/>
+    <path d="M24 8v34M11 25h26" fill="none" stroke="#263b40" stroke-width="5"/>
+    <path d="M24 8v34M11 25h26" fill="none" stroke="#aab8bd" stroke-width="2"/><circle cx="24" cy="24" r="6" fill="#f2843c"/>
+    <path d="M15 3h18v7H15z" fill="#3f6fae"/>
+    <path d="M21 3v7m6-7v7" fill="none" stroke="#a9cdf0" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="fusion" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="24" cy="24" r="20" fill="#8f9fa6"/><circle cx="24" cy="24" r="14" fill="#331b45"/>
+    <path d="M24 13.5a10.5 10.5 0 1 0 .1 0z" fill="none" stroke="#e052b4" stroke-width="5"/>
+    <path d="M24 13.5a10.5 10.5 0 1 0 .1 0z" fill="none" stroke="#ffd6f3" stroke-width="1.6"/><circle cx="24" cy="24" r="5" fill="#aab8bd"/>
+    <path d="M24 2v7m0 30v7M2 24h7m30 0h7M8.5 8.5l5 5m21 21l5 5m0-31l-5 5m-21 21l-5 5" fill="none" stroke="#263b40" stroke-width="3.5"/>
+    <path d="M12 13q3-4 8-5" fill="none" stroke="#eef3f3" stroke-width="2.2"/>
+  </symbol>
+  <symbol id="robotics" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M5 38h24v7H5z" fill="#4a5660"/>
+    <path d="M17 38L11 21 28 11l9 10" fill="none" stroke="#263b40" stroke-width="9.5"/>
+    <path d="M17 38L11 21 28 11l9 10" fill="none" stroke="#f2a93c" stroke-width="5"/><circle cx="17" cy="37" r="4" fill="#d7e2e4"/><circle cx="11" cy="21" r="4" fill="#d7e2e4"/><circle cx="28" cy="11" r="4" fill="#d7e2e4"/>
+    <path d="M37 21l-5 9 4 5m1-14l8 6-1 7" fill="none" stroke="#263b40" stroke-width="4"/>
+    <path d="M37 21l-5 9 4 5m1-14l8 6-1 7" fill="none" stroke="#aab8bd" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="solarPanels" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="37" cy="11" r="8" fill="#ffc94d"/>
+    <path d="M10 17h27l7 21H3z" fill="#2f5fa0"/>
+    <path d="M12 19h10l-3 8H9z" fill="#8fbdf0" stroke="none"/>
+    <path d="M19 17l-3 21m12-21l3 21M7 27h33" fill="none" stroke="#263b40" stroke-width="1.7"/>
+    <path d="M23 38v7m-7 0h15" fill="none" stroke="#263b40" stroke-width="3"/>
+  </symbol>
+  <symbol id="space-launch" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(-35 24 24) translate(0 -5)"><use href="#rockets" width="48" height="48"/></g><path d="M3 46q-2-8 6-8 3-6 9-2 6-5 11 0 7-4 10 2 8 0 6 8z" fill="#eee6dc"/>
+  </symbol>
+  <symbol id="space-deploy" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(8 0) scale(0.833)" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(-35 24 24)"><path d="M1 17h14v14H1zm32 0h14v14H33z" fill="#3f6fae"/>
+    <path d="M8 17v14M1 24h14m25-7v14m-7-7h14" fill="none" stroke="#a9cdf0" stroke-width="1.6"/>
+    <path d="M15 24h18" fill="none" stroke="#263b40" stroke-width="3.5"/>
+    <path d="M18 14h12v20H18z" fill="#f2c352"/>
+    <path d="M20 16h3v16h-3z" fill="#fff0b5" stroke="none"/>
+    <path d="M17 38q7-7 14 0z" fill="#eef3ee"/></g></g>
+    <path d="M2 46Q4 30 22 28q-2 14-14 18z" fill="#4fa3c7"/>
+    <path d="M7 42q3-8 11-11" fill="none" stroke="#bfe8f2" stroke-width="2"/>
+  </symbol>
+  <symbol id="space-research" viewBox="0 0 48 48" stroke="#263b40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M9 41h30v5H9z" fill="#4a5660"/>
+    <path d="M13 8h22v33H13z" fill="#cfe9f0"/>
+    <path d="M15 10h5v29h-5z" fill="#fff" stroke="none"/>
+    <path d="M9 3h30v6H9z" fill="#7f8f96"/><circle cx="24" cy="25" r="8" fill="#e052b4"/><circle cx="24" cy="25" r="4" fill="#ffe3f7" stroke="none"/>
+    <path d="M24 9v6m0 20v6" fill="none" stroke="#263b40" stroke-width="2.5"/>
+  </symbol>
+</svg>

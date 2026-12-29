@@ -1,8 +1,7 @@
 <script>
   import { tick, untrack } from 'svelte';
   import { gameStore } from '../stores/gameStore.js';
-  import { scenes } from '../scenes.js';
-  import { formatCost, formatNamedCost, formatResourceName, getMissingCost } from '../utils/gameFormatting.js';
+  import { formatNamedCost, formatResourceName, getMissingCost } from '../utils/gameFormatting.js';
 
   let upgrades = $derived($gameStore.upgradeViews);
   let held = $state(false);
@@ -59,10 +58,8 @@
                 <span class="text-xs tabular-nums whitespace-nowrap {upgrade.canBuy ? 'text-paper' : 'text-ink-muted'}">
                   {#if !upgrade.hasRequiredUpgrade}
                     after {formatResourceName(upgrade.requiresUpgrade)}
-                  {:else if scenes[$gameStore.currentEra]}
-                    {formatNamedCost(upgrade.adjustedCost).toLowerCase()}
                   {:else}
-                    {formatCost(upgrade.adjustedCost)}
+                    {formatNamedCost(upgrade.adjustedCost).toLowerCase()}
                   {/if}
                 </span>
               </span>

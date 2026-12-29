@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { config } from "../js/core/config.js";
 import { validateConfig } from "../js/core/validateConfig.js";
 import { ProgressionValidator } from "../js/systems/ProgressionValidator.js";
+import { iconSheet } from "../src/lib/utils/iconSheet.js";
 
 test("config ids, resources and other references resolve", () => {
   assert.deepEqual(validateConfig(config), []);
@@ -106,4 +108,19 @@ test("reachability requires production on the path that pays the cost", () => {
       ["bronze", "unreachable_advancement_resources", ["crucibles"]],
     ],
   );
+});
+
+test("every button and gathered resource has a drawn icon", () => {
+  const isDrawn = (id) => readFileSync(new URL(`../src/icons/${iconSheet(id)}.svg`, import.meta.url), "utf8").includes(`<symbol id="${id}"`);
+  const eras = Object.entries(config.eraData);
+  const needed = [
+    ...eras.flatMap(([era, { actions }]) => actions.map(({ id }) => `${era}-${id}`)),
+    ...eras.flatMap(([, { actions, workers = [], advancementCost }]) => [
+      ...[...actions, ...workers].flatMap(({ produces, consumes }) => Object.keys({ ...produces, ...consumes })),
+      ...Object.keys(advancementCost ?? {}),
+    ]),
+    ...Object.values(config.tradeRoutes).flatMap(({ produces, bonuses }) => Object.keys({ ...produces, ...bonuses })),
+    ...Object.values(config.wonders).flatMap(({ bonuses }) => Object.keys(bonuses ?? {})),
+  ];
+  assert.deepEqual([...new Set(needed)].filter((id) => !isDrawn(id)), []);
 });

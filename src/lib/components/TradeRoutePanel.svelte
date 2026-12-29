@@ -1,6 +1,7 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
-  import { formatNamedCost, formatEraName, getPurchaseButtonClasses, getResourceIcon } from '../utils/gameFormatting.js';
+  import CampIcon from './CampIcon.svelte';
+  import { formatNamedCost, formatEraName, formatResourceName, getPurchaseButtonClasses } from '../utils/gameFormatting.js';
 
   let availableRoutes = $derived($gameStore.availableRoutes);
   let activeRoutes = $derived($gameStore.tradeRoutes?.activeRoutes || []);
@@ -52,7 +53,7 @@
               <span class="font-semibold">Bonuses:</span>
               {#each Object.entries(route.bonuses || {}) as [resource, mult]}
                 <span class="inline-block bg-paper/10 rounded px-1 mr-1">
-                  {getResourceIcon(resource)} ×{mult}
+                  <CampIcon name={resource} /> {formatResourceName(resource)} ×{mult}
                 </span>
               {/each}
             </div>

@@ -213,7 +213,7 @@
   }
 
   .action-icon {
-    @apply relative text-4xl sm:text-5xl leading-none;
+    @apply relative leading-none;
   }
 
   .action-name {
@@ -222,11 +222,6 @@
 
   .action-yield {
     @apply relative text-xs text-ink-muted leading-tight;
-  }
-
-  .floater {
-    @apply absolute top-3 left-1/2 -translate-x-1/2 text-sm font-bold text-success pointer-events-none whitespace-nowrap;
-    animation: float-up 0.9s ease-out forwards;
   }
 
   .store-row {
@@ -286,17 +281,6 @@
   }
 }
 
-@keyframes float-up {
-  from {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-  to {
-    opacity: 0;
-    transform: translate(-50%, -28px);
-  }
-}
-
 @keyframes ready-pulse {
   50% {
     box-shadow: 0 0 0 4px var(--color-success-muted);
@@ -305,11 +289,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   /* keep the cooldown visible, just without movement */
-  .cooldown-sweep, .floater, .advance-ready {
+  .cooldown-sweep, .advance-ready {
     animation: none;
-  }
-  .floater {
-    display: none;
   }
   .action-tile {
     transition: none;

@@ -3,7 +3,7 @@
   import { gameStore } from '../stores/gameStore.js';
   import { formatNumber, formatResourceName } from '../utils/gameFormatting.js';
   import { getStock } from '../utils/stock.js';
-  import ResourceIcon from './ResourceIcon.svelte';
+  import CampIcon from './CampIcon.svelte';
 
   let stock = $derived(getStock($gameStore));
   let population = $derived($gameStore.populationView);
@@ -26,7 +26,7 @@
   <h2 id="stock-title" class="section-label mb-2">Stockpile</h2>
   <div class="flex flex-wrap items-center justify-between gap-x-2 px-2 py-2 mb-2 rounded-lg bg-surface-2">
     <span class="flex items-center gap-2 text-sm text-ink-soft">
-      <ResourceIcon name="population" />
+      <CampIcon name="population" />
       Population
     </span>
     <span class="ml-auto text-right leading-tight">
@@ -55,7 +55,7 @@
     {#each entries as res (res.key)}
       <li class="flex items-center justify-between gap-2 px-2 py-1.5">
         <span class="flex items-center gap-2 min-w-0 text-sm text-ink-soft">
-          <ResourceIcon name={res.key} fallback="?" />
+          <CampIcon name={res.key} />
           <span class="truncate">{res.name}</span>
           {#if res.capped}
             <span class="text-[0.65rem] px-1 rounded bg-warning/20 text-warning" title="Above the soft cap, production is reduced">cap</span>
