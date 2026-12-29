@@ -8,6 +8,7 @@
   import Objective from './Objective.svelte';
   import ResourceIcon from './ResourceIcon.svelte';
   import ResourcePanel from './ResourcePanel.svelte';
+  import Scene from './Scene.svelte';
   import Stage from './Stage.svelte';
   import UpgradeGrid from './UpgradeGrid.svelte';
   import WorkerPanel from './WorkerPanel.svelte';
@@ -37,7 +38,7 @@
 </script>
 
 <div class="phone">
-  {#if scene}<img class="backdrop" src={scene} width="900" height="354" alt="" />{/if}
+  {#if scene}<Scene class="backdrop" />{/if}
   <header>
     <h1 class="sr-only">Artificial, era {$gameStore.eraNumber} of {$gameStore.eraCount}</h1>
     <button class="stock-strip" aria-label="Open stockpile" onclick={() => show('stock')}>

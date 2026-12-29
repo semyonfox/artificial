@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 354" fill="none">
+  <title>A marble temple beside an aqueduct and the sea</title>
+  <style>
+    svg {
+      --sky:#8ec5e8; --band:#c9e4ee; --sun:#fffbe0; --cloud:#f4fafa; --isle:#8fafc4; --sea:#3a86b7; --sealit:#7fbfdb; --hill:#a9b26c; --hilllit:#c8c883; --hillshade:#7f8f55;
+      --marble:#f7f2e6; --marbleshade:#c3cddb; --marbledeep:#8fa2bd; --inner:#5d7596; --roof:#c96a4b; --rooflit:#e58d67; --gold:#e6b54a; --arch:#e3d0a7; --archshade:#b59f7c; --olive:#6d8455; --olivelit:#94a572; --cypress:#33604f; --ink:#1f4a56; --trunk:#6b5642; --skin:#a9714f; --toga:#fffaf0; --purple:#7d3f6e; --herb:#5c9a5b;
+    }
+    @media (prefers-color-scheme:dark) {
+      svg {
+        --sky:#1c2f5a; --band:#33507e; --sun:#f3ead0; --cloud:#46618c; --isle:#27416b; --sea:#1b3c69; --sealit:#8aa3bd; --hill:#3b4a4c; --hilllit:#4f5c55; --hillshade:#2c3a42;
+        --marble:#b9bed0; --marbleshade:#7d88a8; --marbledeep:#55628a; --inner:#f1b862; --roof:#7d463f; --rooflit:#a5604d; --gold:#d8a848; --arch:#77716f; --archshade:#53525c; --olive:#35504a; --olivelit:#4b675a; --cypress:#18353b; --ink:#0f2136; --trunk:#3c3636; --skin:#7c5443; --toga:#d9d6d8; --purple:#70406d; --herb:#3b6d52;
+      }
+    }
+    svg:not(.civilEngineering) .civilEngineering, svg:not(.philosophySchools) .philosophySchools, svg:not(.classicalMedicine) .classicalMedicine, svg:not(.classicalMathematics) .classicalMathematics { display:none; }
+  </style>
+  <defs>
+    <path id="cypress" d="M0 0q-13-8-11-40Q-8-74 0-94q8 20 11 54Q13-8 0 0z"/>
+    <g id="olive"><path stroke="var(--trunk)" stroke-width="6" stroke-linecap="round" d="M0 0q-6-14 2-24t-6-20m4 22q10-4 12-16"/><path fill="var(--olive)" d="M-32-38q-4-14 10-18 4-16 20-14 12-10 24 2 16 2 14 18 6 14-10 18-12 8-24 2-14 8-24-2-10 2-10-6z"/><path fill="var(--olivelit)" d="M-24-46q-2-8 8-8 4-12 16-10 8-6 16 2-14 0-18 10-12-2-22 6z"/></g>
+    <g id="man"><path fill="var(--toga)" d="M-9 0q-2-22 2-38 7-4 14 0 5 16 2 38-9 3-18 0z"/><path fill="var(--purple)" d="M-7-37l5-2q2 20 11 28v8Q-6-14-7-37z"/><circle cy="-46" r="6.5" fill="var(--skin)"/><path fill="var(--trunk)" d="M-7-46q0-8 7-8t7 7q-7-3-14 1z"/></g>
+    <g id="aqueduct"><g transform="translate(0 106)"><path fill="var(--arch)" fill-rule="evenodd" d="M0 0h368v14H0zM0 14h368v58H0zM10 72V36q0-16 13-16t13 16v36zM56 72V36q0-16 13-16t13 16v36zM102 72V36q0-16 13-16t13 16v36zM148 72V36q0-16 13-16t13 16v36zM194 72V36q0-16 13-16t13 16v36zM240 72V36q0-16 13-16t13 16v36zM286 72V36q0-16 13-16t13 16v36zM332 72V36q0-16 13-16t13 16v36z"/><path fill="var(--archshade)" d="M0 14h368v4H0z"/></g><g transform="translate(0 92)"><path fill="var(--arch)" fill-rule="evenodd" d="M0-2h368v16H0zM6 14V8q0-5 5.5-5T17 8v6zM29 14V8q0-5 5.5-5T40 8v6zM52 14V8q0-5 5.5-5T63 8v6zM75 14V8q0-5 5.5-5T86 8v6zM98 14V8q0-5 5.5-5T109 8v6zM121 14V8q0-5 5.5-5T132 8v6zM144 14V8q0-5 5.5-5T155 8v6zM167 14V8q0-5 5.5-5T178 8v6zM190 14V8q0-5 5.5-5T201 8v6zM213 14V8q0-5 5.5-5T224 8v6zM236 14V8q0-5 5.5-5T247 8v6zM259 14V8q0-5 5.5-5T270 8v6zM282 14V8q0-5 5.5-5T293 8v6zM305 14V8q0-5 5.5-5T316 8v6zM328 14V8q0-5 5.5-5T339 8v6zM351 14V8q0-5 5.5-5T362 8v6z"/><path fill="var(--sealit)" d="M0-4h368v3H0z"/></g></g>
+  </defs>
+  <path fill="var(--sky)" d="M0 0h900v354H0z"/>
+  <path fill="var(--band)" d="M0 110q240-30 480-18 220 6 420-10v90H0z"/>
+  <circle cx="420" cy="58" r="30" fill="var(--sun)"/>
+  <path fill="var(--cloud)" d="M160 44q22-18 46-4 24-22 52 0 30-4 38 14H140q2-10 20-10zm606-10q22-18 46-4 24-20 48 2 30 0 40 14v4H746q2-14 20-16z"/>
+  <path fill="var(--isle)" d="M60 160l60-26 40 6 40-22 60 32 40 10zm300 0l40-14 50 6 30 8z"/>
+  <path fill="var(--sea)" d="M0 158h900v196H0z"/>
+  <path fill="var(--sealit)" d="M330 172h90l-30 5zm60 16h70l-20 5zm-160-4h70l-24 4zm90 26h90l-40 6zm-180 0h90l-40 6zM60 178h60l-20 4z"/>
+  <g class="civilEngineering"><use href="#aqueduct" x="192" y="6"/><use href="#aqueduct" x="560" y="6"/></g>
+  <path fill="var(--hill)" d="M400 262q30-54 90-76 130-20 270-12 100 2 140 14v100H380z"/>
+  <path fill="var(--hilllit)" d="M400 262q30-54 90-76 70-12 130-12-60 24-90 50-40 34-130 46z"/>
+  <path fill="var(--hillshade)" d="M790 178q70 2 110 10v90H700q80-40 90-100z"/>
+  <g fill="var(--cypress)"><use href="#cypress" transform="translate(480 206)"/><use href="#cypress" transform="translate(502 200) scale(.8)"/><use href="#cypress" transform="translate(836 206) scale(1.1)"/><use href="#cypress" transform="translate(866 212) scale(.9)"/></g>
+  <path fill="var(--inner)" d="M546 94h230v88H546z"/>
+  <path fill="var(--marble)" d="M538 96h15v84h-15zM569 96h15v84h-15zM600 96h15v84h-15zM631 96h15v84h-15zM662 96h15v84h-15zM693 96h15v84h-15zM724 96h15v84h-15zM755 96h15v84h-15z"/><path fill="var(--marbleshade)" d="M547 96h6v84h-6zM578 96h6v84h-6zM609 96h6v84h-6zM640 96h6v84h-6zM671 96h6v84h-6zM702 96h6v84h-6zM733 96h6v84h-6zM764 96h6v84h-6z"/>
+  <path fill="var(--marble)" d="M534 90h23v7h-23zm0 86h23v6h-23zM565 90h23v7h-23zm0 86h23v6h-23zM596 90h23v7h-23zm0 86h23v6h-23zM627 90h23v7h-23zm0 86h23v6h-23zM658 90h23v7h-23zm0 86h23v6h-23zM689 90h23v7h-23zm0 86h23v6h-23zM720 90h23v7h-23zm0 86h23v6h-23zM751 90h23v7h-23zm0 86h23v6h-23z"/>
+  <path fill="var(--marbleshade)" d="M528 74h250v17H528z"/><path fill="var(--marble)" d="M524 70h258v8H524z"/>
+  <path fill="var(--marbledeep)" d="M538 80h7v10h-7zM558 80h7v10h-7zM579 80h7v10h-7zM599 80h7v10h-7zM620 80h7v10h-7zM640 80h7v10h-7zM660 80h7v10h-7zM681 80h7v10h-7zM701 80h7v10h-7zM722 80h7v10h-7zM742 80h7v10h-7zM762 80h7v10h-7z"/>
+  <path fill="var(--roof)" d="M516 71L653 18l137 53z"/><path fill="var(--rooflit)" d="M516 71L653 18v8L540 71z"/><path fill="var(--marbledeep)" d="M548 68l105-40 105 40z"/>
+  <circle cx="653" cy="54" r="10" fill="var(--gold)"/><path fill="var(--gold)" d="M620 66l8-10 8 10zm50 0l8-10 8 10zM648 18l5-13 5 13z"/>
+  <path fill="var(--marble)" d="M524 182h258v9H524z"/><path fill="var(--marbleshade)" d="M516 191h274v9H516z"/><path fill="var(--marble)" d="M508 200h290v9H508z"/><path fill="var(--marbledeep)" d="M500 209h306v9H500z"/>
+  <path fill="var(--hill)" d="M360 288q110-70 290-72 160 0 250 20v90H360z"/>
+  <path fill="var(--marble)" d="M618 218h70l34 76H584z"/><path stroke="var(--marbleshade)" stroke-width="3" d="M614 230h78m-83 12h88m-94 13h100m-106 14h112m-119 14h126"/>
+  <use href="#olive" transform="translate(486 268) scale(1.1)"/><use href="#olive" transform="translate(850 262) scale(1.2)"/>
+  <g class="philosophySchools"><use href="#man" transform="translate(640 262)"/><use href="#man" transform="translate(668 270) scale(-1.05 1.05)"/><use href="#man" transform="translate(604 288) scale(1.1)"/><path fill="var(--toga)" d="M610 262h16v11h-16z"/><path fill="var(--gold)" d="M608 260h3v15h-3zm17 0h3v15h-3z"/></g>
+  <g class="classicalMedicine"><path fill="var(--marbleshade)" d="M744 296v-10h100v10z"/><path fill="var(--marble)" d="M740 282h108v6H740z"/><path fill="var(--herb)" d="M748 282q-4-14 4-22 8 8 6 22zm16 0q-6-18 6-28 10 12 6 28zm20 0q-4-14 4-20 8 8 6 20zm16 0q-6-20 6-30 10 12 6 30zm20 0q-4-14 4-22 8 10 6 22z"/><path stroke="var(--gold)" stroke-width="4" stroke-linecap="round" d="M794 282v-62"/><path stroke="var(--herb)" stroke-width="3.5" stroke-linecap="round" d="M794 276q-12-6 0-12t0-12-1-12q6-6 9 0"/></g>
+  <g class="classicalMathematics"><path fill="var(--marbledeep)" d="M526 310l6-34h34l6 34z"/><path fill="var(--marble)" d="M526 310l6-34h12l-4 34zM516 270q33-10 66 0-33 13-66 0z"/><path fill="var(--gold)" d="M546 270l22-26v26z"/><path stroke="var(--marbledeep)" stroke-width="1.6" d="M524 270l10 2m-2-5l8 2m30 5l6-3"/><path fill="var(--roof)" d="M470 294l18-32 18 32z"/><circle cx="452" cy="284" r="11" fill="var(--gold)"/><path fill="var(--marble)" d="M488 262l18 32h-9z"/></g>
+  <path fill="var(--hillshade)" d="M340 306q200-20 560-2v50H340z"/>
+  <path fill="var(--ink)" d="M0 246q90 0 160 30 90 36 220 38 220 10 520 10v30H0z"/>
+  <g fill="var(--ink)"><use href="#cypress" transform="translate(66 270) scale(2.5)"/><use href="#cypress" transform="translate(16 262) scale(2)"/><use href="#cypress" transform="translate(116 282) scale(1.5)"/><path d="M214 306q-2-30-14-46 16 14 18 34 4-28 14-40-2 24-6 38 8-12 18-16-12 14-18 32z"/></g>
+</svg>

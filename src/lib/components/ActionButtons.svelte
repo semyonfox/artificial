@@ -1,6 +1,6 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
-  import { scenes } from '../scenes.js';
+  import { drawnIcons, scenes } from '../scenes.js';
   import CampIcon from './CampIcon.svelte';
   import { formatCost, formatNamedCost, getMissingCost } from '../utils/gameFormatting.js';
 
@@ -87,7 +87,7 @@
         {/if}
         <span class="action-key" aria-hidden="true">{index + 1}</span>
         <span class="action-icon" aria-hidden="true">
-          {#if scene}
+          {#if drawnIcons.has($gameStore.currentEra)}
             <CampIcon name={action.id} />
           {:else}
             {action.icon}

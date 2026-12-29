@@ -44,11 +44,18 @@ export function formatCost(cost = {}) {
     .join(", ");
 }
 
-const singularNames = { sticks: "Stick", stones: "Stone", bones: "Bone", tools: "Tool", textiles: "Textile", clayTokens: "Clay Token" };
+const irregularSingulars = { cities: "City", factories: "Factory", academies: "Academy" };
+const uncountable = new Set(["mathematics", "robotics", "calculus", "plastics", "multiverseAccess"]);
+
+function formatAmountName(resource, amount) {
+  const name = formatResourceName(resource);
+  if (amount !== 1 || uncountable.has(resource)) return name;
+  return irregularSingulars[resource] ?? name.replace(/s$/, "");
+}
 
 export function formatNamedCost(cost = {}) {
   return Object.entries(cost)
-    .map(([resource, amount]) => `${formatAmount(amount)} ${(amount === 1 && singularNames[resource]) || formatResourceName(resource)}`)
+    .map(([resource, amount]) => `${formatAmount(amount)} ${formatAmountName(resource, amount)}`)
     .join(', ');
 }
 

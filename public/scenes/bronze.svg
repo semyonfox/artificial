@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 354" fill="none">
+  <title>A stepped temple above a trading river</title>
+  <style>
+    svg {
+      --sky:#a9d3d8; --band:#d5e7d6; --sun:#fff4c9; --far:#c9b98d; --town:#d9b77c; --townshade:#b08b57; --brick:#d9a45c; --bricklit:#f3cd86; --brickshade:#a8703c; --niche:#8c5a32; --blue:#2c6f94; --bluelit:#5ba6c0;
+      --sand:#e4c488; --quay:#c29358; --water:#3f93a2; --waterdeep:#2b7488; --glint:#c3ebe2; --palm:#48794f; --palmlit:#7aa55d; --trunk:#7a5534; --ink:#1e4a55; --hull:#7d5030; --sail:#fbf0d3; --stripe:#c8643a;
+      --bronze:#c98430; --bronzelit:#ffd880; --ore:#3f9c86; --skin:#70452f; --robe:#f5e9cc; --fire:#f49436;
+    }
+    @media (prefers-color-scheme:dark) {
+      svg {
+        --sky:#15324b; --band:#2a5268; --sun:#f4dfa8; --far:#2d4552; --town:#4b5250; --townshade:#33403f; --brick:#80603f; --bricklit:#b18450; --brickshade:#503d30; --niche:#f0b258; --blue:#2a6d95; --bluelit:#4d9dbd;
+        --sand:#4d4d3f; --quay:#5a4a35; --water:#1f5468; --waterdeep:#153f53; --glint:#e0b870; --palm:#214a45; --palmlit:#38675a; --trunk:#3f352b; --ink:#0c2230; --hull:#4c3426; --sail:#d9c69a; --stripe:#a7502f;
+        --skin:#5a3827; --robe:#d9caa3;
+      }
+    }
+    svg:not(.copperMining) .copperMining, svg:not(.tinMining) .tinMining, svg:not(.alloying) .alloying, svg:not(.theWheel) .theWheel, svg:not(.writingSystems) .writingSystems { display:none; }
+  </style>
+  <defs>
+    <g id="palm"><path stroke="var(--trunk)" stroke-width="6" stroke-linecap="round" d="M0 0q4-34-4-70"/><path fill="var(--palm)" d="M-4-70q-14-18-38-10-10 5-14 18 20-14 50-6-26 4-32 28 16-18 34-24-2 18 6 32 8-18 2-34 18 6 30 26-2-24-24-30 24-6 42 10-6-20-24-24-16-2-28 10 4-14 20-20-22-2-26 20-4-18-22-22 14 8 14 26z"/><path fill="var(--palmlit)" d="M-4-70q-14-18-38-10-10 5-14 18 20-16 52-8zm2-2q12-14 28-12 18 4 24 24-18-18-52-12z"/></g>
+    <g id="house"><path fill="var(--town)" d="M0 0v-30h38V0z"/><path fill="var(--townshade)" d="M38 0v-30h14V0zM8-22h6v7H8zm14 0h6v7h-6zM13 0v-10h9V0z"/><path fill="var(--bricklit)" d="M-2-33h42v4H-2z"/></g>
+    <g id="man"><path fill="var(--skin)" d="M-6 0v-12h4V0zM2 0v-12h4V0zM-6-34q6-3 12 0l3 14h-18z"/><path fill="var(--robe)" d="M-7-24H7l3 17q-10 3-20 0z"/><circle cy="-40" r="5.5" fill="var(--skin)"/><path fill="var(--ink)" d="M-6-40q0-7 6-7t6 6q-6-2-12 1z"/></g>
+    <g id="boat"><path fill="var(--hull)" d="M-52-10q8 14 24 16h54q22-4 30-26 6 0 8 6-6 28-30 36h-64q-22-6-30-30z"/><path fill="var(--trunk)" d="M-3 6v-84h4V6z"/><path fill="var(--sail)" d="M-34-74h68q-6 32 2 58h-70q6-32 0-58z"/><path fill="var(--stripe)" d="M-33-62h65l-1 9h-63zm1 26h63l1 9h-64z"/></g>
+    <g id="fire"><path fill="var(--bronze)" d="M-9-8H9L5 0h-10z"/><path fill="var(--fire)" d="M-8-8q-4-10 4-15 0 5 3 6 0-7 5-10 0 6 4 9 3 6 0 10z"/><path fill="var(--bronzelit)" d="M-4-8q-1-6 4-9 4 4 4 9z"/></g>
+  </defs>
+  <path fill="var(--sky)" d="M0 0h900v354H0z"/>
+  <path fill="var(--band)" d="M0 118q210-26 460-18 260 10 440-10v90H0z"/>
+  <circle cx="394" cy="78" r="40" fill="var(--sun)"/>
+  <path fill="var(--far)" d="M0 166l120-24 90 10 70-30 74 28 90 10 456-26v60H0z"/>
+  <g class="copperMining"><path fill="var(--townshade)" d="M330 180l22-44 34-22 30 12 34 34 12 24z"/><path fill="var(--town)" d="M330 180l22-44 34-22-6 30 8 36z"/><path fill="var(--ore)" d="M392 128l14 8 6 14-12 2zM350 148l12-8 4 12-14 8z"/><path fill="var(--ink)" d="M394 184v-14q8-12 18 0v14z"/><path stroke="var(--trunk)" stroke-width="3" d="M392 184v-18h22v18"/></g>
+  <g><use href="#house" x="440" y="196"/><use href="#house" transform="translate(478 200) scale(1.15)"/><use href="#house" transform="translate(812 196) scale(1.1)"/><use href="#house" transform="translate(858 200) scale(1.2)"/></g>
+  <path fill="var(--brick)" d="M526 206l14-62h224l18 62z"/><path fill="var(--brickshade)" d="M712 144h52l18 62h-60z"/>
+  <path fill="var(--bricklit)" d="M536 140h232v7H536z"/>
+  <path stroke="var(--brickshade)" stroke-width="5" d="M560 154l-6 48m24-48l-5 48m23-48l-4 48m98-48l4 48m-20-48l2 48"/>
+  <path fill="var(--brick)" d="M566 140l10-46h152l14 46z"/><path fill="var(--brickshade)" d="M690 94h38l14 46h-44z"/><path fill="var(--bricklit)" d="M572 90h160v6H572z"/>
+  <path stroke="var(--brickshade)" stroke-width="4" d="M592 102l-5 34m22-34l-4 34m70-34l3 34"/>
+  <path fill="var(--brick)" d="M604 90l6-32h84l8 32z"/><path fill="var(--brickshade)" d="M670 58h24l8 32h-28z"/>
+  <path fill="var(--blue)" d="M618 56V24h68v32z"/><path fill="var(--bluelit)" d="M618 24h12v32h-12zM614 20h76v6h-76z"/><path fill="var(--niche)" d="M645 56V40q7-9 14 0v16z"/>
+  <path fill="var(--bricklit)" d="M628 206l12-150h24l12 150z"/><path stroke="var(--brickshade)" stroke-width="2" d="M638 68h28m-29 12h30m-31 12h32m-33 12h34m-35 12h36m-37 12h38m-39 12h40m-41 12h42m-43 12h44m-45 12h46m-47 12h48m-49 10h50"/>
+  <g class="alloying"><use href="#fire" transform="translate(586 90)"/><use href="#fire" transform="translate(718 90)"/><use href="#fire" transform="translate(548 140) scale(1.2)"/><use href="#fire" transform="translate(756 140) scale(1.2)"/><path fill="var(--bronze)" d="M632 20l20-14 20 14z"/><path fill="var(--bronzelit)" d="M632 20l20-14v14z"/></g>
+  <path fill="var(--sand)" d="M400 206q180-14 500-10v60H380z"/>
+  <use href="#palm" transform="translate(516 224) scale(.9)"/><use href="#palm" transform="translate(806 226) scale(1.05)"/><use href="#palm" transform="translate(846 222) scale(.8)"/>
+  <path fill="var(--quay)" d="M470 238h430v26H458z"/><path fill="var(--townshade)" d="M458 264l4-9h438v9z"/>
+  <g class="writingSystems"><path fill="var(--blue)" d="M574 238v-44q12-16 24 0v44z"/><path fill="var(--bluelit)" d="M574 238v-44q4-7 9-8v52z"/><path stroke="var(--robe)" stroke-width="2.4" d="M580 200h12m-12 7h7m3 0h3m-13 7h12m-12 7h4m3 0h5m-12 7h10"/><use href="#man" transform="translate(614 240) scale(.95)"/></g>
+  <g class="theWheel"><path fill="var(--hull)" d="M686 222h52l6-14h6l-4 24h-60z"/><path fill="var(--bronze)" d="M692 222q2-14 12-14 4-8 14-4 12 0 14 18z"/><path stroke="var(--trunk)" stroke-width="3" d="M686 228l-32-4"/><g stroke="var(--ink)" stroke-width="4"><circle cx="702" cy="234" r="11" fill="var(--quay)"/><circle cx="732" cy="234" r="11" fill="var(--quay)"/></g><path stroke="var(--ink)" stroke-width="2" d="M702 223v22m-11-11h22m19-11v22m-11-11h22"/><use href="#man" transform="translate(650 243)"/></g>
+  <use href="#man" transform="translate(770 243)"/><path fill="var(--stripe)" d="M784 242v-15h15v15z"/><path fill="var(--bronze)" d="M801 242v-11h13v11z"/>
+  <path fill="var(--water)" d="M0 214q150-22 290-6 110 12 168 56h442v90H0z"/>
+  <path fill="var(--waterdeep)" d="M0 270q260 0 420 30 240 26 480 6v48H0z"/>
+  <path fill="var(--glint)" opacity=".7" d="M452 282l80-4-34 8zm260 8l100-5-50 9zM250 246l66 4-50 3zM860 278l40-2v6zM556 316l76-5-30 9z"/>
+  <use href="#boat" transform="translate(548 316) scale(.95)"/>
+  <path fill="var(--glint)" opacity=".5" d="M496 328q60 12 110 0-40 14-110 0z"/>
+  <g class="tinMining"><use href="#boat" transform="translate(408 266) scale(-.62 .62)"/><path fill="var(--bluelit)" d="M388 266l6-9h12l5 9zm20 0l5-9h12l5 9z"/></g>
+  <path fill="var(--ink)" d="M0 276q80 2 150 28 120 34 260 36 260 8 490-8v22H0z"/>
+  <g transform="translate(74 300) scale(2.7)"><path stroke="var(--ink)" stroke-width="6" d="M0 0q4-34-4-70"/><path fill="var(--ink)" d="M-4-70q-14-18-38-10-10 5-14 18 20-14 50-6-26 4-32 28 16-18 34-24-2 18 6 32 8-18 2-34 18 6 30 26-2-24-24-30 24-6 42 10-6-20-24-24-16-2-28 10 4-14 20-20-22-2-26 20-4-18-22-22 14 8 14 26z"/></g>
+  <path fill="var(--ink)" d="M210 330q-2-36-14-54 18 16 20 40 2-34 14-50-2 30-6 48 8-14 20-20-14 20-20 38zM850 344q-2-30-10-44 14 12 16 32 2-26 12-38-2 24-6 38 8-12 16-16-10 18-14 30z"/>
+</svg>
