@@ -4,7 +4,6 @@
   import { getMenu } from '../utils/menu.js';
   import { getStock } from '../utils/stock.js';
   import CampIcon from './CampIcon.svelte';
-  import Goal from './Goal.svelte';
   import Objective from './Objective.svelte';
   import ResourceIcon from './ResourceIcon.svelte';
   import ResourcePanel from './ResourcePanel.svelte';
@@ -21,10 +20,11 @@
   let affordable = $derived(
     $gameStore.upgradeViews.filter((upgrade) => upgrade.canBuy).length + $gameStore.workerViews.filter((worker) => worker.canHire).length,
   );
+  let advances = $derived(Number($gameStore.canAdvance) + $gameStore.eraBranches.filter((branch) => branch.canEnter).length);
   let tabs = $derived([
     { id: 'play', icon: 'gather', label: 'Play', dot: Boolean($gameStore.events?.pending) },
-    { id: 'store', icon: 'store', label: 'Store', count: affordable },
-    { id: 'stock', icon: 'stock', label: 'Stock' },
+    { id: 'store', icon: 'store', label: 'Store', count: affordable, counted: 'affordable' },
+    { id: 'stock', icon: 'stock', label: 'Stock', count: advances, counted: 'ready to advance' },
     { id: 'more', icon: 'more', label: 'More', dot: menu.some((item) => item.dot) },
   ]);
 
@@ -54,9 +54,9 @@
       <UpgradeGrid />
       <WorkerPanel />
     </section>
-    <section class="panel stock" aria-label="Stockpile and next era" hidden={tab !== 'stock'}>
-      <ResourcePanel />
+    <section class="panel stock" aria-label="Next era and stockpile" hidden={tab !== 'stock'}>
       <Objective onObjectives={() => onOpen('achievements', 'lateGame')} />
+      <ResourcePanel />
     </section>
     <section class="panel more" aria-label="More" hidden={tab !== 'more'}>
       {#each menu as item (item.id)}
@@ -70,13 +70,12 @@
   </main>
 
   <footer>
-    <Goal />
     <nav aria-label="Game">
-      {#each tabs as { id, icon, label, count, dot } (id)}
+      {#each tabs as { id, icon, label, count, counted, dot } (id)}
         <button aria-current={tab === id ? 'page' : undefined} onclick={() => show(id)}>
           <CampIcon name={icon} />
           {label}
-          {#if count}<span class="count">{count}<span class="sr-only"> affordable</span></span>{/if}
+          {#if count}<span class="count">{count}<span class="sr-only">{` ${counted}`}</span></span>{/if}
           {#if dot}<span class="menu-dot" role="img" aria-label="needs attention"></span>{/if}
         </button>
       {/each}

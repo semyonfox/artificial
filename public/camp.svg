@@ -86,10 +86,4 @@
   <symbol id="more" viewBox="0 0 24 24">
     <path d="M4 6h16M4 12h16M4 18h16"/>
   </symbol>
-  <symbol id="pin" viewBox="0 0 24 24">
-    <path d="M13 3l8 8-3 1-4 4-1 4-9-9 4-1 4-4zM8 16l-5 5"/>
-  </symbol>
-  <symbol id="chevron" viewBox="0 0 24 24">
-    <path d="m6 9 6 6 6-6"/>
-  </symbol>
 </svg>
