@@ -5,9 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Artificial - Evolution Clicker</title>
   <link rel="icon" type="image/png" href="/favicon.png">
+  <style>
+    #load-error { display: none; }
+    .load-failed #app:empty + #load-error {
+      --ground: #f0f1eb; --panel: #fffcf5; --ink: #172f2e; --soft: #324c48; --line: #172f2e24; --action: #13564e; --action-ink: #fffaf0; --focus: #8a501b;
+      position: fixed; inset: 0; display: grid; place-items: center; padding: 1rem; overflow: auto;
+      background: var(--ground); color: var(--ink); font: 1rem/1.5 ui-sans-serif, system-ui, sans-serif; text-align: center;
+    }
+    #load-error > div { box-sizing: border-box; width: 100%; max-width: 26rem; padding: 2rem 1.5rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--panel); }
+    #load-error h1 { margin: 0; font: 700 1.75rem/1.2 "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Liberation Serif", Georgia, serif; letter-spacing: -.02em; }
+    #load-error p { margin: .75rem 0 1.5rem; color: var(--soft); }
+    #load-error button { min-height: 2.75rem; padding: .5rem 1.5rem; border: 1px solid var(--action); border-radius: .5rem; background: var(--action); color: var(--action-ink); font: 600 1rem/1.5 ui-sans-serif, system-ui, sans-serif; cursor: pointer; }
+    #load-error button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    @media (prefers-color-scheme: dark) {
+      .load-failed #app:empty + #load-error { --ground: #0c2021; --panel: #152b2b; --ink: #edf2e8; --soft: #d3ded5; --line: #edf2e824; --action: #f0bf72; --action-ink: #25291c; --focus: #ebb66e; }
+    }
+  </style>
+  <script>
+    // inline because it has to work when the game's own files don't arrive. a slow script fires no error, so it shows nothing
+    addEventListener('error', ({ target }) => {
+      if (target.type === 'module') document.documentElement.classList.add('load-failed');
+    }, true);
+  </script>
 </head>
 <body>
   <div id="app"></div>
+  <div id="load-error" role="alert">
+    <div>
+      <h1>Couldn't load the game</h1>
+      <p>Check your connection, then try again. Your progress is safe.</p>
+      <button onclick="location.reload()">Try again</button>
+    </div>
+  </div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
