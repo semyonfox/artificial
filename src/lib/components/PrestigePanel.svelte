@@ -42,7 +42,7 @@
 
   {#if !hasPrestigeContent}
     <p class="text-xs text-ink-muted py-1">
-      ✨ Prestige — resets this run for permanent bonuses. Unlocks when you reach Neolithic.
+      Prestige resets this run for permanent bonuses. Unlocks when you reach Neolithic.
     </p>
   {:else}
     <p class="text-xs text-ink-muted">Production multiplier grows with lifetime Evolution Points earned and your perks. Spending EP does not lower it. Perks are permanent.</p>

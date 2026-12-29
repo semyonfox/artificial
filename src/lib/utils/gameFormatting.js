@@ -44,7 +44,7 @@ export function formatCost(cost = {}) {
     .join(", ");
 }
 
-const singularNames = { sticks: "Stick", stones: "Stone", bones: "Bone" };
+const singularNames = { sticks: "Stick", stones: "Stone", bones: "Bone", tools: "Tool", textiles: "Textile", clayTokens: "Clay Token" };
 
 export function formatNamedCost(cost = {}) {
   return Object.entries(cost)

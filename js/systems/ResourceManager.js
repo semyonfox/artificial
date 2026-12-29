@@ -51,6 +51,17 @@ export class ResourceManager {
 		return results;
 	}
 
+	getActionGains({ produces = {}, bonusChance = {} }) {
+		const gain = (resource, amount) => ({ [resource]: this.calculateProductionAmount(resource, amount) });
+		return {
+			produces: Object.assign({}, ...Object.entries(produces).map(([resource, amount]) => gain(resource, amount))),
+			bonuses: Object.entries(bonusChance).map(([resource, { probability, amount }]) => ({
+				probability,
+				goods: gain(resource, amount),
+			})),
+		};
+	}
+
 	calculateProductionAmount(resource, baseAmount) {
 		const { prestigeManager: pm, workerManager: wm } = this.gameManager?.systems ?? {};
 		const prestigeMult = pm?.getMultiplier() || 1;

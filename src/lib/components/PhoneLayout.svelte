@@ -1,6 +1,7 @@
 <script>
   import { gameStore } from '../stores/gameStore.js';
   import { formatNumber, getEraProgressPercent } from '../utils/gameFormatting.js';
+  import { scenes } from '../scenes.js';
   import { getMenu } from '../utils/menu.js';
   import { getStock } from '../utils/stock.js';
   import CampIcon from './CampIcon.svelte';
@@ -13,6 +14,7 @@
 
   let { onOpen } = $props();
   let tab = $state('play');
+  let scene = $derived(scenes[$gameStore.currentEra]);
   let menu = $derived(getMenu($gameStore));
   let stock = $derived(getStock($gameStore));
   let population = $derived($gameStore.populationView);
@@ -35,6 +37,7 @@
 </script>
 
 <div class="phone">
+  {#if scene}<img class="backdrop" src={scene} width="900" height="354" alt="" />{/if}
   <header>
     <h1 class="sr-only">Artificial, era {$gameStore.eraNumber} of {$gameStore.eraCount}</h1>
     <button class="stock-strip" aria-label="Open stockpile" onclick={() => show('stock')}>
@@ -49,7 +52,7 @@
   </header>
 
   <main>
-    <section class="panel stage" aria-labelledby="era-title" hidden={tab !== 'play'}><Stage /></section>
+    <section class="panel stage" aria-labelledby="era-title" hidden={tab !== 'play'}><Stage picture={false} /></section>
     <section class="panel store" aria-label="Store" hidden={tab !== 'store'}>
       <UpgradeGrid />
       <WorkerPanel />

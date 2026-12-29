@@ -2,10 +2,12 @@
   import { gameStore } from '../stores/gameStore.js';
   import { getEraProgressPercent } from '../utils/gameFormatting.js';
   import { getMenu } from '../utils/menu.js';
+  import { scenes } from '../scenes.js';
   import CampIcon from './CampIcon.svelte';
 
   let { onOpen } = $props();
 
+  let scene = $derived(scenes[$gameStore.currentEra]);
   let eraData = $derived($gameStore.currentEraData);
   let progress = $derived(getEraProgressPercent(eraData?.advancementCost, $gameStore.resources));
 </script>
@@ -16,7 +18,7 @@
     <div class="min-w-0">
       <h1 class="text-sm font-bold uppercase tracking-wide text-paper leading-tight">Artificial</h1>
       <p class="text-xs text-ink-muted leading-tight truncate">
-        Era {$gameStore.eraNumber} of {$gameStore.eraCount}{#if $gameStore.currentEra !== 'paleolithic'}{' · '}{eraData?.name}{/if}
+        Era {$gameStore.eraNumber} of {$gameStore.eraCount}{#if !scene}{' · '}{eraData?.name}{/if}
       </p>
     </div>
   </div>

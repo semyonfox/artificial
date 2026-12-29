@@ -1,0 +1,36 @@
+.modal {
+  color: var(--color-ink);
+  border-color: var(--line);
+  border-radius: 1rem;
+}
+.modal-header { padding: 1rem 1rem .75rem 1.5rem; border-color: var(--line); }
+.modal-header .btn { width: 2.75rem; padding: 0; border-color: transparent; }
+.modal-header .camp-icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.modal-body { padding: 1.25rem 1.5rem 1.5rem; }
+
+.modal :is(.panel-title, h3) {
+  font: 700 1.1875rem/1.25 var(--display);
+  text-transform: none;
+  letter-spacing: -.014em;
+  color: var(--color-paper);
+}
+.modal .modal-header .panel-title { font-size: 1.625rem; }
+.modal :is(.item-card, li) :is(h3, h4) { font: 600 .9375rem/1.35 var(--font-family-sans); letter-spacing: 0; }
+.modal .stat-box .section-label { font-size: .8125rem; font-weight: 600; text-transform: none; letter-spacing: 0; }
+.modal .stat-box strong { font: 700 1.5rem/1.2 var(--display); }
+.modal .text-xs { font-size: .8125rem; line-height: 1.45; }
+.modal .camp-icon + span { margin-inline-start: .25rem; }
+
+.modal :is(.stat-box, .item-card, li.bg-surface-2) { border-color: transparent; border-radius: .75rem; }
+.modal .item-card:hover { background: var(--color-surface-2); }
+.modal .item-card.affordable { border-color: var(--progress); }
+.modal .item-card.purchased { border-color: var(--color-success); }
+.modal .btn-primary { border-color: var(--action); background: var(--action); color: var(--action-ink); }
+.modal .btn-primary:hover:not(:disabled) { background: var(--action-hover); }
+.modal .btn-secondary, .modal .btn-ghost { border-color: var(--line); color: var(--color-ink-soft); }
+.modal :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+
+@media (width < 40rem) {
+  .modal-header { padding-inline-start: 1rem; }
+  .modal-body { padding: 1rem; }
+}

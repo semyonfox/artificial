@@ -275,6 +275,7 @@ export class GameManager {
         const cooldownRemaining = this.getActionCooldownRemaining(action.id);
         return {
           ...action,
+          ...this.systems.resourceManager.getActionGains(action),
           canAfford:
             !action.consumes || this.gameState.canAfford(action.consumes),
           cooldownMs: action.cooldown || 1000,

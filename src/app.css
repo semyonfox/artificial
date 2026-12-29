@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./layout.css";
 @import "./camp.css";
+@import "./dialogs.css";
 
 @theme {
   --color-paper: #efeadf;
