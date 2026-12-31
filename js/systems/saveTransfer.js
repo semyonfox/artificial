@@ -64,8 +64,15 @@ export function importSave(manager, encoded) {
     }
 
     writing = true;
+    const previousBackup = manager.persistence.readImportBackup();
     manager.persistence.writeImportBackup(manager.gameState.getSaveData());
-    manager.persistence.writeSave(saveData);
+    try {
+      manager.persistence.writeSave(saveData);
+    } catch (error) {
+      // nothing was imported, so the run from before the last import still needs its backup
+      manager.persistence.putBackImportBackup(previousBackup);
+      throw error;
+    }
     if (!manager.loadGame()) {
       throw new Error("Imported save could not be loaded");
     }

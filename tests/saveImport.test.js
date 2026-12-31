@@ -314,6 +314,26 @@ test('importSave keeps a one-level backup of the current in-memory run', () => {
   assert.equal(JSON.parse(storage.getItem(config.storage.saveKey)).resources.sticks, 25);
 });
 
+test('a failed import keeps the backup from the import before it', () =>
+  withMutedConsole(() => {
+  const { manager, storage } = makeImportHarness();
+  manager.gameState.data.resources.sticks = 11;
+  const save = (sticks) => encodeSave({ schemaVersion: 2, resources: { sticks, population: 1 } });
+  assert.equal(manager.importSave(save(22)), true);
+
+  const setItem = storage.setItem.bind(storage);
+  storage.setItem = (key, value) => {
+    if (key === config.storage.saveKey) throw new Error('storage is full');
+    setItem(key, value);
+  };
+  assert.equal(manager.importSave(save(33)), false);
+  storage.setItem = setItem;
+
+  assert.equal(manager.gameState.getResource('sticks'), 22);
+  assert.equal(manager.restoreImportBackup(), true);
+  assert.equal(manager.gameState.getResource('sticks'), 11);
+}));
+
 test('restoreImportBackup validates and restores the prior run and offline timestamp once', () => {
   const { manager } = makeImportHarness();
   manager.gameState.data.resources.sticks = 77;
