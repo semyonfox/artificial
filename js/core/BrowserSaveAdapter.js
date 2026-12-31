@@ -94,6 +94,11 @@ export class BrowserSaveAdapter {
     }));
   }
 
+  putBackImportBackup(backup) {
+    if (backup) this.write(IMPORT_BACKUP_KEY, JSON.stringify(backup));
+    else this.removeImportBackup();
+  }
+
   removeImportBackup() {
     this.remove(IMPORT_BACKUP_KEY);
   }
