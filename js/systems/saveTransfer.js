@@ -69,7 +69,6 @@ export function importSave(manager, encoded) {
     try {
       manager.persistence.writeSave(saveData);
     } catch (error) {
-      // nothing was imported, so the run from before the last import still needs its backup
       manager.persistence.putBackImportBackup(previousBackup);
       throw error;
     }
